@@ -1,3 +1,4 @@
+import { formatarResumoPdf, QR_CONTRATO } from "@/lib/contratos/formatar-resumo-pdf";
 import camposInterativos from "@/messages/document-interactive-fields.json";
 import type { LocalePhanyx } from "@/i18n/config";
 import type { PDFPage } from "pdf-lib";
@@ -1045,15 +1046,15 @@ export async function GET(req: Request) {
     let validacaoDesenhada = false;
     async function desenharValidacao(pagina: PDFPage, posicaoY: number) {
       // A validacao pertence ao conjunto, mas nao ocupa espaco no anexo.
-      const paginaFinal = posicaoY < 190 ? await criarNovaPagina() : pagina;
+      const paginaFinal = posicaoY < QR_CONTRATO.limite ? await criarNovaPagina() : pagina;
       const { width } = paginaFinal.getSize();
 
       const qrImageBytes = await fetch(qrCodeDataUrl).then((res) => res.arrayBuffer());
       const qrImage = await pdfDoc.embedPng(qrImageBytes);
-      const qrSize = 80;
+      const qrSize = QR_CONTRATO.size;
 
       const qrX = width - qrSize - 40;
-      const qrY = 100;
+      const qrY = QR_CONTRATO.y;
 
       const textoValidacao = "Documento validável digitalmente";
       const tamanhoTextoValidacao = 9;
@@ -1065,7 +1066,7 @@ export async function GET(req: Request) {
       const larguraCodigo =
         helveticaFont.widthOfTextAtSize(codigoValidacao, tamanhoCodigo);
 
-      const centroQr = qrX + qrSize / 2;
+      const centroQr = qrX - 12 - Math.max(larguraTextoValidacao, larguraCodigo) / 2;
 
       paginaFinal.drawImage(qrImage, {
         x: qrX,
@@ -1076,14 +1077,14 @@ export async function GET(req: Request) {
 
       paginaFinal.drawText(textoValidacao, {
         x: centroQr - larguraTextoValidacao / 2,
-        y: qrY - 20,
+        y: qrY + 37,
         size: tamanhoTextoValidacao,
         font: helveticaFont,
       });
 
       paginaFinal.drawText(codigoValidacao, {
         x: centroQr - larguraCodigo / 2,
-        y: qrY - 35,
+        y: qrY + 22,
         size: tamanhoCodigo,
         font: helveticaFont,
       });
@@ -1092,7 +1093,7 @@ export async function GET(req: Request) {
     }
 
     const resultado = await renderizarHtmlTipTapNoPdf({
-      html: posicionarAssinaturasAntesDoAnexo(contratoFinalCorrigido),
+      html: posicionarAssinaturasAntesDoAnexo(formatarResumoPdf(contratoFinalCorrigido, localeDocumento)),
       antesDosAnexos: desenharValidacao,
       page,
       font,

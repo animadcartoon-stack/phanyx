@@ -768,7 +768,7 @@ export async function renderizarHtmlTipTapNoPdf(opcoes: any) {
       y = opcoes.pageHeight - 135;
     }
     const resultado = await renderizarSecaoTipTapNoPdf({
-      ...opcoes, blocos, page, yInicial: y,
+      ...opcoes, blocos, page, yInicial: y, secaoAnexo: indice > 0,
     });
     page = resultado.page;
     y = resultado.y;
@@ -788,13 +788,36 @@ async function renderizarSecaoTipTapNoPdf({
   pageHeight,
   criarNovaPagina,
   desenharAssinaturas,
+  secaoAnexo = false,
 }: any) {
   let pagina = page;
   let y = yInicial;
   let paginaTemConteudo =
     false;
 
-  for (const bloco of blocos as BlocoPdf[]) {
+  const lista = blocos as BlocoPdf[];
+  for (let indiceBloco=0; indiceBloco<lista.length; indiceBloco++) {
+    const bloco=lista[indiceBloco];
+    // Preserva todos os espacos, salvo o excesso de linhas vazias que separa
+    // a assinatura final de um anexo de sua folha. Nunca reduz fonte.
+    if (secaoAnexo && bloco.vazio && (!bloco.tipo || bloco.tipo === "texto")) {
+      let fim=indiceBloco;
+      while(fim<lista.length && lista[fim].vazio && !lista[fim].tipo) fim++;
+      const regra=lista[fim];
+      const legenda=lista[fim+1];
+      if(regra?.tipo === "hr" && legenda && !legenda.vazio && !legenda.tipo && lista.slice(fim+2).every(b=>b.vazio && !b.tipo)) {
+        const tamanho=legenda.fontSize || TAMANHO_PADRAO;
+        const linhas=quebrarTokensEmLinhas(legenda.tokens,maxWidth,font,bold,tamanho);
+        const alturas=linhas.map(l=>calcularAlturaLinha(Math.max(tamanho,...l.map(t=>t.fontSize||tamanho)),legenda.lineHeight));
+        const necessario=70+8+alturas.reduce((a,b)=>a+b,0);
+        const gap=lista.slice(indiceBloco,fim).reduce((a,b)=>a+Math.max(calcularAlturaLinha(b.fontSize||TAMANHO_PADRAO,b.lineHeight),ESPACO_LINHA_VAZIA),0);
+        if(y>=necessario && y-gap<necessario){
+          y-=Math.min(gap,Math.max(0,y-necessario));
+          indiceBloco=fim-1;
+          continue;
+        }
+      }
+    }
 
     if (
       bloco.tipo ===
