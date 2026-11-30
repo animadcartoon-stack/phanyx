@@ -50,3 +50,22 @@ export function acrescentarSecaoAnexo(html: string, conteudo: string): string {
   s.partes.push(conteudo);
   return reunirSecoesAnexos(s);
 }
+
+
+// O separador acompanha seu anexo; o documento principal nunca e movido.
+export function moverSecaoAnexo(html: string, indice: number, destino: number): string {
+  const s = separarSecoesAnexos(html);
+  if (!s.compativel || !Number.isInteger(indice) || !Number.isInteger(destino) || indice < 1 || destino < 1 || indice >= s.partes.length || destino >= s.partes.length) throw Error('Anexo indisponivel');
+  const [parte] = s.partes.splice(indice, 1);
+  const [separador] = s.separadores.splice(indice - 1, 1);
+  s.partes.splice(destino, 0, parte);
+  s.separadores.splice(destino - 1, 0, separador);
+  return reunirSecoesAnexos(s);
+}
+export function excluirSecaoAnexo(html: string, indice: number): string {
+  const s = separarSecoesAnexos(html);
+  if (!s.compativel || !Number.isInteger(indice) || indice < 1 || indice >= s.partes.length) throw Error('Anexo indisponivel');
+  s.partes.splice(indice, 1);
+  s.separadores.splice(indice - 1, 1);
+  return reunirSecoesAnexos(s);
+}
