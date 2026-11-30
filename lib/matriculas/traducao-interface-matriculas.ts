@@ -1305,6 +1305,24 @@ const textos = {
 } as const;
 
 const textosComplementares: Record<string, Record<string, string>> = {
+  "Ver detalhes": {
+    "pt-PT": "Ver detalhes",
+    "en-US": "View details",
+    "es-ES": "Ver detalles",
+    "fr-FR": "Voir les détails"
+  },
+  "Ocultar detalhes": {
+    "pt-PT": "Ocultar detalhes",
+    "en-US": "Hide details",
+    "es-ES": "Ocultar detalles",
+    "fr-FR": "Masquer les détails"
+  },
+  "🖊️ Assinar Secretaria": {
+    "pt-PT": "🖊️ Assinar Secretaria",
+    "en-US": "🖊️ Sign as Registrar",
+    "es-ES": "🖊️ Firmar como Secretaría",
+    "fr-FR": "🖊️ Signer au nom du secrétariat"
+  },
   "Recarregar": {
     "pt-PT": "Recarregar",
     "en-US": "Reload",
