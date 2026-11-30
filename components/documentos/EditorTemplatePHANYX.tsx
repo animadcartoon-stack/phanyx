@@ -1,5 +1,6 @@
 "use client";
 
+import { separarSecoesAnexos, editarSecaoAnexo, acrescentarSecaoAnexo } from "@/lib/documentos/secoes-anexos-editor";
 import { obterCorTextoSelecionado } from "@/lib/documentos/cor-selecao-editor";
 import { limparFimModelo } from "@/lib/documentos/limpar-fim-modelo";
 import { cssTitulosTemplate, FONTE_PADRAO_TEMPLATE, tamanhoTemplateEmPontos } from "@/lib/documentos/tipografia-template";
@@ -3422,11 +3423,57 @@ const FreeTablePositionPHANYX =
     },
   });
 
-export default function EditorTemplatePHANYX({
+// Uma instancia TipTap por secao selecionada; a persistencia continua sendo o HTML completo.
+export default function EditorTemplatePHANYX(props: Props) {
+  const locale = useLocale();
+  const tCampos = useTranslations("DocumentInteractiveFields");
+  const [indice, setIndice] = useState(0);
+  const secoes = useMemo(() => separarSecoesAnexos(props.value), [props.value]);
+  const ativo = Math.min(indice, secoes.partes.length - 1);
+  const atual = useRef({ html: props.value, recebido: props.value });
+  if (atual.current.recebido !== props.value) atual.current = { html: props.value, recebido: props.value };
+  const ativoRef = useRef(ativo);
+  ativoRef.current = ativo;
+  const publicar = (html: string) => {
+    atual.current.html = html;
+    props.onChange(html);
+  };
+  const rotulos: Record<string,string> = {
+    "pt-BR": "Documento principal", "pt-PT": "Documento principal",
+    "en-US": "Main document", "es-ES": "Documento principal", "fr-FR": "Document principal",
+  };
+  const principal = rotulos[locale] || rotulos["pt-BR"];
+  const separavel = secoes.compativel && props.formatoImpressao !== "DUAS_VIAS_A4";
+  if (!separavel) return <EditorSecaoPHANYX key="legado" {...props} />;
+  function adicionar() {
+    const titulo = tCampos("annexTitle").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+    const novo = acrescentarSecaoAnexo(atual.current.html, '<h2>' + titulo + '</h2><p></p>');
+    const proximo = separarSecoesAnexos(novo).partes.length - 1;
+    ativoRef.current = proximo;
+    publicar(novo);
+    setIndice(proximo);
+  }
+  return <div className="space-y-2">
+    {secoes.partes.length > 1 && <div role="group" aria-label={principal + ' / ' + tCampos("annexTitle")} className="flex flex-wrap gap-2 rounded-xl border border-slate-300 p-2 dark:border-slate-700">
+      {secoes.partes.map((_parte,i) => <button key={i} type="button" aria-pressed={ativo===i}
+        className={"rounded-lg border px-3 py-2 text-sm font-semibold " + (ativo===i ? "border-blue-700 bg-blue-700 text-white" : "border-slate-300 bg-white text-slate-900 dark:border-slate-600 dark:bg-slate-800 dark:text-white")}
+        onClick={() => { ativoRef.current=i; setIndice(i); }}>
+        {i===0 ? principal : tCampos("annexTitle") + ' ' + i}
+      </button>)}
+    </div>}
+    <EditorSecaoPHANYX key={ativo} {...props} value={secoes.partes[ativo]}
+      documentoCompleto={props.value} aoAdicionarAnexo={adicionar}
+      onChange={html => { if (ativoRef.current === ativo) publicar(editarSecaoAnexo(atual.current.html,ativo,html)); }} />
+  </div>;
+}
+
+function EditorSecaoPHANYX({
   value,
   onChange,
   inserirTextoRef,
   contratoAcademico = false,
+  documentoCompleto,
+  aoAdicionarAnexo,
 
   formatoImpressao =
   "A4_INTEIRA",
@@ -3456,7 +3503,7 @@ export default function EditorTemplatePHANYX({
 
   configPreview =
   null,
-}: Props) {
+}: Props & { documentoCompleto?: string; aoAdicionarAnexo?: () => void }) {
   const tCampos = useTranslations("DocumentInteractiveFields");
   const tToolbar =
     useTranslations(
@@ -5881,7 +5928,7 @@ export default function EditorTemplatePHANYX({
                   </button>
                   <button type="button" className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold dark:border-slate-600"
                     disabled={duasVias}
-                    onClick={() => editor.chain().focus("end").insertContent([
+                    onClick={() => aoAdicionarAnexo ? aoAdicionarAnexo() : editor.chain().focus("end").insertContent([
                       { type: InicioAnexoPHANYX.name },
                       { type: "heading", attrs: { level: 2 }, content: [{ type: "text", text: tCampos("annexTitle") }] },
                       { type: "paragraph" },
@@ -5889,7 +5936,7 @@ export default function EditorTemplatePHANYX({
                     {tCampos("addAnnex")}
                   </button>
                   {contratoAcademico && <button type="button" className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold disabled:opacity-50 dark:border-slate-600"
-                    disabled={value.includes(ATRIBUTO_ASSINATURAS_CONTRATO)}
+                    disabled={(documentoCompleto ?? value).includes(ATRIBUTO_ASSINATURAS_CONTRATO)}
                     onClick={() => editor.chain().focus().insertContent({
                       type: AssinaturasContratoPHANYX.name,
                       attrs: { config: CONFIG_ASSINATURAS_PADRAO },
