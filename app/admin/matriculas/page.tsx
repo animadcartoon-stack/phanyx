@@ -29,6 +29,7 @@ import HistoricoEdicoesMatriculaModal from "@/components/admin/HistoricoEdicoesM
 import RevisaoValoresMatriculaModal from "@/components/admin/RevisaoValoresMatriculaModal";
 import PhanyxConfirmModal from "@/components/ui/PhanyxConfirmModal";
 import { useLocale, useTranslations } from "next-intl";
+import { traduzirInterfaceMatriculas, formatarSemestreMatriculas } from "@/lib/matriculas/traducao-interface-matriculas";
 
 
 type CursoOption = {
@@ -310,6 +311,7 @@ function AdminMatriculasPage() {
   const searchParams = useSearchParams();
   const t = useTranslations("AdminMatriculasQuarentena");
   const locale = useLocale();
+  const uiMatriculas = (texto: string) => traduzirInterfaceMatriculas(locale, texto);
   const tc = useTranslations("EnrollmentCombos");
   const tl = useTranslations("CoursePeriods");
   const ts = useTranslations("EnrollmentCourseSync");
@@ -1026,7 +1028,7 @@ function AdminMatriculasPage() {
 
     if (!parametrosConversao.alunoId) {
       setErro(
-        "A conversão não informou um aluno válido."
+        uiMatriculas("A conversão não informou um aluno válido.")
       );
 
       return;
@@ -1041,7 +1043,7 @@ function AdminMatriculasPage() {
 
     if (!alunoExiste) {
       setErro(
-        "O aluno criado durante a conversão não foi encontrado nesta instituição."
+        uiMatriculas("O aluno criado durante a conversão não foi encontrado nesta instituição.")
       );
 
       return;
@@ -1063,7 +1065,7 @@ function AdminMatriculasPage() {
 
     if (!podeSelecionarVendedor) {
       setErro(
-        "Você não possui permissão para vincular o responsável comercial à matrícula."
+        uiMatriculas("Você não possui permissão para vincular o responsável comercial à matrícula.")
       );
 
       return;
@@ -1077,7 +1079,7 @@ function AdminMatriculasPage() {
 
     if (!vendedorExiste) {
       setErro(
-        "O responsável comercial do lead não está disponível como vendedor elegível. Verifique se ele está ativo e possui o cargo de Vendedor."
+        uiMatriculas("O responsável comercial do lead não está disponível como vendedor elegível. Verifique se ele está ativo e possui o cargo de Vendedor.")
       );
 
       return;
@@ -2005,30 +2007,30 @@ function AdminMatriculasPage() {
     if (!previaCombo || !podeCriar || previaCombo.turmaIds.length !== cursosAdicionaisEscolhidos.length + 1 ||
         previaCombo.turmaIds[0] !== turmasSelecionadas[0] ||
         [...previaCombo.cursosEscolhidos].sort((a,b)=>a-b).join(",") !== [...cursosAdicionaisEscolhidos].sort((a,b)=>a-b).join(",")) {
-      setErro("Selecione uma turma válida para cada curso e confira todos os campos da matrícula."); return;
+      setErro(uiMatriculas("Selecione uma turma válida para cada curso e confira todos os campos da matrícula.")); return;
     }
     // A API de modalidades matricula as disciplinas da turma selecionada.
     // Não podemos mostrar uma lista e gravar outra silenciosamente.
     const marcadas = [...disciplinasIdsSelecionadasParaEnvio].sort((a,b) => a-b);
     const daTurma = [...previaCombo.disciplinasPrincipais].sort((a,b) => a-b);
     if (marcadas.length !== daTurma.length || marcadas.some((id,i) => id !== daTurma[i])) {
-      setErro("Para contratar vários cursos, as disciplinas marcadas no curso principal devem corresponder às disciplinas da turma principal. Revise a seleção antes de continuar."); return;
+      setErro(uiMatriculas("Para contratar vários cursos, as disciplinas marcadas no curso principal devem corresponder às disciplinas da turma principal. Revise a seleção antes de continuar.")); return;
     }
     if (parametrosConversao.leadId || vendedorResponsavelId) {
-      setErro("A contratação conjunta vinculada a lead ou vendedor comercial ainda não está disponível neste fluxo. Nenhuma matrícula foi gravada."); return;
+      setErro(uiMatriculas("A contratação conjunta vinculada a lead ou vendedor comercial ainda não está disponível neste fluxo. Nenhuma matrícula foi gravada.")); return;
     }
     if (!["ATIVA", "A_INICIAR"].includes(statusInicialMatricula)) {
-      setErro("Para esta contratação conjunta, selecione status Ativa ou A iniciar."); return;
+      setErro(uiMatriculas("Para esta contratação conjunta, selecione status Ativa ou A iniciar.")); return;
     }
     if (!dataPrimeiroVencimento) { setErro("Informe o primeiro vencimento."); return; }
     const valorTaxa = Number(valorTaxaMatricula), mensalidade = Number(valorMensalidade), parcelas = Number(quantidadeParcelas);
     const bolsa = Number(bolsaPercentual || 0);
     if (![valorTaxa, mensalidade, parcelas, bolsa].every(Number.isFinite) || valorTaxa < 0 || mensalidade < 0 || !Number.isInteger(parcelas) || parcelas < 1 || parcelas > 120 || bolsa < 0 || bolsa > 100) {
-      setErro("Confira taxa, mensalidade, parcelas e bolsa antes de confirmar."); return;
+      setErro(uiMatriculas("Confira taxa, mensalidade, parcelas e bolsa antes de confirmar.")); return;
     }
     const valorPago = Number(valorPagoMatricula || 0);
     if (!Number.isFinite(valorPago) || valorPago < 0 || (valorPago > 0 && !formaPagamentoMatricula)) {
-      setErro("Confira o valor recebido no ato e a forma de pagamento informada."); return;
+      setErro(uiMatriculas("Confira o valor recebido no ato e a forma de pagamento informada.")); return;
     }
     const diferente = Math.round(valorTaxa * 100) !== previaCombo.calculo.matriculaCentavos ||
       Math.round(mensalidade * 100) !== previaCombo.calculo.mensalidadeCentavos ||
@@ -2072,8 +2074,8 @@ function AdminMatriculasPage() {
         throw new Error(mensagensOptativas[codigo] || (codigo && tc.has("errors." + codigo) ? tc("errors." + codigo) : codigo || data?.error || "Não foi possível confirmar a contratação conjunta."));
       }
       setSucesso(previaCombo.optativaSessaoIds?.length
-        ? "Matrícula criada com sucesso. As atividades optativas foram registradas."
-        : "Matrícula conjunta criada com sucesso. Cursos e disciplinas foram registrados no contrato.");
+        ? uiMatriculas("Matrícula criada com sucesso. As atividades optativas foram registradas.")
+        : uiMatriculas("Matrícula conjunta criada com sucesso. Cursos e disciplinas foram registrados no contrato."));
       setAlunoId(""); setCursoId(""); setCursoSemestreIds([]);
       setTurmasSelecionadas([]); setDisciplinasSelecionadas([]); setDisciplinasExtrasSelecionadas([]);
       setTurmaPorDisciplina({}); setCursosAdicionaisEscolhidos([]); setPreviaCombo(null);
@@ -2083,7 +2085,7 @@ function AdminMatriculasPage() {
       setStatusInicialMatricula("ATIVA"); setMotivoAjusteCombo("");
       await carregarTudo();
     } catch (error) {
-      setErro(error instanceof Error ? error.message : "Falha ao confirmar matrícula conjunta.");
+      setErro(error instanceof Error ? error.message : uiMatriculas("Falha ao confirmar matrícula conjunta."));
     } finally { setCreating(false); }
   }
 
@@ -2103,12 +2105,12 @@ function AdminMatriculasPage() {
     }
 
     if (cargaHorariaAbaixoMinimo) {
-      setErro("A carga horária selecionada está abaixo do mínimo permitido para este semestre.");
+      setErro(uiMatriculas("A carga horária selecionada está abaixo do mínimo permitido para este semestre."));
       return;
     }
 
     if (cargaHorariaExcedida) {
-      setErro("A carga horária selecionada ultrapassa o limite permitido para este semestre.");
+      setErro(uiMatriculas("A carga horária selecionada ultrapassa o limite permitido para este semestre."));
       return;
     }
 
@@ -2127,7 +2129,7 @@ function AdminMatriculasPage() {
       !formaPagamentoMatricula
     ) {
       setErro(
-        "Selecione a forma de pagamento do valor recebido no ato da matrícula."
+        uiMatriculas("Selecione a forma de pagamento do valor recebido no ato da matrícula.")
       );
       return;
     }
@@ -2136,7 +2138,7 @@ function AdminMatriculasPage() {
       disciplinasContratadasSelecionadas.length === 0
     ) {
       setErro(
-        "Selecione ao menos uma disciplina para a contratação parcial."
+        uiMatriculas("Selecione ao menos uma disciplina para a contratação parcial.")
       );
       return;
     }
@@ -2171,7 +2173,7 @@ function AdminMatriculasPage() {
 
     if (possuiDisciplinaSemOferta) {
       setErro(
-        "Selecione a turma/oferta de todas as disciplinas."
+        uiMatriculas("Selecione a turma/oferta de todas as disciplinas.")
       );
 
       setCreating(false);
@@ -2258,7 +2260,7 @@ function AdminMatriculasPage() {
         throw new Error(mensagemRequisitoCurso(tr, data) || (data?.codigo && tp.has(`errors.${data.codigo}`) ? tp(`errors.${data.codigo}`) : data?.error === "DATA_INICIO_CURSO_INVALIDA" ? t("courseStart.invalid") : data?.error || "Erro ao criar matrícula."));
       }
 
-      setSucesso("Matrícula criada com sucesso.");
+      setSucesso(uiMatriculas("Matrícula criada com sucesso."));
 
       setAlunoId("");
       setCursoId("");
@@ -2285,7 +2287,7 @@ function AdminMatriculasPage() {
       setDisciplinasExtrasSelecionadas([]);
       setTurmaPorDisciplina({});
     } catch (e: any) {
-      setErro(e.message || "Erro ao criar matrícula.");
+      setErro(e.message || uiMatriculas("Erro ao criar matrícula."));
     } finally {
       setCreating(false);
     }
@@ -2303,14 +2305,14 @@ function AdminMatriculasPage() {
       const data = await res.json();
 
       if (!res.ok) {
-        setErro(data?.error || "Erro ao gerar contrato.");
+        setErro(data?.error || uiMatriculas("Erro ao gerar contrato."));
         return null;
       }
 
       return data;
     } catch (error) {
       console.error("Erro ao gerar contrato:", error);
-      setErro("Erro ao gerar contrato.");
+      setErro(uiMatriculas("Erro ao gerar contrato."));
       return null;
     }
   }
@@ -2339,7 +2341,7 @@ function AdminMatriculasPage() {
         const criado = await gerarContratoDaMatricula(matriculaId);
 
         if (!criado?.id) {
-          setErro("Não foi possível localizar ou criar o contrato.");
+          setErro(uiMatriculas("Não foi possível localizar ou criar o contrato."));
           return;
         }
 
@@ -2359,7 +2361,7 @@ function AdminMatriculasPage() {
       }, 100);
     } catch (error) {
       console.error("Erro ao abrir assinatura da secretaria:", error);
-      setErro("Erro ao abrir assinatura da secretaria.");
+      setErro(uiMatriculas("Erro ao abrir assinatura da secretaria."));
     }
   }
 
@@ -2406,14 +2408,14 @@ function AdminMatriculasPage() {
   async function salvarAssinaturaSecretaria() {
     try {
       if (!contratoSecretariaId) {
-        setErro("Contrato não localizado.");
+        setErro(uiMatriculas("Contrato não localizado."));
         return;
       }
 
       const canvas = canvasSecretariaRef.current;
 
       if (!canvas) {
-        setErro("Campo de assinatura não encontrado.");
+        setErro(uiMatriculas("Campo de assinatura não encontrado."));
         return;
       }
 
@@ -2439,11 +2441,11 @@ function AdminMatriculasPage() {
         throw new Error(data?.error || "Erro ao salvar assinatura da secretaria.");
       }
 
-      setSucesso("Assinatura da secretaria salva com sucesso.");
+      setSucesso(uiMatriculas("Assinatura da secretaria salva com sucesso."));
       setModalSecretariaAberto(false);
       setContratoSecretariaId(null);
     } catch (error: any) {
-      setErro(error?.message || "Erro ao salvar assinatura da secretaria.");
+      setErro(error?.message || uiMatriculas("Erro ao salvar assinatura da secretaria."));
     } finally {
       setSalvandoSecretaria(false);
     }
@@ -2452,7 +2454,7 @@ function AdminMatriculasPage() {
   async function assinarDigitalmenteSecretaria() {
     try {
       if (!contratoSecretariaId) {
-        setErro("Contrato não localizado.");
+        setErro(uiMatriculas("Contrato não localizado."));
         return;
       }
 
@@ -2480,7 +2482,7 @@ function AdminMatriculasPage() {
       setModalSecretariaAberto(false);
       setContratoSecretariaId(null);
     } catch (error: any) {
-      setErro(error?.message || "Erro ao assinar digitalmente.");
+      setErro(error?.message || uiMatriculas("Erro ao assinar digitalmente."));
     } finally {
       setSalvandoSecretaria(false);
     }
@@ -2504,7 +2506,7 @@ function AdminMatriculasPage() {
       const dados = await resposta.json().catch(() => null);
       if (!resposta.ok) throw new Error(dados?.error || "Não foi possível salvar a data. Atualize a lista e tente novamente.");
       setInicioContratacao(null);
-      setSucesso("Data de início registrada e contrato pendente atualizado.");
+      setSucesso(uiMatriculas("Data de início registrada e contrato pendente atualizado."));
       await carregarTudo();
     } catch (error) {
       setErroInicioContratacao(error instanceof Error ? error.message : "Não foi possível salvar a data.");
@@ -2993,7 +2995,7 @@ function AdminMatriculasPage() {
       }
 
       setSucesso(
-        "Matrícula atualizada com sucesso."
+        uiMatriculas("Matrícula atualizada com sucesso.")
       );
 
       setMatriculaEditando(
@@ -3501,17 +3503,17 @@ function AdminMatriculasPage() {
   function labelStatusItem(status?: string) {
     switch (status) {
       case "A_CURSAR":
-        return "A cursar";
+        return uiMatriculas("A cursar");
       case "EM_CURSO":
-        return "Em curso";
+        return uiMatriculas("Em curso");
       case "CONCLUIDO":
-        return "Concluído";
+        return uiMatriculas("Concluído");
       case "TRANCADO":
-        return "Trancado";
+        return uiMatriculas("Trancado");
       case "REPROVADO":
-        return "Reprovado";
+        return uiMatriculas("Reprovado");
       case "CANCELADO":
-        return "Cancelado";
+        return uiMatriculas("Cancelado");
       default:
         return "-";
     }
@@ -3857,7 +3859,7 @@ function AdminMatriculasPage() {
             {grupo.disciplinaNome}
           </p>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Selecione a turma desta disciplina contratada.
+            {uiMatriculas("Selecione a turma desta disciplina contratada.")}
           </p>
         </div>
 
@@ -3876,14 +3878,14 @@ function AdminMatriculasPage() {
 
               <div>
                 <p className="font-medium">
-                  Turma: {t.nome}
+                  {uiMatriculas("Turma:")} {t.nome}
                 </p>
 
                 <p className="text-sm text-slate-600 dark:text-slate-300">
                   {t.professorNome
                     ? `Prof. ${t.professorNome}`
-                    : "Professor não informado"}
-                  {t.semestre ? ` • Semestre ${t.semestre}` : ""}
+                    : uiMatriculas("Professor não informado")}
+                  {t.semestre ? ` • ${uiMatriculas("Semestre")} ${t.semestre}` : ""}
                 </p>
               </div>
             </label>
@@ -3906,7 +3908,7 @@ function AdminMatriculasPage() {
       )}
 
       <div>
-        <h1 className="text-2xl font-bold">📌 Matrículas</h1>
+        <h1 className="text-2xl font-bold">{uiMatriculas("📌 Matrículas")}</h1>
         <p className="text-slate-600 dark:text-slate-300 mt-1">
           {ts("description")}
         </p>
@@ -3914,9 +3916,9 @@ function AdminMatriculasPage() {
       {erro && (
         <PhanyxConfirmModal
           aberto={Boolean(erro)}
-          titulo="Não foi possível concluir"
+          titulo={uiMatriculas("Não foi possível concluir")}
           mensagem={erro}
-          textoConfirmar="Entendi"
+          textoConfirmar={uiMatriculas("Entendi")}
           textoCancelar=""
           onConfirmar={() => setErro("")}
           onCancelar={() => setErro("")}
@@ -3926,7 +3928,7 @@ function AdminMatriculasPage() {
       {sucesso && (
         <PhanyxConfirmModal
           aberto={true}
-          titulo="Tudo certo"
+          titulo={uiMatriculas("Tudo certo")}
           mensagem={sucesso}
           textoConfirmar="OK"
           onConfirmar={() => setSucesso("")}
@@ -3939,7 +3941,7 @@ function AdminMatriculasPage() {
           onCancelar={() => setAlterarModalidadesId(null)}
           onSalvar={() => {
             setAlterarModalidadesId(null);
-            setSucesso("Modalidades atualizadas e novo contrato pronto para assinatura.");
+            setSucesso(uiMatriculas("Modalidades atualizadas e novo contrato pronto para assinatura."));
             void carregarTudo();
           }}
         />
@@ -3956,7 +3958,7 @@ function AdminMatriculasPage() {
           onCancelar={() => setRevisaoValores(null)}
           onSalvar={() => {
             setRevisaoValores(null);
-            setSucesso("Valores revisados e novo contrato pronto para assinatura.");
+            setSucesso(uiMatriculas("Valores revisados e novo contrato pronto para assinatura."));
             void carregarTudo();
           }}
         />
@@ -3964,15 +3966,15 @@ function AdminMatriculasPage() {
       {inicioContratacao && (
         <PhanyxConfirmModal
           aberto
-          titulo="Editar matrícula do combo"
-          mensagem="Você pode preencher a data de início em branco ou corrigir uma data antes do início do atendimento, enquanto o contrato estiver sem assinatura. Cursos, turmas e cobranças fazem parte da contratação."
-          textoConfirmar="Salvar data"
+          titulo={uiMatriculas("Editar matrícula do combo")}
+          mensagem={uiMatriculas("Você pode preencher a data de início em branco ou corrigir uma data antes do início do atendimento, enquanto o contrato estiver sem assinatura. Cursos, turmas e cobranças fazem parte da contratação.")}
+          textoConfirmar={uiMatriculas("Salvar data")}
           carregando={salvandoInicioContratacao}
           onConfirmar={() => void salvarInicioContratacao()}
           onCancelar={() => setInicioContratacao(null)}
         >
           <label htmlFor="inicio-contratacao-modalidades" className="block text-sm font-medium">
-            Data de início do curso
+            {uiMatriculas("Data de início do curso")}
           </label>
           <input
             id="inicio-contratacao-modalidades"
@@ -3987,7 +3989,7 @@ function AdminMatriculasPage() {
         </PhanyxConfirmModal>
       )}
       <div className="matriculas-form-light-fix bg-white border rounded-2xl p-5 shadow-sm">
-        <h2 className="text-lg font-semibold">Nova matrícula</h2>
+        <h2 className="text-lg font-semibold">{uiMatriculas("Nova matrícula")}</h2>
         <Link href="/admin/matriculas/cursos-livres" className="mr-3 mt-3 inline-block rounded-lg bg-emerald-700 px-4 py-2 font-semibold !text-white">{tl("title")}</Link>
         <Link href="/admin/matriculas/modalidades" className="mt-3 inline-block rounded-lg bg-blue-700 px-4 py-2 font-semibold !text-white">{tc("enroll")}</Link>
         <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">
@@ -3997,12 +3999,11 @@ function AdminMatriculasPage() {
         {conversaoDeLeadAtiva && (
           <div className="mt-4 rounded-2xl border border-emerald-300 bg-emerald-50 p-4 text-sm text-emerald-950 dark:border-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-100">
             <strong className="block text-base">
-              Matrícula iniciada pelo CRM
+              {uiMatriculas("Matrícula iniciada pelo CRM")}
             </strong>
 
             <p className="mt-1 leading-6">
-              Esta matrícula está sendo criada a
-              partir do lead{" "}
+              {uiMatriculas("Esta matrícula está sendo criada a partir do lead")}{" "}
               <strong>
                 #{parametrosConversao.leadId}
               </strong>
@@ -4011,26 +4012,25 @@ function AdminMatriculasPage() {
 
             <div className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-xs">
               <span>
-                Aluno:{" "}
+                {uiMatriculas("Aluno:")}{" "}
                 <strong>
                   {alunoDaConversao?.nome ||
-                    "Carregando aluno..."}
+                    uiMatriculas("Carregando aluno...")}
                 </strong>
               </span>
 
               {parametrosConversao
                 .vendedorResponsavelId ? (
                 <span>
-                  Responsável comercial:{" "}
+                  {uiMatriculas("Responsável comercial:")}{" "}
                   <strong>
                     {vendedorDaConversao?.nome ||
-                      "Validando responsável..."}
+                      uiMatriculas("Validando responsável...")}
                   </strong>
                 </span>
               ) : (
                 <span>
-                  Sem responsável comercial
-                  informado no lead.
+                  {uiMatriculas("Sem responsável comercial informado no lead.")}
                 </span>
               )}
             </div>
@@ -4043,25 +4043,25 @@ function AdminMatriculasPage() {
 
         <div>
           <label className="text-sm font-medium text-gray-700">
-            Status inicial da matrícula
+            {uiMatriculas("Status inicial da matrícula")}
           </label>
           <select
             value={statusInicialMatricula}
             onChange={(e) => setStatusInicialMatricula(e.target.value)}
             className="mt-1 w-full border rounded-xl px-3 py-2 bg-white"
           >
-            <option value="ATIVA">Ativa</option>
-            <option value="A_INICIAR">A iniciar</option>
+            <option value="ATIVA">{uiMatriculas("Ativa")}</option>
+            <option value="A_INICIAR">{uiMatriculas("A iniciar")}</option>
           </select>
         </div>
 
         {podeSelecionarVendedor && (
           <div className="matriculas-vendedor-card mt-4 rounded-2xl border p-4">
             <label className="matriculas-vendedor-titulo block text-sm font-bold">
-              Vendedor responsável
+              {uiMatriculas("Vendedor responsável")}
 
               <span className="matriculas-vendedor-opcional ml-2 font-normal">
-                Opcional
+                {uiMatriculas("Opcional")}
               </span>
             </label>
 
@@ -4079,7 +4079,7 @@ function AdminMatriculasPage() {
               className="matriculas-vendedor-select mt-2 w-full rounded-xl border px-3 py-2 outline-none transition focus:border-blue-500 disabled:cursor-not-allowed disabled:opacity-70"
             >
               <option value="">
-                Nenhum vendedor selecionado
+                {uiMatriculas("Nenhum vendedor selecionado")}
               </option>
 
               {vendedores.map((vendedor) => (
@@ -4095,7 +4095,7 @@ function AdminMatriculasPage() {
                     ? ` — ${vendedor.departamento.nome}`
                     : ""}
                   {vendedor.planoComissao?.planoNome
-                    ? ` — Plano: ${vendedor.planoComissao.planoNome}`
+                    ? ` — ${uiMatriculas("Plano:")} ${vendedor.planoComissao.planoNome}`
                     : ""}
                 </option>
               ))}
@@ -4104,20 +4104,17 @@ function AdminMatriculasPage() {
             {conversaoDeLeadAtiva &&
               parametrosConversao.vendedorResponsavelId ? (
               <p className="mt-2 text-xs font-medium text-emerald-700 dark:text-emerald-300">
-                Responsável comercial preservado automaticamente a partir do lead.
+                {uiMatriculas("Responsável comercial preservado automaticamente a partir do lead.")}
               </p>
             ) : null}
 
             {vendedores.length === 0 ? (
               <p className="matriculas-vendedor-alerta mt-2 text-xs">
-                Nenhum vendedor possui plano de comissão ativo e
-                configurado.
+                {uiMatriculas("Nenhum vendedor possui plano de comissão ativo e configurado.")}
               </p>
             ) : (
               <p className="matriculas-vendedor-ajuda mt-2 text-xs">
-                Quando selecionado, esta matrícula será atribuída ao
-                vendedor e poderá participar do cálculo de comissão
-                conforme o plano vigente.
+                {uiMatriculas("Quando selecionado, esta matrícula será atribuída ao vendedor e poderá participar do cálculo de comissão conforme o plano vigente.")}
               </p>
             )}
           </div>
@@ -4126,7 +4123,7 @@ function AdminMatriculasPage() {
         <div className="mt-4 grid grid-cols-1 md:grid-cols-4 gap-3">
           <div>
             <label className="text-sm font-medium text-gray-700 dark:text-slate-200">
-              Aluno
+              {uiMatriculas("Aluno")}
             </label>
 
             <select
@@ -4141,7 +4138,7 @@ function AdminMatriculasPage() {
               className="mt-1 w-full rounded-xl border bg-white px-3 py-2 text-slate-900 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:disabled:bg-slate-800 dark:disabled:text-slate-400"
             >
               <option value="">
-                Selecione...
+                {uiMatriculas("Selecione...")}
               </option>
 
               {alunos.map((aluno) => (
@@ -4157,13 +4154,13 @@ function AdminMatriculasPage() {
             {conversaoDeLeadAtiva &&
               parametrosConversao.alunoId ? (
               <p className="mt-1 text-xs font-medium text-emerald-700 dark:text-emerald-300">
-                Aluno definido automaticamente pela conversão do lead.
+                {uiMatriculas("Aluno definido automaticamente pela conversão do lead.")}
               </p>
             ) : null}
           </div>
 
           <div>
-            <label className="text-sm font-medium text-gray-700">Curso</label>
+            <label className="text-sm font-medium text-gray-700">{uiMatriculas("Curso")}</label>
             <select
               value={cursoId}
               onChange={(e) => {
@@ -4185,7 +4182,7 @@ function AdminMatriculasPage() {
               }}
               className="mt-1 w-full border rounded-xl px-3 py-2 bg-white"
             >
-              <option value="">Selecione...</option>
+              <option value="">{uiMatriculas("Selecione...")}</option>
               {cursos.map((c) => (
                 <option key={c.id} value={String(c.id)}>
                   {c.nome}
@@ -4259,7 +4256,7 @@ function AdminMatriculasPage() {
 
           <div>
             <label className="text-sm font-medium text-gray-700">
-              Turma do aluno
+              {uiMatriculas("Turma do aluno")}
             </label>
 
               <div>
@@ -4280,16 +4277,16 @@ function AdminMatriculasPage() {
                 onChange={(e) => setModalidade(e.target.value)}
                 className="mt-1 w-full rounded-xl border px-3 py-2 bg-white text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
               >
-                <option value="">Selecione a modalidade</option>
-                <option value="PRESENCIAL">Presencial</option>
-                <option value="EAD">EAD</option>
-                <option value="HIBRIDO">Híbrido</option>
+                <option value="">{uiMatriculas("Selecione a modalidade")}</option>
+                <option value="PRESENCIAL">{uiMatriculas("Presencial")}</option>
+                <option value="EAD">{uiMatriculas("EAD")}</option>
+                <option value="HIBRIDO">{uiMatriculas("Híbrido")}</option>
               </select>
             </div>
 
             <div>
               <label className="text-sm font-medium text-gray-700">
-                Período / horário letivo
+                {uiMatriculas("Período / horário letivo")}
               </label>
 
               <select
@@ -4297,19 +4294,19 @@ function AdminMatriculasPage() {
                 onChange={(e) => setPeriodoLetivo(e.target.value)}
                 className="mt-1 w-full border rounded-xl px-3 py-2 bg-white"
               >
-                <option value="">Selecione o período</option>
-                <option value="MATUTINO">Matutino</option>
-                <option value="VESPERTINO">Vespertino</option>
-                <option value="NOTURNO">Noturno</option>
-                <option value="INTEGRAL">Integral</option>
-                <option value="MATUTINO_VESPERTINO">Matutino/Vespertino</option>
-                <option value="MATUTINO_NOTURNO">Matutino/Noturno</option>
-                <option value="VESPERTINO_NOTURNO">Vespertino/Noturno</option>
-                <option value="EAD_LIVRE">EAD Livre</option>
-                <option value="EAD_MATUTINO">EAD Matutino</option>
-                <option value="EAD_VESPERTINO">EAD Vespertino</option>
-                <option value="EAD_NOTURNO">EAD Noturno</option>
-                <option value="EAD_INTEGRAL">EAD Integral</option>
+                <option value="">{uiMatriculas("Selecione o período")}</option>
+                <option value="MATUTINO">{uiMatriculas("Matutino")}</option>
+                <option value="VESPERTINO">{uiMatriculas("Vespertino")}</option>
+                <option value="NOTURNO">{uiMatriculas("Noturno")}</option>
+                <option value="INTEGRAL">{uiMatriculas("Integral")}</option>
+                <option value="MATUTINO_VESPERTINO">{uiMatriculas("Matutino/Vespertino")}</option>
+                <option value="MATUTINO_NOTURNO">{uiMatriculas("Matutino/Noturno")}</option>
+                <option value="VESPERTINO_NOTURNO">{uiMatriculas("Vespertino/Noturno")}</option>
+                <option value="EAD_LIVRE">{uiMatriculas("EAD Livre")}</option>
+                <option value="EAD_MATUTINO">{uiMatriculas("EAD Matutino")}</option>
+                <option value="EAD_VESPERTINO">{uiMatriculas("EAD Vespertino")}</option>
+                <option value="EAD_NOTURNO">{uiMatriculas("EAD Noturno")}</option>
+                <option value="EAD_INTEGRAL">{uiMatriculas("EAD Integral")}</option>
               </select>
             </div>
 
@@ -4363,7 +4360,7 @@ function AdminMatriculasPage() {
               className="mt-1 w-full border rounded-xl px-3 py-2 bg-white"
               disabled={!cursoId}
             >
-              <option value="">Selecione a turma...</option>
+              <option value="">{uiMatriculas("Selecione a turma...")}</option>
 
               {turmasBaseDoSemestre.map((t) => (
                 <option key={t.id} value={String(t.id)}>
@@ -4390,10 +4387,10 @@ function AdminMatriculasPage() {
               onPreviaChange={setPreviaCombo}
             />
             {cursosAdicionaisEscolhidos.length > 0 && <label className="mt-3 block text-sm font-medium text-slate-800 dark:text-slate-200">
-              Motivo de ajuste manual (preencha somente se alterar taxa, mensalidade ou número de parcelas calculados)
+              {uiMatriculas("Motivo de ajuste manual (preencha somente se alterar taxa, mensalidade ou número de parcelas calculados)")}
               <input value={motivoAjusteCombo} onChange={e => setMotivoAjusteCombo(e.target.value)}
                 maxLength={1000} className="mt-1 w-full rounded-lg border border-slate-300 bg-white p-2 text-slate-900 dark:bg-slate-950 dark:text-white"
-                placeholder="Ex.: promoção institucional autorizada" />
+                placeholder={uiMatriculas("Ex.: promoção institucional autorizada")} />
             </label>}
           </div>}
           <div>
@@ -4403,7 +4400,7 @@ function AdminMatriculasPage() {
           </div>
           <div>
             <label htmlFor="mensalidade-nova" className="text-sm font-medium text-gray-700">
-              Valor da mensalidade
+              {uiMatriculas("Valor da mensalidade")}
             </label>
             <input
               type="number"
@@ -4473,7 +4470,7 @@ function AdminMatriculasPage() {
 
           <div>
             <label className="text-sm font-medium text-gray-700">
-              Quantidade de mensalidades
+              {uiMatriculas("Quantidade de mensalidades")}
             </label>
             <input
               type="number"
@@ -4498,7 +4495,7 @@ function AdminMatriculasPage() {
           </div>
           <div>
             <label className="text-sm font-medium text-gray-700">
-              Valor pago no ato da matrícula
+              {uiMatriculas("Valor pago no ato da matrícula")}
             </label>
 
             <input
@@ -4531,7 +4528,7 @@ function AdminMatriculasPage() {
 
           <div>
             <label className="text-sm font-medium text-gray-700">
-              Forma de pagamento no ato
+              {uiMatriculas("Forma de pagamento no ato")}
             </label>
 
             <select
@@ -4552,32 +4549,32 @@ function AdminMatriculasPage() {
                 {Number(
                   valorPagoMatricula || 0
                 ) > 0
-                  ? "Selecione..."
-                  : "Informe um valor primeiro"}
+                  ? uiMatriculas("Selecione...")
+                  : uiMatriculas("Informe um valor primeiro")}
               </option>
 
               <option value="DINHEIRO">
-                Dinheiro
+                {uiMatriculas("Dinheiro")}
               </option>
 
               <option value="PIX">
-                PIX
+                {uiMatriculas("PIX")}
               </option>
 
               <option value="CARTAO">
-                Cartão
+                {uiMatriculas("Cartão")}
               </option>
 
               <option value="BOLETO">
-                Boleto
+                {uiMatriculas("Boleto")}
               </option>
 
               <option value="TRANSFERENCIA">
-                Transferência
+                {uiMatriculas("Transferência")}
               </option>
 
               <option value="OUTRO">
-                Outro
+                {uiMatriculas("Outro")}
               </option>
             </select>
 
@@ -4596,11 +4593,11 @@ function AdminMatriculasPage() {
         <div hidden={precoPorDisciplinas || Boolean(regrasIncluidas)} className="mt-5 rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-900">
           <div>
             <h3 className="font-bold text-slate-900 dark:text-slate-100">
-              Escopo da contratação
+              {uiMatriculas("Escopo da contratação")}
             </h3>
 
             <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-              Defina o que fará parte do contrato. Isso é independente das disciplinas que o aluno cursará neste período.
+              {uiMatriculas("Defina o que fará parte do contrato. Isso é independente das disciplinas que o aluno cursará neste período.")}
             </p>
           </div>
 
@@ -4623,16 +4620,16 @@ function AdminMatriculasPage() {
 
               <div>
                 <p className="font-semibold text-slate-900 dark:text-slate-100">
-                  Curso completo
+                  {uiMatriculas("Curso completo")}
                 </p>
 
                 <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-                  Todos os módulos e disciplinas da grade farão parte do contrato.
+                  {uiMatriculas("Todos os módulos e disciplinas da grade farão parte do contrato.")}
                 </p>
 
                 <p className="mt-2 text-xs font-medium text-slate-500 dark:text-slate-400">
-                  {modulosContrataveis.length} módulos •{" "}
-                  {todasDisciplinasContrataveisIds.length} disciplinas
+                  {modulosContrataveis.length} {uiMatriculas("módulos •")}{" "}
+                  {todasDisciplinasContrataveisIds.length} {uiMatriculas("disciplinas")}
                 </p>
               </div>
             </label>
@@ -4655,11 +4652,11 @@ function AdminMatriculasPage() {
 
               <div>
                 <p className="font-semibold text-slate-900 dark:text-slate-100">
-                  Contratação parcial
+                  {uiMatriculas("Contratação parcial")}
                 </p>
 
                 <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-                  Selecione módulos completos ou disciplinas específicas que farão parte do contrato.
+                  {uiMatriculas("Selecione módulos completos ou disciplinas específicas que farão parte do contrato.")}
                 </p>
               </div>
             </label>
@@ -4705,7 +4702,7 @@ function AdminMatriculasPage() {
 
                     <div className="flex-1">
                       <p className="font-semibold text-slate-900 dark:text-slate-100">
-                        {modulo.numero}º módulo
+                        {modulo.numero}{uiMatriculas("º módulo")}
                         {modulo.titulo
                           ? ` — ${modulo.titulo}`
                           : ""}
@@ -4713,7 +4710,7 @@ function AdminMatriculasPage() {
 
                       <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                         {quantidadeSelecionada} de{" "}
-                        {idsModulo.length} disciplinas selecionadas
+                        {idsModulo.length} {uiMatriculas("disciplinas selecionadas")}
                       </p>
                     </div>
                   </label>
@@ -4789,7 +4786,7 @@ function AdminMatriculasPage() {
               </p>
 
               <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-                Marca automaticamente as disciplinas da grade. Você pode desmarcar disciplinas específicas para este aluno.
+                {uiMatriculas("Marca automaticamente as disciplinas da grade. Você pode desmarcar disciplinas específicas para este aluno.")}
               </p>
             </div>
           </label>
@@ -4798,7 +4795,7 @@ function AdminMatriculasPage() {
         <div hidden={Boolean(regrasIncluidas) || cursoSemGrade} className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
           <div className="matriculas-multiselect-neutro">
             <MultiSelectDisciplinas
-              titulo="Disciplinas a cursar neste período"
+              titulo={uiMatriculas("Disciplinas a cursar neste período")}
               disciplinas={disciplinasDoSemestre}
               selecionadas={disciplinasSelecionadas}
               setSelecionadas={setDisciplinasSelecionadas}
@@ -4807,7 +4804,7 @@ function AdminMatriculasPage() {
 
           <div hidden={precoPorDisciplinas} className="matriculas-multiselect-neutro">
             <MultiSelectDisciplinas
-              titulo="Dependências, adiantamentos e outras disciplinas"
+              titulo={uiMatriculas("Dependências, adiantamentos e outras disciplinas")}
               disciplinas={disciplinasExtras}
               selecionadas={disciplinasExtrasSelecionadas}
               setSelecionadas={setDisciplinasExtrasSelecionadas}
@@ -4822,11 +4819,11 @@ function AdminMatriculasPage() {
             <div className="mt-5 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900">
               <div>
                 <h3 className="font-bold text-slate-900 dark:text-slate-100">
-                  Oferta de cada disciplina
+                  {uiMatriculas("Oferta de cada disciplina")}
                 </h3>
 
                 <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-                  Escolha a turma em que o aluno cursará cada disciplina. Uma disciplina pode ser feita em uma turma diferente da turma principal.
+                  {uiMatriculas("Escolha a turma em que o aluno cursará cada disciplina. Uma disciplina pode ser feita em uma turma diferente da turma principal.")}
                 </p>
               </div>
 
@@ -4883,7 +4880,7 @@ function AdminMatriculasPage() {
                           className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
                         >
                           <option value="">
-                            Selecione a turma da disciplina
+                            {uiMatriculas("Selecione a turma da disciplina")}
                           </option>
 
                           {ofertas.map(
@@ -4896,10 +4893,10 @@ function AdminMatriculasPage() {
                               >
                                 {oferta.turmaNome}
                                 {oferta.turmaSemestre
-                                  ? ` — ${oferta.turmaSemestre}º semestre`
+                                  ? ` — ${formatarSemestreMatriculas(locale, oferta.turmaSemestre)}`
                                   : ""}
                                 {oferta.professorNome
-                                  ? ` — Prof. ${oferta.professorNome}`
+                                  ? ` — ${uiMatriculas("Prof")} ${oferta.professorNome}`
                                   : ""}
                               </option>
                             )
@@ -4916,7 +4913,7 @@ function AdminMatriculasPage() {
         {limiteCargaHoraria > 0 && (
           <div className="mb-4 rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-900">
             <div className="font-semibold">
-              Carga horária selecionada: {cargaHorariaTotalSelecionada}h / {limiteCargaHoraria}h
+              {uiMatriculas("Carga horária selecionada:")} {cargaHorariaTotalSelecionada}h / {limiteCargaHoraria}h
             </div>
 
             <div className="mt-2 h-3 w-full overflow-hidden rounded-full bg-blue-100">
@@ -4934,7 +4931,7 @@ function AdminMatriculasPage() {
 
             {!cargaHorariaExcedida && (
               <p className="mt-2 text-blue-700">
-                Ainda disponível: {limiteCargaHoraria - cargaHorariaTotalSelecionada}h
+                {uiMatriculas("Ainda disponível:")} {limiteCargaHoraria - cargaHorariaTotalSelecionada}h
               </p>
             )}
           </div>
@@ -4943,15 +4940,15 @@ function AdminMatriculasPage() {
         <div className="mt-4">
           {cargaHorariaAbaixoMinimo && (
             <div className="mb-4 rounded-xl bg-yellow-100 border border-yellow-300 p-4 text-yellow-700 font-medium">
-              ⚠️ A carga horária está abaixo do mínimo exigido.
+              {uiMatriculas("⚠️ A carga horária está abaixo do mínimo exigido.")}
             </div>
           )}
 
           {cargaHorariaExcedida && (
             <div className="mb-4 rounded-xl bg-red-100 border border-red-300 p-4 text-red-700 font-medium">
-              ⚠️ Carga horária excedida para este semestre.
+              {uiMatriculas("⚠️ Carga horária excedida para este semestre.")}
               <br />
-              Limite: {limiteCargaHoraria}h | Selecionado: {cargaHorariaTotalSelecionada}h
+              {uiMatriculas("Limite:")} {limiteCargaHoraria}h | {uiMatriculas("Selecionado:")} {cargaHorariaTotalSelecionada}h
             </div>
           )}
           <button
@@ -4964,7 +4961,7 @@ function AdminMatriculasPage() {
                 : "bg-blue-600 text-white hover:bg-blue-700"
             ].join(" ")}
           >
-            {creating ? "Criando..." : "Matricular aluno"}
+            {creating ? uiMatriculas("Criando...") : uiMatriculas("Matricular aluno")}
           </button>
         </div>
       </div>
@@ -4974,7 +4971,7 @@ function AdminMatriculasPage() {
           <div className="flex min-w-0 flex-col gap-3 xl:flex-row xl:flex-wrap xl:items-center">
 
             {/* ESQUERDA */}
-            <h2 className="text-lg font-semibold">Matrículas cadastradas</h2>
+            <h2 className="text-lg font-semibold">{uiMatriculas("Matrículas cadastradas")}</h2>
 
             <div className="flex rounded-xl border border-slate-200 bg-slate-50 p-1 dark:border-slate-700 dark:bg-slate-900">
               <button
@@ -5012,7 +5009,7 @@ function AdminMatriculasPage() {
             <div className="flex min-w-0 flex-1 flex-wrap gap-2">
               <input
                 type="text"
-                placeholder="Buscar por aluno, vendedor, curso, turma, disciplina, professor, status ou ID"
+                placeholder={uiMatriculas("Buscar por aluno, vendedor, curso, turma, disciplina, professor, status ou ID")}
                 value={busca}
                 onChange={(e) => {
                   setBusca(e.target.value);
@@ -5033,11 +5030,11 @@ function AdminMatriculasPage() {
                 }
                 className="w-[145px] rounded-xl border border-slate-300 bg-white px-3 py-2 text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
               >
-                <option value="HOJE">Hoje</option>
-                <option value="ONTEM">Ontem</option>
-                <option value="7_DIAS">7 dias</option>
-                <option value="MES">Mês</option>
-                <option value="TODAS">Todas</option>
+                <option value="HOJE">{uiMatriculas("Hoje")}</option>
+                <option value="ONTEM">{uiMatriculas("Ontem")}</option>
+                <option value="7_DIAS">{uiMatriculas("7 dias")}</option>
+                <option value="MES">{uiMatriculas("Mês")}</option>
+                <option value="TODAS">{uiMatriculas("Todas")}</option>
               </select>
 
               <select
@@ -5089,7 +5086,7 @@ function AdminMatriculasPage() {
               onClick={carregarTudo}
               className="px-3 py-2 rounded-xl text-sm border border-slate-200 bg-white text-slate-800 hover:bg-slate-50 hover:border-blue-400 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:hover:bg-slate-800"
             >
-              Recarregar
+              {uiMatriculas("Recarregar")}
             </button>
 
           </div>
@@ -5098,26 +5095,26 @@ function AdminMatriculasPage() {
             onClick={carregarTudo}
             className="px-3 py-2 rounded-xl text-sm border border-slate-200 bg-white text-slate-800 hover:bg-slate-50 hover:border-blue-400 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:hover:bg-slate-800"
           >
-            Recarregar
+            {uiMatriculas("Recarregar")}
           </button>
         </div>
 
         {loading ? (
-          <div className="p-6 text-slate-600 dark:text-slate-300">Carregando...</div>
+          <div className="p-6 text-slate-600 dark:text-slate-300">{uiMatriculas("Carregando...")}</div>
         ) : matriculasFiltradas.length === 0 ? (
-          <div className="p-6 text-slate-600 dark:text-slate-300">Nenhuma matrícula encontrada.</div>
+          <div className="p-6 text-slate-600 dark:text-slate-300">{uiMatriculas("Nenhuma matrícula encontrada.")}</div>
         ) : (
           <div className="overflow-x-auto">
             <table className="min-w-full text-sm">
               <thead className="bg-gray-50 border-b">
                 <tr className="text-left">
-                  <th className="px-4 py-3 font-semibold text-gray-700">Aluno</th>
-                  <th className="px-4 py-3 font-semibold text-gray-700">Curso</th>
-                  <th className="px-4 py-3 font-semibold text-gray-700">Semestre</th>
-                  <th className="px-4 py-3 font-semibold text-gray-700">Status</th>
-                  <th className="px-4 py-3 font-semibold text-gray-700">Vendedor</th>
-                  <th className="px-4 py-3 font-semibold text-gray-700">Disciplinas</th>
-                  <th className="px-4 py-3 font-semibold text-gray-700">Ações</th>
+                  <th className="px-4 py-3 font-semibold text-gray-700">{uiMatriculas("Aluno")}</th>
+                  <th className="px-4 py-3 font-semibold text-gray-700">{uiMatriculas("Curso")}</th>
+                  <th className="px-4 py-3 font-semibold text-gray-700">{uiMatriculas("Semestre")}</th>
+                  <th className="px-4 py-3 font-semibold text-gray-700">{uiMatriculas("Status")}</th>
+                  <th className="px-4 py-3 font-semibold text-gray-700">{uiMatriculas("Vendedor")}</th>
+                  <th className="px-4 py-3 font-semibold text-gray-700">{uiMatriculas("Disciplinas")}</th>
+                  <th className="px-4 py-3 font-semibold text-gray-700">{uiMatriculas("Ações")}</th>
                 </tr>
               </thead>
 
@@ -5148,7 +5145,7 @@ function AdminMatriculasPage() {
 
                         <td className="px-4 py-3 text-slate-700 dark:text-slate-200">
                           {cursoNome}
-                          {optativas.length > 0 && <ul className="mt-1 text-xs text-slate-600 dark:text-slate-300" aria-label="Optativas incluídas">
+                          {optativas.length > 0 && <ul className="mt-1 text-xs text-slate-600 dark:text-slate-300" aria-label={uiMatriculas("Optativas incluídas")}>
                             {optativas.map(o => <li key={o.id}>{o.nome} · {o.horaInicio}–{o.horaFim}</li>)}
                           </ul>}
                         </td>
@@ -5209,7 +5206,7 @@ function AdminMatriculasPage() {
 
                               <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                                 {m.vendedorResponsavel?.cargo ||
-                                  "Vendedor responsável"}
+                                  uiMatriculas("Vendedor responsável")}
 
                                 {m.vendedorResponsavel?.departamento?.nome
                                   ? ` • ${m.vendedorResponsavel.departamento.nome}`
@@ -5218,13 +5215,13 @@ function AdminMatriculasPage() {
                             </div>
                           ) : (
                             <span className="text-xs text-slate-500 dark:text-slate-400">
-                              Não informado
+                              {uiMatriculas("Não informado")}
                             </span>
                           )}
                         </td>
 
                         <td className="px-4 py-3 text-slate-700 dark:text-slate-200">
-                          {itens.length} disciplina(s)
+                          {itens.length} {uiMatriculas("disciplina(s)")}
                         </td>
 
                         <td className="px-4 py-3">
@@ -5305,7 +5302,7 @@ function AdminMatriculasPage() {
 
                             >
 
-                              ✏️ Editar
+                              {uiMatriculas("✏️ Editar")}
 
                             </button>
                             )}
@@ -5315,7 +5312,7 @@ function AdminMatriculasPage() {
                                 onClick={() => setAlterarModalidadesId(m.id)}
                                 className="rounded-xl border border-cyan-300 bg-cyan-50 px-3 py-2 text-sm font-semibold text-cyan-900 hover:bg-cyan-100 dark:border-cyan-800 dark:bg-cyan-950 dark:text-cyan-100"
                               >
-                                Alterar modalidades
+                                {uiMatriculas("Alterar modalidades")}
                               </button>
                             )}
                             {m.organizacaoCurricular !== "LIVRE" && ["ATIVA", "A_INICIAR", "AGUARDANDO"].includes(m.status || "") && (
@@ -5324,7 +5321,7 @@ function AdminMatriculasPage() {
                                 onClick={() => setRevisaoValores(m)}
                                 className="rounded-xl border border-blue-300 bg-blue-50 px-3 py-2 text-sm font-semibold text-blue-800 hover:bg-blue-100 dark:border-blue-800 dark:bg-blue-950 dark:text-blue-100"
                               >
-                                Revisar valores
+                                {uiMatriculas("Revisar valores")}
                               </button>
                             )}
                             <button
@@ -5332,7 +5329,7 @@ function AdminMatriculasPage() {
                               onClick={() => setHistoricoEdicoesId(m.id)}
                               className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
                             >
-                              Histórico de edições
+                              {uiMatriculas("Histórico de edições")}
                             </button>
 
 
@@ -5345,7 +5342,7 @@ function AdminMatriculasPage() {
 
                             >
 
-                              📄 Contrato
+                              {uiMatriculas("📄 Contrato")}
 
                             </button>
 
@@ -5359,7 +5356,7 @@ function AdminMatriculasPage() {
 
                             >
 
-                              📄 Emitir outro documento
+                              {uiMatriculas("📄 Emitir outro documento")}
 
                             </button>
 
@@ -5401,19 +5398,19 @@ function AdminMatriculasPage() {
 
                               <div className="phanyx-matricula-responsavel-card rounded-2xl border p-4">
                                 <p className="text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                                  Responsável comercial
+                                  {uiMatriculas("Responsável comercial")}
                                 </p>
 
                                 <p className="mt-2 font-semibold text-slate-900 dark:text-slate-100">
                                   {m.vendedorResponsavel?.nome ||
                                     m.vendedorResponsavelNomeSnapshot ||
-                                    "Nenhum vendedor informado"}
+                                    uiMatriculas("Nenhum vendedor informado")}
                                 </p>
 
                                 {(m.vendedorResponsavel?.cargo ||
                                   m.vendedorResponsavel?.departamento?.nome) && (
                                     <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-                                      {m.vendedorResponsavel?.cargo || "Vendedor"}
+                                      {m.vendedorResponsavel?.cargo || uiMatriculas("Vendedor")}
 
                                       {m.vendedorResponsavel?.departamento?.nome
                                         ? ` • ${m.vendedorResponsavel.departamento.nome}`
@@ -5585,7 +5582,7 @@ function AdminMatriculasPage() {
                               <div>
                                 {itens.length === 0 ? (
                                   <p className="text-sm text-slate-500 dark:text-slate-400">
-                                    Nenhuma disciplina vinculada.
+                                    {uiMatriculas("Nenhuma disciplina vinculada.")}
                                   </p>
                                 ) : (
                                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -5606,10 +5603,10 @@ function AdminMatriculasPage() {
                                             {disciplinaNome}
                                           </p>
                                           <p>
-                                            Turma: {turmaNome} • Prof: {profNome} • Aulas: {qtdAulas}
+                                            {uiMatriculas("Turma:")} {turmaNome} • {uiMatriculas("Prof:")} {profNome} • {uiMatriculas("Aulas:")} {qtdAulas}
                                           </p>
                                           <p className="mt-1">
-                                            Status da disciplina:{" "}
+                                            {uiMatriculas("Status da disciplina:")}{" "}
                                             <span className="font-medium text-slate-900 dark:text-slate-100">
                                               {labelStatusItem(item.status)}
                                             </span>
@@ -5635,9 +5632,9 @@ function AdminMatriculasPage() {
         {!loading && metaMatriculas.total > 0 && (
           <div className="flex flex-col gap-3 border-t border-slate-200 px-5 py-4 sm:flex-row sm:items-center sm:justify-between dark:border-slate-700">
             <p className="text-sm text-slate-600 dark:text-slate-300">
-              Mostrando <span className="font-semibold">{((metaMatriculas.page - 1) * metaMatriculas.limit) + 1}</span>{" "}
-              a <span className="font-semibold">{Math.min(metaMatriculas.page * metaMatriculas.limit, metaMatriculas.total)}</span>{" "}
-              de <span className="font-semibold">{metaMatriculas.total}</span> matrícula(s)
+              {uiMatriculas("Mostrando")} <span className="font-semibold">{((metaMatriculas.page - 1) * metaMatriculas.limit) + 1}</span>{" "}
+              {locale.startsWith("en") ? "to" : locale.startsWith("fr") ? "à" : "a"} <span className="font-semibold">{Math.min(metaMatriculas.page * metaMatriculas.limit, metaMatriculas.total)}</span>{" "}
+              {locale.startsWith("en") ? "of" : locale.startsWith("fr") ? "sur" : "de"} <span className="font-semibold">{metaMatriculas.total}</span> {uiMatriculas("matrícula(s)")}
             </p>
 
             <div className="flex items-center gap-2">
@@ -5647,11 +5644,11 @@ function AdminMatriculasPage() {
                 onClick={() => setPaginaMatriculas((paginaAtual) => Math.max(1, paginaAtual - 1))}
                 className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200 dark:hover:bg-slate-800"
               >
-                Anterior
+                {uiMatriculas("Anterior")}
               </button>
 
               <span className="px-2 text-sm text-slate-600 dark:text-slate-300">
-                Página <strong>{metaMatriculas.page}</strong>{" "}de <strong>{metaMatriculas.totalPages}</strong>
+                {uiMatriculas("Página")} <strong>{metaMatriculas.page}</strong>{" "}{locale.startsWith("en") ? "of" : locale.startsWith("fr") ? "sur" : "de"} <strong>{metaMatriculas.totalPages}</strong>
               </span>
 
               <button
@@ -5660,7 +5657,7 @@ function AdminMatriculasPage() {
                 onClick={() => setPaginaMatriculas((paginaAtual) => Math.min(metaMatriculas.totalPages, paginaAtual + 1))}
                 className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200 dark:hover:bg-slate-800"
               >
-                Próxima
+                {uiMatriculas("Próxima")}
               </button>
             </div>
           </div>
@@ -5676,12 +5673,12 @@ function AdminMatriculasPage() {
             >
               ×
             </button>
-            <h2 className="text-lg font-bold mb-4">Editar matrícula</h2>
+            <h2 className="text-lg font-bold mb-4">{uiMatriculas("Editar matrícula")}</h2>
 
             {matriculaEditando.vendedorResponsavelNome ? (
               <div className="matriculas-vendedor-card mb-5 rounded-2xl border p-4">
                 <p className="matriculas-vendedor-titulo text-sm font-bold">
-                  Vendedor responsável
+                  {uiMatriculas("Vendedor responsável")}
                 </p>
 
                 <p className="mt-2 font-semibold text-slate-900 dark:text-slate-100">
@@ -5689,18 +5686,16 @@ function AdminMatriculasPage() {
                 </p>
 
                 <p className="matriculas-vendedor-ajuda mt-2 text-xs">
-                  O vendedor já está registrado nesta matrícula. Para evitar
-                  manipulação de comissão, a troca ou remoção deverá ser feita
-                  pela rotina auditada, com motivo obrigatório.
+                  {uiMatriculas("O vendedor já está registrado nesta matrícula. Para evitar manipulação de comissão, a troca ou remoção deverá ser feita pela rotina auditada, com motivo obrigatório.")}
                 </p>
               </div>
             ) : podeSelecionarVendedor ? (
               <div className="matriculas-vendedor-card mb-5 rounded-2xl border p-4">
                 <label className="matriculas-vendedor-titulo block text-sm font-bold">
-                  Vendedor responsável
+                  {uiMatriculas("Vendedor responsável")}
 
                   <span className="matriculas-vendedor-opcional ml-2 font-normal">
-                    Opcional
+                    {uiMatriculas("Opcional")}
                   </span>
                 </label>
 
@@ -5722,7 +5717,7 @@ function AdminMatriculasPage() {
                   className="matriculas-vendedor-select mt-2 w-full rounded-xl border px-3 py-2 outline-none"
                 >
                   <option value="">
-                    Nenhum vendedor selecionado
+                    {uiMatriculas("Nenhum vendedor selecionado")}
                   </option>
 
                   {vendedores.map((vendedor) => (
@@ -5738,15 +5733,14 @@ function AdminMatriculasPage() {
                         ? ` — ${vendedor.departamento.nome}`
                         : ""}
                       {vendedor.planoComissao?.planoNome
-                        ? ` — Plano: ${vendedor.planoComissao.planoNome}`
+                        ? ` — ${uiMatriculas("Plano:")} ${vendedor.planoComissao.planoNome}`
                         : ""}
                     </option>
                   ))}
                 </select>
 
                 <p className="matriculas-vendedor-ajuda mt-2 text-xs">
-                  Após salvar, o vendedor ficará registrado e não poderá ser
-                  trocado silenciosamente.
+                  {uiMatriculas("Após salvar, o vendedor ficará registrado e não poderá ser trocado silenciosamente.")}
                 </p>
               </div>
             ) : null}
@@ -5754,7 +5748,7 @@ function AdminMatriculasPage() {
             <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
               <div>
                 <label className="text-sm font-medium text-gray-700 dark:text-slate-200">
-                  Aluno
+                  {uiMatriculas("Aluno")}
                 </label>
                 <select
                   value={matriculaEditando.alunoId}
@@ -5765,7 +5759,7 @@ function AdminMatriculasPage() {
                   }
                   className="mt-1 w-full rounded-xl border px-3 py-2 bg-white text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
                 >
-                  <option value="">Selecione...</option>
+                  <option value="">{uiMatriculas("Selecione...")}</option>
                   {alunos.map((a) => (
                     <option key={a.id} value={String(a.id)}>
                       {a.nome}
@@ -5776,7 +5770,7 @@ function AdminMatriculasPage() {
 
               <div>
                 <label className="text-sm font-medium text-gray-700 dark:text-slate-200">
-                  Curso
+                  {uiMatriculas("Curso")}
                 </label>
                 <select
                   disabled={Boolean(precoPorDisciplinasEdicao)}
@@ -5806,8 +5800,8 @@ function AdminMatriculasPage() {
                   }}
                   className="mt-1 w-full rounded-xl border px-3 py-2 bg-white text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
                 >
-                  <option value="">Selecione...</option>
-                  {matriculaEditando.cursoId && !cursos.some(c => c.id === Number(matriculaEditando.cursoId)) && <option value={matriculaEditando.cursoId} disabled>{matriculaEditando.cursoNome || `Curso #${matriculaEditando.cursoId}`}</option>}
+                  <option value="">{uiMatriculas("Selecione...")}</option>
+                  {matriculaEditando.cursoId && !cursos.some(c => c.id === Number(matriculaEditando.cursoId)) && <option value={matriculaEditando.cursoId} disabled>{matriculaEditando.cursoNome || `${uiMatriculas("Curso")} #${matriculaEditando.cursoId}`}</option>}
                   {cursos.filter(c => c.organizacaoCurricular !== "LIVRE").map((c) => (
                     <option key={c.id} value={String(c.id)}>
                       {c.nome}
@@ -5853,7 +5847,7 @@ function AdminMatriculasPage() {
                   className="mt-1 w-full rounded-xl border px-3 py-2 bg-white text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
                   disabled={!matriculaEditando.cursoId || (cursoEditandoAnual && semestresCursoEdicao.length === 1)}
                 >
-                  <option value="">Selecione...</option>
+                  <option value="">{uiMatriculas("Selecione...")}</option>
                   {semestresCursoEdicao.map((s) => (
                     <option key={s.id} value={String(s.id)}>
                       {ts(cursoEditandoAnual ? "yearNumber" : "semesterNumber", { number: s.numero })}{s.titulo ? ` — ${s.titulo}` : ""}
@@ -5880,7 +5874,7 @@ function AdminMatriculasPage() {
 
               <div>
                 <label className="text-sm font-medium text-gray-700 dark:text-slate-200">
-                  Gênero
+                  {uiMatriculas("Gênero")}
                 </label>
                 <select
                   value={matriculaEditando.genero}
@@ -5891,12 +5885,12 @@ function AdminMatriculasPage() {
                   }
                   className="mt-1 w-full rounded-xl border px-3 py-2 bg-white text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
                 >
-                  <option value="">Selecione...</option>
-                  <option value="FEMININO">Feminino</option>
-                  <option value="MASCULINO">Masculino</option>
-                  <option value="NAO_BINARIO">Não binário</option>
-                  <option value="OUTRO">Outro</option>
-                  <option value="PREFIRO_NAO_INFORMAR">Prefiro não informar</option>
+                  <option value="">{uiMatriculas("Selecione...")}</option>
+                  <option value="FEMININO">{uiMatriculas("Feminino")}</option>
+                  <option value="MASCULINO">{uiMatriculas("Masculino")}</option>
+                  <option value="NAO_BINARIO">{uiMatriculas("Não binário")}</option>
+                  <option value="OUTRO">{uiMatriculas("Outro")}</option>
+                  <option value="PREFIRO_NAO_INFORMAR">{uiMatriculas("Prefiro não informar")}</option>
                 </select>
               </div>
 
@@ -5921,16 +5915,16 @@ function AdminMatriculasPage() {
                   }
                   className="mt-1 w-full rounded-xl border px-3 py-2 bg-white text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
                 >
-                  <option value="">Selecione a modalidade</option>
-                  <option value="PRESENCIAL">Presencial</option>
-                  <option value="EAD">EAD</option>
-                  <option value="HIBRIDO">Híbrido</option>
+                  <option value="">{uiMatriculas("Selecione a modalidade")}</option>
+                  <option value="PRESENCIAL">{uiMatriculas("Presencial")}</option>
+                  <option value="EAD">{uiMatriculas("EAD")}</option>
+                  <option value="HIBRIDO">{uiMatriculas("Híbrido")}</option>
                 </select>
               </div>
 
               <div>
                 <label className="text-sm font-medium text-gray-700 dark:text-slate-200">
-                  Turma do aluno
+                  {uiMatriculas("Turma do aluno")}
                 </label>
                 <select
                   value={
@@ -5952,14 +5946,14 @@ function AdminMatriculasPage() {
                   }}
                   className="mt-1 w-full rounded-xl border px-3 py-2 bg-white text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
                 >
-                  <option value="">Selecione a turma...</option>
+                  <option value="">{uiMatriculas("Selecione a turma...")}</option>
                   {turmas
                     .filter((t) => Number(t.cursoId) === Number(matriculaEditando.cursoId))
                     .map((t) => (
                       <option key={t.id} value={String(t.id)}>
                         {t.nome}
-                        {t.professorNome ? ` • Prof. ${t.professorNome}` : ""}
-                        {t.semestre ? ` • ${t.semestre}º semestre` : ""}
+                        {t.professorNome ? ` • ${uiMatriculas("Prof")} ${t.professorNome}` : ""}
+                        {t.semestre ? ` • ${formatarSemestreMatriculas(locale, t.semestre)}` : ""}
                       </option>
                     ))}
                 </select>
@@ -5967,7 +5961,7 @@ function AdminMatriculasPage() {
 
               <div>
                 <label className="text-sm font-medium text-gray-700 dark:text-slate-200">
-                  Período / horário letivo
+                  {uiMatriculas("Período / horário letivo")}
                 </label>
                 <select
                   value={matriculaEditando.periodoLetivo}
@@ -5978,19 +5972,19 @@ function AdminMatriculasPage() {
                   }
                   className="mt-1 w-full rounded-xl border px-3 py-2 bg-white text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
                 >
-                  <option value="">Selecione o período</option>
-                  <option value="MATUTINO">Matutino</option>
-                  <option value="VESPERTINO">Vespertino</option>
-                  <option value="NOTURNO">Noturno</option>
-                  <option value="INTEGRAL">Integral</option>
-                  <option value="MATUTINO_VESPERTINO">Matutino/Vespertino</option>
-                  <option value="MATUTINO_NOTURNO">Matutino/Noturno</option>
-                  <option value="VESPERTINO_NOTURNO">Vespertino/Noturno</option>
-                  <option value="EAD_LIVRE">EAD Livre</option>
-                  <option value="EAD_MATUTINO">EAD Matutino</option>
-                  <option value="EAD_VESPERTINO">EAD Vespertino</option>
-                  <option value="EAD_NOTURNO">EAD Noturno</option>
-                  <option value="EAD_INTEGRAL">EAD Integral</option>
+                  <option value="">{uiMatriculas("Selecione o período")}</option>
+                  <option value="MATUTINO">{uiMatriculas("Matutino")}</option>
+                  <option value="VESPERTINO">{uiMatriculas("Vespertino")}</option>
+                  <option value="NOTURNO">{uiMatriculas("Noturno")}</option>
+                  <option value="INTEGRAL">{uiMatriculas("Integral")}</option>
+                  <option value="MATUTINO_VESPERTINO">{uiMatriculas("Matutino/Vespertino")}</option>
+                  <option value="MATUTINO_NOTURNO">{uiMatriculas("Matutino/Noturno")}</option>
+                  <option value="VESPERTINO_NOTURNO">{uiMatriculas("Vespertino/Noturno")}</option>
+                  <option value="EAD_LIVRE">{uiMatriculas("EAD Livre")}</option>
+                  <option value="EAD_MATUTINO">{uiMatriculas("EAD Matutino")}</option>
+                  <option value="EAD_VESPERTINO">{uiMatriculas("EAD Vespertino")}</option>
+                  <option value="EAD_NOTURNO">{uiMatriculas("EAD Noturno")}</option>
+                  <option value="EAD_INTEGRAL">{uiMatriculas("EAD Integral")}</option>
                 </select>
               </div>
 
@@ -6012,7 +6006,7 @@ function AdminMatriculasPage() {
 
               <div>
                 <label className="text-sm font-medium text-gray-700 dark:text-slate-200">
-                  Valor da mensalidade
+                  {uiMatriculas("Valor da mensalidade")}
                 </label>
                 <input
                   type="number"
@@ -6097,7 +6091,7 @@ function AdminMatriculasPage() {
 
               <div>
                 <label className="text-sm font-medium text-gray-700 dark:text-slate-200">
-                  Quantidade de mensalidades
+                  {uiMatriculas("Quantidade de mensalidades")}
                 </label>
                 <input
                   type="number"
@@ -6136,11 +6130,11 @@ function AdminMatriculasPage() {
             {precoPorDisciplinasEdicao && <ResumoPrecoDisciplinas valorUnitario={precoPorDisciplinasEdicao.valorUnitario} regras={precoPorDisciplinasEdicao.regras} ids={disciplinasIdsSelecionadasEdicao} />}
             <div hidden={Boolean(precoPorDisciplinasEdicao || regrasIncluidasEdicao)} className="mt-5 rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-900">
               <h3 className="font-bold text-slate-900 dark:text-slate-100">
-                Escopo da contratação
+                {uiMatriculas("Escopo da contratação")}
               </h3>
 
               <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-                Defina o que faz parte do contrato. Este escopo é independente das disciplinas cursadas no período.
+                {uiMatriculas("Defina o que faz parte do contrato. Este escopo é independente das disciplinas cursadas no período.")}
               </p>
 
               <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
@@ -6162,11 +6156,11 @@ function AdminMatriculasPage() {
 
                   <div>
                     <p className="font-semibold text-slate-900 dark:text-slate-100">
-                      Curso completo
+                      {uiMatriculas("Curso completo")}
                     </p>
 
                     <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-                      Todos os módulos e disciplinas da grade fazem parte do contrato.
+                      {uiMatriculas("Todos os módulos e disciplinas da grade fazem parte do contrato.")}
                     </p>
                   </div>
                 </label>
@@ -6189,11 +6183,11 @@ function AdminMatriculasPage() {
 
                   <div>
                     <p className="font-semibold text-slate-900 dark:text-slate-100">
-                      Contratação parcial
+                      {uiMatriculas("Contratação parcial")}
                     </p>
 
                     <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-                      Escolha módulos completos ou disciplinas específicas.
+                      {uiMatriculas("Escolha módulos completos ou disciplinas específicas.")}
                     </p>
                   </div>
                 </label>
@@ -6243,7 +6237,7 @@ function AdminMatriculasPage() {
 
                             <div>
                               <p className="font-semibold text-slate-900 dark:text-slate-100">
-                                {modulo.numero}º módulo
+                                {modulo.numero}{uiMatriculas("º módulo")}
                                 {modulo.titulo
                                   ? ` — ${modulo.titulo}`
                                   : ""}
@@ -6251,7 +6245,7 @@ function AdminMatriculasPage() {
 
                               <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                                 {selecionadas} de{" "}
-                                {idsModulo.length} disciplinas selecionadas
+                                {idsModulo.length} {uiMatriculas("disciplinas selecionadas")}
                               </p>
                             </div>
                           </label>
@@ -6299,7 +6293,7 @@ function AdminMatriculasPage() {
             {regrasIncluidasEdicao && <SelecaoDisciplinasIncluidas regras={regrasIncluidasEdicao} disciplinas={modulosContrataveisEdicao.flatMap(m => m.disciplinas)} selecionadas={disciplinasIdsSelecionadasEdicao} onChange={ids => { setDisciplinasEdicaoSelecionadas(ids); setDisciplinasExtrasEdicaoSelecionadas([]); }} />}
             <div hidden={Boolean(regrasIncluidasEdicao)} className="matriculas-multiselect-neutro mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
               <MultiSelectDisciplinas
-                titulo="Disciplinas a cursar neste período"
+                titulo={uiMatriculas("Disciplinas a cursar neste período")}
                 disciplinas={
                   disciplinasDoSemestreEdicao
                 }
@@ -6312,7 +6306,7 @@ function AdminMatriculasPage() {
               />
 
               {!precoPorDisciplinasEdicao && <MultiSelectDisciplinas
-                titulo="Dependências, adiantamentos e outras disciplinas"
+                titulo={uiMatriculas("Dependências, adiantamentos e outras disciplinas")}
                 disciplinas={
                   disciplinasExtrasEdicaoDisponiveis
                 }
@@ -6329,14 +6323,11 @@ function AdminMatriculasPage() {
               0 && (
                 <div className="mt-5 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900">
                   <h3 className="font-bold text-slate-900 dark:text-slate-100">
-                    Oferta de cada disciplina
+                    {uiMatriculas("Oferta de cada disciplina")}
                   </h3>
 
                   <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-                    Escolha em qual turma o aluno
-                    cursará cada disciplina. Esta
-                    seleção é independente da turma
-                    principal do aluno.
+                    {uiMatriculas("Escolha em qual turma o aluno cursará cada disciplina. Esta seleção é independente da turma principal do aluno.")}
                   </p>
 
                   <div className="mt-4 space-y-3">
@@ -6390,7 +6381,7 @@ function AdminMatriculasPage() {
                               className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
                             >
                               <option value="">
-                                Selecione a turma da disciplina
+                                {uiMatriculas("Selecione a turma da disciplina")}
                               </option>
 
                               {ofertas.map(
@@ -6406,11 +6397,11 @@ function AdminMatriculasPage() {
                                     }
 
                                     {oferta.turmaSemestre
-                                      ? ` — ${oferta.turmaSemestre}º semestre`
+                                      ? ` — ${formatarSemestreMatriculas(locale, oferta.turmaSemestre)}`
                                       : ""}
 
                                     {oferta.professorNome
-                                      ? ` — Prof. ${oferta.professorNome}`
+                                      ? ` — ${uiMatriculas("Prof")} ${oferta.professorNome}`
                                       : ""}
                                   </option>
                                 )
@@ -6430,7 +6421,7 @@ function AdminMatriculasPage() {
                 onClick={salvarEdicao}
                 className="bg-green-600 text-white px-4 py-2 rounded-xl"
               >
-                Salvar
+                {uiMatriculas("Salvar")}
               </button>
 
               <button
@@ -6438,7 +6429,7 @@ function AdminMatriculasPage() {
                 onClick={() => setMatriculaEditando(null)}
                 className="bg-gray-400 text-white px-4 py-2 rounded-xl"
               >
-                Cancelar
+                {uiMatriculas("Cancelar")}
               </button>
             </div>
           </div>
@@ -6668,10 +6659,10 @@ function AdminMatriculasPage() {
             <div className="mb-4 flex items-center justify-between">
               <div>
                 <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">
-                  Assinatura do Atendente / Secretaria
+                  {uiMatriculas("Assinatura do Atendente / Secretaria")}
                 </h2>
                 <p className="text-sm text-slate-600 dark:text-slate-300">
-                  Assine abaixo para registrar a assinatura administrativa no contrato.
+                  {uiMatriculas("Assine abaixo para registrar a assinatura administrativa no contrato.")}
                 </p>
               </div>
 
@@ -6711,7 +6702,7 @@ function AdminMatriculasPage() {
                 disabled={salvandoSecretaria}
                 className="rounded-xl bg-purple-600 px-4 py-2 font-semibold text-white disabled:opacity-50"
               >
-                {salvandoSecretaria ? "Salvando..." : "Salvar assinatura"}
+                {salvandoSecretaria ? uiMatriculas("Salvando...") : uiMatriculas("Salvar assinatura")}
               </button>
               <button
                 type="button"
@@ -6730,8 +6721,8 @@ function AdminMatriculasPage() {
         aberto={confirmModalAberto}
         titulo={confirmTitulo}
         mensagem={confirmMensagem}
-        textoConfirmar={confirmAcao ? "Confirmar" : "Entendi"}
-        textoCancelar={confirmAcao ? "Cancelar" : ""}
+        textoConfirmar={confirmAcao ? uiMatriculas("Confirmar") : uiMatriculas("Entendi")}
+        textoCancelar={confirmAcao ? uiMatriculas("Cancelar") : ""}
         onConfirmar={async () => {
           setConfirmModalAberto(false);
 
