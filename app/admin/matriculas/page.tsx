@@ -5287,7 +5287,7 @@ function AdminMatriculasPage() {
 
                             >
 
-                              {expandida ? "Ocultar detalhes" : "Ver detalhes"}
+                              {expandida ? uiMatriculas("Ocultar detalhes") : uiMatriculas("Ver detalhes")}
 
                             </button>
 
@@ -5374,7 +5374,7 @@ function AdminMatriculasPage() {
 
                             >
 
-                              🖊️ Assinar Secretaria
+                              {uiMatriculas("🖊️ Assinar Secretaria")}
 
                             </button>
 
