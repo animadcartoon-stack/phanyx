@@ -751,8 +751,18 @@ export async function renderizarHtmlTipTapNoPdf(opcoes: any) {
   let page = opcoes.page;
   let y = opcoes.yInicial;
   let paginaTemConteudo = false;
-  for (const blocos of secoes) {
+  let iniciouAnexos = false;
+  for (const [indice, blocos] of secoes.entries()) {
     if (!blocos.length) continue;
+    if (indice > 0 && !iniciouAnexos) {
+      iniciouAnexos = true;
+      if (opcoes.antesDosAnexos) {
+        const resultado = await opcoes.antesDosAnexos(page, y);
+        page = resultado.page;
+        y = resultado.y;
+        paginaTemConteudo = true;
+      }
+    }
     if (paginaTemConteudo) {
       page = await opcoes.criarNovaPagina();
       y = opcoes.pageHeight - 135;

@@ -1,7 +1,7 @@
 import camposInterativos from "@/messages/document-interactive-fields.json";
 import type { LocalePhanyx } from "@/i18n/config";
 import type { PDFPage } from "pdf-lib";
-import { ATRIBUTO_INICIO_ANEXO, type BlocoAssinaturasContrato } from "@/lib/documentos/campos-interativos";
+import { posicionarAssinaturasAntesDoAnexo, type BlocoAssinaturasContrato } from "@/lib/documentos/campos-interativos";
 import { NextResponse } from "next/server";
 import { PDFDocument, rgb, StandardFonts } from "pdf-lib";
 import fs from "fs";
@@ -1042,8 +1042,58 @@ export async function GET(req: Request) {
       return { page, y: y - 8 };
     }
 
+    let validacaoDesenhada = false;
+    async function desenharValidacao(pagina: PDFPage, posicaoY: number) {
+      // A validacao pertence ao conjunto, mas nao ocupa espaco no anexo.
+      const paginaFinal = posicaoY < 190 ? await criarNovaPagina() : pagina;
+      const { width } = paginaFinal.getSize();
+
+      const qrImageBytes = await fetch(qrCodeDataUrl).then((res) => res.arrayBuffer());
+      const qrImage = await pdfDoc.embedPng(qrImageBytes);
+      const qrSize = 80;
+
+      const qrX = width - qrSize - 40;
+      const qrY = 100;
+
+      const textoValidacao = "Documento validável digitalmente";
+      const tamanhoTextoValidacao = 9;
+      const tamanhoCodigo = 7;
+
+      const larguraTextoValidacao =
+        helveticaFont.widthOfTextAtSize(textoValidacao, tamanhoTextoValidacao);
+
+      const larguraCodigo =
+        helveticaFont.widthOfTextAtSize(codigoValidacao, tamanhoCodigo);
+
+      const centroQr = qrX + qrSize / 2;
+
+      paginaFinal.drawImage(qrImage, {
+        x: qrX,
+        y: qrY,
+        width: qrSize,
+        height: qrSize,
+      });
+
+      paginaFinal.drawText(textoValidacao, {
+        x: centroQr - larguraTextoValidacao / 2,
+        y: qrY - 20,
+        size: tamanhoTextoValidacao,
+        font: helveticaFont,
+      });
+
+      paginaFinal.drawText(codigoValidacao, {
+        x: centroQr - larguraCodigo / 2,
+        y: qrY - 35,
+        size: tamanhoCodigo,
+        font: helveticaFont,
+      });
+      validacaoDesenhada = true;
+      return { page: paginaFinal, y: 60 };
+    }
+
     const resultado = await renderizarHtmlTipTapNoPdf({
-      html: contratoFinalCorrigido,
+      html: posicionarAssinaturasAntesDoAnexo(contratoFinalCorrigido),
+      antesDosAnexos: desenharValidacao,
       page,
       font,
       bold,
@@ -1062,53 +1112,9 @@ export async function GET(req: Request) {
     const final = blocoPosicionado ? resultado : await desenharBlocoAssinaturas(resultado.page, resultado.y);
     page = final.page;
     y = final.y;
-    if ((blocoPosicionado || contratoFinalCorrigido.includes(ATRIBUTO_INICIO_ANEXO)) && y < 190) {
-      page = await criarNovaPagina();
-    }
 
+    if (!validacaoDesenhada) await desenharValidacao(page, y);
     const totalPaginas = pdfDoc.getPageCount();
-    const paginaFinal = pdfDoc.getPage(totalPaginas - 1);
-    const { width } = paginaFinal.getSize();
-
-    const qrImageBytes = await fetch(qrCodeDataUrl).then((res) => res.arrayBuffer());
-    const qrImage = await pdfDoc.embedPng(qrImageBytes);
-    const qrSize = 80;
-
-    const qrX = width - qrSize - 40;
-    const qrY = 100;
-
-    const textoValidacao = "Documento validável digitalmente";
-    const tamanhoTextoValidacao = 9;
-    const tamanhoCodigo = 7;
-
-    const larguraTextoValidacao =
-      helveticaFont.widthOfTextAtSize(textoValidacao, tamanhoTextoValidacao);
-
-    const larguraCodigo =
-      helveticaFont.widthOfTextAtSize(codigoValidacao, tamanhoCodigo);
-
-    const centroQr = qrX + qrSize / 2;
-
-    paginaFinal.drawImage(qrImage, {
-      x: qrX,
-      y: qrY,
-      width: qrSize,
-      height: qrSize,
-    });
-
-    paginaFinal.drawText(textoValidacao, {
-      x: centroQr - larguraTextoValidacao / 2,
-      y: qrY - 20,
-      size: tamanhoTextoValidacao,
-      font: helveticaFont,
-    });
-
-    paginaFinal.drawText(codigoValidacao, {
-      x: centroQr - larguraCodigo / 2,
-      y: qrY - 35,
-      size: tamanhoCodigo,
-      font: helveticaFont,
-    });
 
     for (let i = 0; i < totalPaginas; i++) {
       const pagina = pdfDoc.getPage(i);
