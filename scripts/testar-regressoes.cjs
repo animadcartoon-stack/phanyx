@@ -6,6 +6,6 @@ function walk(dir) { return fs.readdirSync(dir,{withFileTypes:true}).flatMap(e=>
 const files=walk(path.join(root,'tests')).sort();
 if (!files.length) throw Error('Nenhum teste encontrado');
 console.log('Executando '+files.length+' arquivos de testes existentes e novos.');
-const result=spawnSync(process.execPath,['--test',...files],{cwd:root,stdio:'inherit'});
+const result=spawnSync(process.execPath,['--test',...(process.env.CI ? ['--test-concurrency=1'] : []),...files],{cwd:root,stdio:'inherit'});
 if(result.error) throw result.error;
 process.exitCode=result.status ?? 1;
