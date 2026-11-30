@@ -1,4 +1,5 @@
-﻿import {
+import { normalizarConteudoTermo } from "./conteudo";
+import {
   validarCampoTermo,
   type CampoTermo
 } from "./validacao";
@@ -79,7 +80,7 @@ export function normalizarNovoTermo(valor: unknown) {
 
   return {
     nome: dados.nome.trim(),
-    conteudo: dados.conteudo.trim(),
+    conteudo: normalizarConteudoTermo(dados.conteudo),
     campos
   };
 }
