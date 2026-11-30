@@ -1,4 +1,4 @@
-import { posicionarAssinaturasAntesDoAnexo } from "@/lib/documentos/campos-interativos";
+import { selecionarConteudoPreviaSecao } from "@/lib/documentos/previa-secoes-anexos";
 import camposInterativos from "@/messages/document-interactive-fields.json";
 import type { LocalePhanyx } from "@/i18n/config";
 import {
@@ -268,8 +268,11 @@ export async function POST(
         : "pt-BR";
 
 
+    const selecaoPrevia = selecionarConteudoPreviaSecao(String(body?.conteudo || ""), body?.secaoPrevia, body?.tipo === "CONTRATO", body?.formatoImpressao);
+    if (!selecaoPrevia) return NextResponse.json({ error: "INVALID_PREVIEW_SECTION" }, { status: 400 });
+    const previaAnexo = selecaoPrevia.anexo;
     const camposVisuais =
-      Array.isArray(
+      !previaAnexo && Array.isArray(
         body?.camposVisuais
       )
         ? body.camposVisuais
@@ -296,9 +299,7 @@ export async function POST(
 
     let conteudoHtml =
       substituirExemplos(
-        String(
-          body?.conteudo || ""
-        ),
+        selecaoPrevia.html,
         configDocumento
       );
 
@@ -511,7 +512,7 @@ export async function POST(
     const rotulosCampos = camposInterativos[localeDocumento as LocalePhanyx];
     const renderizacao =
       montarRenderizacaoDocumento({
-        conteudo: body?.tipo === "CONTRATO" ? posicionarAssinaturasAntesDoAnexo(conteudoHtml) : conteudoHtml,
+        conteudo: conteudoHtml,
 
         formatoImpressao,
 
@@ -532,7 +533,7 @@ export async function POST(
          * estruturado pelo compositor específico.
          */
         mostrarValidacao:
-          !ehHistorico,
+          !ehHistorico && !previaAnexo,
 
         layoutConteudoIntegral:
           ehHistorico,

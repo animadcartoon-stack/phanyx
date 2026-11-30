@@ -3424,7 +3424,7 @@ const FreeTablePositionPHANYX =
   });
 
 // Uma instancia TipTap por secao selecionada; a persistencia continua sendo o HTML completo.
-export default function EditorTemplatePHANYX(props: Props) {
+export default function EditorTemplatePHANYX(props: Props & { aoSelecionarSecao?: (indice: number) => void }) {
   const locale = useLocale();
   const tCampos = useTranslations("DocumentInteractiveFields");
   const [indice, setIndice] = useState(0);
@@ -3455,6 +3455,9 @@ export default function EditorTemplatePHANYX(props: Props) {
     'fr-FR': ['Déplacer avant','Déplacer après','Supprimer cette annexe ? Son contenu sera retiré du modèle.','Supprimer l’annexe'],
   };
   const [antes,depois,perguntaExcluir,excluir] = textosGestao[locale] || textosGestao['pt-BR'];
+  useEffect(() => {
+    props.aoSelecionarSecao?.(separavel ? ativo : 0);
+  }, [ativo, separavel, props.aoSelecionarSecao]);
   if (!separavel) return <EditorSecaoPHANYX key="legado" {...props} />;
   function alterarEstrutura(html: string, destino: number) {
     revisaoRef.current += 1;
