@@ -5881,7 +5881,7 @@ export default function EditorTemplatePHANYX({
                   </button>
                   <button type="button" className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold dark:border-slate-600"
                     disabled={duasVias}
-                    onClick={() => editor.chain().focus().insertContent([
+                    onClick={() => editor.chain().focus("end").insertContent([
                       { type: InicioAnexoPHANYX.name },
                       { type: "heading", attrs: { level: 2 }, content: [{ type: "text", text: tCampos("annexTitle") }] },
                       { type: "paragraph" },
