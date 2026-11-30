@@ -28,5 +28,5 @@ test('assinatura automatica fica antes do anexo sem mover bloco explicitamente p
  const r=fs.readFileSync('app/api/admin/contratos/pdf/route.ts','utf8');
  assert.ok(r.includes('antesDosAnexos: desenharValidacao'));
  assert.ok(r.includes('if (!validacaoDesenhada) await desenharValidacao(page, y)'));
- assert.ok(r.includes('posicaoY < 190 ? await criarNovaPagina() : pagina'));
+ assert.ok(r.includes('posicaoY < QR_CONTRATO.limite ? await criarNovaPagina() : pagina'));
 });
