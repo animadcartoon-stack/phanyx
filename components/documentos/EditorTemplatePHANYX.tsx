@@ -2895,6 +2895,7 @@ type Props = {
   ) => void;
 
   contratoAcademico?: boolean;
+  modoTermo?: boolean;
 
   inserirTextoRef?: { current: ((texto: string) => boolean) | null };
 
@@ -3446,7 +3447,7 @@ export default function EditorTemplatePHANYX(props: Props & { aoSelecionarSecao?
     "en-US": "Main document", "es-ES": "Documento principal", "fr-FR": "Document principal",
   };
   const principal = rotulos[locale] || rotulos["pt-BR"];
-  const separavel = secoes.compativel && props.formatoImpressao !== "DUAS_VIAS_A4";
+  const separavel = !props.modoTermo && secoes.compativel && props.formatoImpressao !== "DUAS_VIAS_A4";
   const textosGestao: Record<string, [string,string,string,string]> = {
     'pt-BR': ['Mover para antes','Mover para depois','Excluir este anexo? O conteúdo será removido do modelo.','Excluir anexo'],
     'pt-PT': ['Mover para antes','Mover para depois','Eliminar esta anexação? O conteúdo será removido do modelo.','Eliminar anexo'],
@@ -3512,6 +3513,7 @@ function EditorSecaoPHANYX({
   onChange,
   inserirTextoRef,
   contratoAcademico = false,
+  modoTermo = false,
   documentoCompleto,
   aoAdicionarAnexo,
 
@@ -5952,7 +5954,7 @@ function EditorSecaoPHANYX({
               {tToolbar("main.title")}
             </div>
             <div className="flex flex-wrap gap-2">
-              <div className="flex flex-wrap items-center gap-2">
+              {!modoTermo && <div className="flex flex-wrap items-center gap-2">
                   <button type="button" className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold dark:border-slate-600"
                     onClick={() => editor.chain().focus().insertContent({
                       type: CampoEscolhaPHANYX.name,
@@ -5983,7 +5985,7 @@ function EditorSecaoPHANYX({
                     }).run()}>
                     {tCampos("signatureBlock")}
                   </button>}
-              </div>
+              </div>}
 
               <div className="relative min-w-[180px]">
                 <div className="flex max-w-full items-center rounded-xl border border-slate-300 bg-white dark:border-slate-700 dark:bg-slate-950">
