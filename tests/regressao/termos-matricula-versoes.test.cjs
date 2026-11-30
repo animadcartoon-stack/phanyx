@@ -1,0 +1,12 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+require('ts-node').register({transpileOnly:true,compilerOptions:{module:'CommonJS',moduleResolution:'node'}});
+const {normalizarAplicabilidade:n} = require('../../lib/termos-matricula/aplicabilidade.ts');
+const base={publico:'TODOS',matricula:true,rematricula:false,cursoIds:[],poloIds:[]};
+test('aplicabilidade geral explicita',()=>assert.equal(n(base).publico,'TODOS'));
+test('publico invalido',()=>assert.throws(()=>n({...base,publico:'OUTRO'})));
+test('exige fluxo valido',()=>assert.throws(()=>n({...base,matricula:false})));
+test('rejeita ids coercivos e duplicados',()=>{for(const x of [[true],['2'],[1,1],[-1]]) assert.throws(()=>n({...base,cursoIds:x}));});
+test('rejeita datas impossiveis',()=>assert.throws(()=>n({...base,vigenciaInicio:'2027-02-30'})));
+test('rejeita vigencia invertida',()=>assert.throws(()=>n({...base,vigenciaInicio:'2027-03-01',vigenciaFim:'2027-02-01'})));
+test('conserva datas civis',()=>assert.equal(n({...base,vigenciaInicio:'2027-02-01'}).vigenciaInicio.toISOString(),'2027-02-01T00:00:00.000Z'));
