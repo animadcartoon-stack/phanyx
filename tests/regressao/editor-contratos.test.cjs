@@ -50,7 +50,7 @@ test('retoma a prévia automática pendente ao voltar à aba e recuperar a conex
   }).outputText, {
     editingId: null, locale: 'pt-BR', tipo: 'OUTRO', conteudo: 'Plano de aula',
     formatoImpressao: 'A4_INTEIRA', camposVisuais: [],
-    previaAutomatica: true, visualizandoPdf: false, erroPreviaPdf: '', saving: false,
+    secaoPrevia: null, previaAutomatica: true, visualizandoPdf: false, erroPreviaPdf: '', saving: false,
     ultimaPrevia: { current: '' }, ultimaRequisicaoPrevia: { current: 0 },
     previaEmCurso: { current: false },
     visualizarPdfTemplate: () => { requisicoes += 1; },

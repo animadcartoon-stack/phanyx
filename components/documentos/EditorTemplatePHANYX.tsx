@@ -3455,9 +3455,10 @@ export default function EditorTemplatePHANYX(props: Props & { aoSelecionarSecao?
     'fr-FR': ['Déplacer avant','Déplacer après','Supprimer cette annexe ? Son contenu sera retiré du modèle.','Supprimer l’annexe'],
   };
   const [antes,depois,perguntaExcluir,excluir] = textosGestao[locale] || textosGestao['pt-BR'];
+  const { aoSelecionarSecao } = props;
   useEffect(() => {
-    props.aoSelecionarSecao?.(separavel ? ativo : 0);
-  }, [ativo, separavel, props.aoSelecionarSecao]);
+    aoSelecionarSecao?.(separavel ? ativo : 0);
+  }, [ativo, separavel, aoSelecionarSecao]);
   if (!separavel) return <EditorSecaoPHANYX key="legado" {...props} />;
   function alterarEstrutura(html: string, destino: number) {
     revisaoRef.current += 1;

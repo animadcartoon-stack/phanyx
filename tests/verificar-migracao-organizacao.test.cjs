@@ -84,32 +84,13 @@ test('diagnóstico reconhece cliente não gerado, motor ausente e inicializaçã
   }
 });
 test('leitor isolado funciona sem cliente da aplicação gerado e sem tocar no cliente original',async()=>{
-  const Module=require('node:module'),crypto=require('node:crypto');
-  const original=Module._load;
-  const clientePath=require.resolve('.prisma/client/index.js');
-  const hash=()=>crypto.createHash('sha256').update(fs.readFileSync(clientePath)).digest('hex');
-  const antes=hash();let usosClienteAplicacao=0;
   const root=fs.mkdtempSync(path.join(os.tmpdir(),'phanyx-check espaço-'));
-  Module._load=function(req,parent,isMain){
-    if(req==='@prisma/client') {usosClienteAplicacao++;throw new Error('@prisma/client did not initialize yet.');}
-    return original.call(this,req,parent,isMain);
-  };
   try {
-    const {prepararClienteVerificacao}=require('../scripts/cliente-verificacao-migracao.cjs');
-    const {PrismaClient,Prisma}=prepararClienteVerificacao(root);
-    assert.deepEqual(Prisma.dmmf.datamodel.models.map(m=>m.name),['HistoricoMigracao']);
-    const urlAnterior=process.env.DIRECT_URL;
-    process.env.DIRECT_URL='';
-    const db=new PrismaClient();
-    try {
-      // Empty URL validates/loads the real engine without connecting anywhere.
-      await assert.rejects(db.$connect(),e=>e.errorCode==='P1012');
-    } finally {
-      await db.$disconnect();
-      if(urlAnterior===undefined)delete process.env.DIRECT_URL;else process.env.DIRECT_URL=urlAnterior;
-    }
-    assert.equal(usosClienteAplicacao,0);assert.equal(hash(),antes);
-    const schema=fs.readFileSync(path.join(root,'node_modules/.cache/phanyx-verificacao-banco/schema.prisma'),'utf8');
-    assert.ok(schema.includes('@@map("_prisma_migrations")'));assert.doesNotMatch(schema,/postgresql:\/\//);
-  } finally {Module._load=original; fs.rmSync(root,{recursive:true,force:true});}
+    execFileSync(process.execPath, ["-e", "const assert=require('node:assert/strict');\nconst fs=require('node:fs');\nconst path=require('node:path');\nconst root=process.argv[1];\n(async()=>{\n  const Module=require('node:module'),crypto=require('node:crypto');\n  const original=Module._load;\n  const clientePath=require.resolve('.prisma/client/index.js');\n  const hash=()=>crypto.createHash('sha256').update(fs.readFileSync(clientePath)).digest('hex');\n  const antes=hash();let usosClienteAplicacao=0;\n\n  Module._load=function(req,parent,isMain){\n    if(req==='@prisma/client') {usosClienteAplicacao++;throw new Error('@prisma/client did not initialize yet.');}\n    return original.call(this,req,parent,isMain);\n  };\n  try {\n    const {prepararClienteVerificacao}=require('./scripts/cliente-verificacao-migracao.cjs');\n    const {PrismaClient,Prisma}=prepararClienteVerificacao(root);\n    assert.deepEqual(Prisma.dmmf.datamodel.models.map(m=>m.name),['HistoricoMigracao']);\n    const urlAnterior=process.env.DIRECT_URL;\n    process.env.DIRECT_URL='';\n    const db=new PrismaClient();\n    try {\n      // Empty URL validates/loads the real engine without connecting anywhere.\n      await assert.rejects(db.$connect(),e=>e.errorCode==='P1012');\n    } finally {\n      await db.$disconnect();\n      if(urlAnterior===undefined)delete process.env.DIRECT_URL;else process.env.DIRECT_URL=urlAnterior;\n    }\n    assert.equal(usosClienteAplicacao,0);assert.equal(hash(),antes);\n    const schema=fs.readFileSync(path.join(root,'node_modules/.cache/phanyx-verificacao-banco/schema.prisma'),'utf8');\n    assert.ok(schema.includes('@@map(\"_prisma_migrations\")'));assert.doesNotMatch(schema,/postgresql:\\/\\//);\n\n  } finally {Module._load=original;}\n})().catch(err=>{console.error(err);process.exitCode=1;});", root], {
+      cwd: path.resolve(__dirname, ".."),
+      stdio: "pipe", timeout: 120000
+    });
+  } finally {
+    fs.rmSync(root,{recursive:true,force:true,maxRetries:3,retryDelay:200});
+  }
 });
