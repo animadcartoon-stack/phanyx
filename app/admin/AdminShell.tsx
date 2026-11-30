@@ -10,6 +10,7 @@ import PhanyxConfirmModal from "@/components/ui/PhanyxConfirmModal";
 import PhanyxThemeToggle from "@/components/theme/PhanyxThemeToggle";
 import SeletorIdioma from "@/components/internacionalizacao/SeletorIdioma";
 import { useTranslations, useLocale } from "next-intl";
+import { textosTermos } from "@/lib/termos-matricula/textos-admin";
 import { traduzirDocumentoDocente } from "@/lib/documentos-docentes/i18n";
 import { diagnosticoSolicitado } from "@/lib/diagnostico-desempenho";
 import FotoPerfilAtual from "@/components/perfil/FotoPerfilAtual";
@@ -62,7 +63,9 @@ export default function AdminShell({
   const tNav = useTranslations("AdminNavigation");
   const tCommon = useTranslations("Common");
   const tPlanning = useTranslations("PlanningTracking");
-  const tituloDocentes = traduzirDocumentoDocente(useLocale(), "menuAdmin");
+  const localeTermos = useLocale();
+  const tituloDocentes = traduzirDocumentoDocente(localeTermos, "menuAdmin");
+  const tituloTermos = textosTermos(localeTermos).title;
   const router = useRouter();
   const pathname = usePathname();
   const [diagnosticoAtivo, setDiagnosticoAtivo] = useState(false);
@@ -2149,6 +2152,11 @@ export default function AdminShell({
                       >
                         ⚙️ {tNav("institution")}
                       </Link>
+                      {['ADMIN', 'SUPER_ADMIN'].includes(roleUsuario) && !modoSuporte && (
+                        <Link href="/admin/configuracoes/matriculas/termos-autorizacoes" className={getLinkClass("/admin/configuracoes/matriculas/termos-autorizacoes")}>
+                          🛡️ {tituloTermos}
+                        </Link>
+                      )}
                       {temPermissao("financeiro.configuracoes") && (
                         <Link
                           href="/admin/configuracoes/contas-financeiras"

@@ -9,6 +9,8 @@ datasource db {
 }
 
 model Instituicao {
+  configuracaoTermosMatricula TermoMatriculaConfiguracao?
+  termosMatricula TermoMatricula[]
   contextosDocumentosPersonalizados ContextoDocumentoPersonalizado[]
   rascunhosEditor RascunhoEditor[]
   planosCoberturaDocente PlanoCoberturaDocente[]
@@ -336,6 +338,9 @@ model RedeInstitucional {
 }
 
 model User {
+  registrosTermosMatricula TermoMatriculaAceite[] @relation("RegistroTermoMatricula")
+  eventosTermosMatricula TermoMatriculaEvento[] @relation("EventoTermoMatricula")
+
   rascunhosEditor RascunhoEditor[]
   anotacoesBiblioteca BibliotecaAnotacao[]
 
@@ -1352,6 +1357,8 @@ enum TipoContratacaoMatricula {
 }
 
 model Matricula {
+  aceitesTermos TermoMatriculaAceite[]
+
   planoPagamentoContratado Json?
   descontoPontualidade Json?
   // Uma contratacao pode reunir diferentes cursos sem disciplinas/grade.
@@ -12151,4 +12158,144 @@ model RascunhoEditor {
   @@unique([instituicaoId, usuarioId, editor, chaveDocumento])
   @@index([instituicaoId, usuarioId])
   @@index([expiraEm])
+}
+
+model TermoMatriculaConfiguracao {
+  instituicaoId Int      @id
+  habilitado    Boolean  @default(false)
+  criadoEm      DateTime @default(now())
+  atualizadoEm  DateTime @updatedAt
+
+  instituicao Instituicao @relation(fields: [instituicaoId], references: [id], onDelete: Restrict)
+}
+
+model TermoMatricula {
+  id            Int      @id @default(autoincrement())
+  instituicaoId Int
+  nome          String   @db.VarChar(200)
+  ativo         Boolean  @default(false)
+  criadoEm      DateTime @default(now())
+  atualizadoEm  DateTime @updatedAt
+
+  instituicao Instituicao            @relation(fields: [instituicaoId], references: [id], onDelete: Restrict)
+  versoes     TermoMatriculaVersao[]
+
+  @@unique([id, instituicaoId])
+  @@index([instituicaoId, ativo])
+}
+
+model TermoMatriculaVersao {
+  campos TermoMatriculaCampo[]
+  aplicabilidades TermoMatriculaAplicabilidade[]
+  aceites TermoMatriculaAceite[]
+
+  id            Int       @id @default(autoincrement())
+  instituicaoId Int
+  termoId       Int
+  numero        Int
+  conteudo      String    @db.Text
+  publicadoEm   DateTime?
+  criadoEm      DateTime  @default(now())
+
+  termo TermoMatricula @relation(fields: [termoId, instituicaoId], references: [id, instituicaoId], onDelete: Restrict)
+
+  @@unique([id, instituicaoId])
+  @@unique([termoId, numero])
+  @@index([instituicaoId, publicadoEm])
+}
+
+model TermoMatriculaCampo {
+  id Int @id @default(autoincrement())
+  instituicaoId Int
+  versaoId Int
+  chave String @db.VarChar(80)
+  tipo String @db.VarChar(40)
+  pergunta String @db.Text
+  obrigatorio Boolean @default(false)
+  opcoes Json?
+  ordem Int @default(0)
+
+  versao TermoMatriculaVersao @relation(fields: [versaoId, instituicaoId], references: [id, instituicaoId], onDelete: Restrict)
+  respostas TermoMatriculaResposta[]
+
+  @@unique([id, instituicaoId, versaoId])
+  @@unique([versaoId, chave])
+  @@index([instituicaoId, versaoId, ordem])
+}
+
+model TermoMatriculaAplicabilidade {
+  id Int @id @default(autoincrement())
+  instituicaoId Int
+  versaoId Int
+  publico String @default("TODOS")
+  matricula Boolean @default(true)
+  rematricula Boolean @default(true)
+  cursoIds Json?
+  poloIds Json?
+  periodoLetivo String?
+  vigenciaInicio DateTime? @db.Date
+  vigenciaFim DateTime? @db.Date
+
+  versao TermoMatriculaVersao @relation(fields: [versaoId, instituicaoId], references: [id, instituicaoId], onDelete: Restrict)
+
+  @@index([instituicaoId, versaoId])
+}
+
+model TermoMatriculaAceite {
+  id Int @id @default(autoincrement())
+  instituicaoId Int
+  versaoId Int
+  matriculaId Int
+  registradoPorId Int?
+  status String @default("PENDENTE")
+  nomeDeclarante String?
+  qualidadeDeclarante String?
+  metodoFormalizacao String?
+  referenciaFormalizacao String?
+  hashDocumento String?
+  registradoEm DateTime @default(now())
+  formalizadoEm DateTime?
+
+  versao TermoMatriculaVersao @relation(fields: [versaoId, instituicaoId], references: [id, instituicaoId], onDelete: Restrict)
+  matricula Matricula @relation(fields: [matriculaId, instituicaoId], references: [id, instituicaoId], onDelete: Restrict)
+  registradoPor User? @relation("RegistroTermoMatricula", fields: [registradoPorId, instituicaoId], references: [id, instituicaoId], onDelete: Restrict)
+  respostas TermoMatriculaResposta[]
+  eventos TermoMatriculaEvento[]
+
+  @@unique([id, instituicaoId])
+  @@unique([id, instituicaoId, versaoId])
+  @@index([instituicaoId, matriculaId, status])
+  @@index([instituicaoId, versaoId])
+}
+
+model TermoMatriculaResposta {
+  id Int @id @default(autoincrement())
+  instituicaoId Int
+  versaoId Int
+  aceiteId Int
+  campoId Int
+  valor Json
+  registradoEm DateTime @default(now())
+
+  aceite TermoMatriculaAceite @relation(fields: [aceiteId, instituicaoId, versaoId], references: [id, instituicaoId, versaoId], onDelete: Restrict)
+  campo TermoMatriculaCampo @relation(fields: [campoId, instituicaoId, versaoId], references: [id, instituicaoId, versaoId], onDelete: Restrict)
+
+  @@unique([aceiteId, campoId])
+  @@index([instituicaoId, campoId])
+}
+
+model TermoMatriculaEvento {
+  id Int @id @default(autoincrement())
+  instituicaoId Int
+  aceiteId Int
+  usuarioId Int?
+  tipo String @db.VarChar(40)
+  motivo String? @db.Text
+  detalhes Json?
+  criadoEm DateTime @default(now())
+
+  aceite TermoMatriculaAceite @relation(fields: [aceiteId, instituicaoId], references: [id, instituicaoId], onDelete: Restrict)
+  usuario User? @relation("EventoTermoMatricula", fields: [usuarioId, instituicaoId], references: [id, instituicaoId], onDelete: Restrict)
+
+  @@index([instituicaoId, aceiteId, criadoEm])
 }
