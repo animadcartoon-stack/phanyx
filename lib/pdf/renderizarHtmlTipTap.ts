@@ -28,6 +28,7 @@ type BlocoPdf = {
   | "hr"
   | "table"
   | "pageBreak"
+  | "inicioAnexo"
   | "assinaturas";
   htmlOriginal?: string;
   assinaturas?: BlocoAssinaturasContrato;
@@ -313,7 +314,7 @@ function extrairBlocosTipTap(html: string): BlocoPdf[] {
         continue;
       }
       if (attrs.includes(ATRIBUTO_INICIO_ANEXO)) {
-        blocos.push({ tokens: [], align: "left", vazio: false, titulo: false, tipo: "pageBreak" });
+        blocos.push({ tokens: [], align: "left", vazio: false, titulo: false, tipo: "inicioAnexo" });
         continue;
       }
     }
@@ -740,8 +741,44 @@ async function renderizarTabelaSimplesNoPdf({
   return { page: pagina, y: posY };
 }
 
-export async function renderizarHtmlTipTapNoPdf({
-  html,
+// Cada anexo recebe um fluxo de renderizacao proprio, preservando o PDF conjunto.
+export async function renderizarHtmlTipTapNoPdf(opcoes: any) {
+  const secoes: BlocoPdf[][] = [[]];
+  for (const bloco of extrairBlocosTipTap(opcoes.html)) {
+    if (bloco.tipo === "inicioAnexo") secoes.push([]);
+    else secoes[secoes.length - 1].push(bloco);
+  }
+  let page = opcoes.page;
+  let y = opcoes.yInicial;
+  let paginaTemConteudo = false;
+  let iniciouAnexos = false;
+  for (const [indice, blocos] of secoes.entries()) {
+    if (!blocos.length) continue;
+    if (indice > 0 && !iniciouAnexos) {
+      iniciouAnexos = true;
+      if (opcoes.antesDosAnexos) {
+        const resultado = await opcoes.antesDosAnexos(page, y);
+        page = resultado.page;
+        y = resultado.y;
+        paginaTemConteudo = true;
+      }
+    }
+    if (paginaTemConteudo) {
+      page = await opcoes.criarNovaPagina();
+      y = opcoes.pageHeight - 135;
+    }
+    const resultado = await renderizarSecaoTipTapNoPdf({
+      ...opcoes, blocos, page, yInicial: y,
+    });
+    page = resultado.page;
+    y = resultado.y;
+    paginaTemConteudo = resultado.paginaTemConteudo;
+  }
+  return { page, y };
+}
+
+async function renderizarSecaoTipTapNoPdf({
+  blocos,
   page,
   font,
   bold,
@@ -757,9 +794,7 @@ export async function renderizarHtmlTipTapNoPdf({
   let paginaTemConteudo =
     false;
 
-  const blocos = extrairBlocosTipTap(html);
-
-  for (const bloco of blocos) {
+  for (const bloco of blocos as BlocoPdf[]) {
 
     if (
       bloco.tipo ===
@@ -917,5 +952,5 @@ export async function renderizarHtmlTipTapNoPdf({
     y -= bloco.titulo ? ESPACO_TITULO : ESPACO_PARAGRAFO;
   }
 
-  return { page: pagina, y };
+  return { page: pagina, y, paginaTemConteudo };
 }

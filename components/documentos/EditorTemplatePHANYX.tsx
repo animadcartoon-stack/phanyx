@@ -1,5 +1,6 @@
 "use client";
 
+import { separarSecoesAnexos, editarSecaoAnexo, acrescentarSecaoAnexo, moverSecaoAnexo, excluirSecaoAnexo } from "@/lib/documentos/secoes-anexos-editor";
 import { obterCorTextoSelecionado } from "@/lib/documentos/cor-selecao-editor";
 import { limparFimModelo } from "@/lib/documentos/limpar-fim-modelo";
 import { cssTitulosTemplate, FONTE_PADRAO_TEMPLATE, tamanhoTemplateEmPontos } from "@/lib/documentos/tipografia-template";
@@ -3422,11 +3423,97 @@ const FreeTablePositionPHANYX =
     },
   });
 
-export default function EditorTemplatePHANYX({
+// Uma instancia TipTap por secao selecionada; a persistencia continua sendo o HTML completo.
+export default function EditorTemplatePHANYX(props: Props & { aoSelecionarSecao?: (indice: number) => void }) {
+  const locale = useLocale();
+  const tCampos = useTranslations("DocumentInteractiveFields");
+  const [indice, setIndice] = useState(0);
+  const [confirmarExclusao, setConfirmarExclusao] = useState(false);
+  const [revisaoSecao, setRevisaoSecao] = useState(0);
+  const revisaoRef = useRef(0);
+  const secoes = useMemo(() => separarSecoesAnexos(props.value), [props.value]);
+  const ativo = Math.min(indice, secoes.partes.length - 1);
+  const atual = useRef({ html: props.value, recebido: props.value });
+  if (atual.current.recebido !== props.value) atual.current = { html: props.value, recebido: props.value };
+  const ativoRef = useRef(ativo);
+  ativoRef.current = ativo;
+  const publicar = (html: string) => {
+    atual.current.html = html;
+    props.onChange(html);
+  };
+  const rotulos: Record<string,string> = {
+    "pt-BR": "Documento principal", "pt-PT": "Documento principal",
+    "en-US": "Main document", "es-ES": "Documento principal", "fr-FR": "Document principal",
+  };
+  const principal = rotulos[locale] || rotulos["pt-BR"];
+  const separavel = secoes.compativel && props.formatoImpressao !== "DUAS_VIAS_A4";
+  const textosGestao: Record<string, [string,string,string,string]> = {
+    'pt-BR': ['Mover para antes','Mover para depois','Excluir este anexo? O conteúdo será removido do modelo.','Excluir anexo'],
+    'pt-PT': ['Mover para antes','Mover para depois','Eliminar esta anexação? O conteúdo será removido do modelo.','Eliminar anexo'],
+    'en-US': ['Move earlier','Move later','Remove this annex? Its content will be removed from the template.','Remove annex'],
+    'es-ES': ['Mover antes','Mover después','¿Eliminar este anexo? Su contenido se eliminará de la plantilla.','Eliminar anexo'],
+    'fr-FR': ['Déplacer avant','Déplacer après','Supprimer cette annexe ? Son contenu sera retiré du modèle.','Supprimer l’annexe'],
+  };
+  const [antes,depois,perguntaExcluir,excluir] = textosGestao[locale] || textosGestao['pt-BR'];
+  const { aoSelecionarSecao } = props;
+  useEffect(() => {
+    aoSelecionarSecao?.(separavel ? ativo : 0);
+  }, [ativo, separavel, aoSelecionarSecao]);
+  if (!separavel) return <EditorSecaoPHANYX key="legado" {...props} />;
+  function alterarEstrutura(html: string, destino: number) {
+    revisaoRef.current += 1;
+    ativoRef.current = destino;
+    publicar(html);
+    setIndice(destino);
+    setRevisaoSecao(revisaoRef.current);
+    setConfirmarExclusao(false);
+  }
+  function mover(destino: number) {
+    alterarEstrutura(moverSecaoAnexo(atual.current.html, ativo, destino), destino);
+  }
+  function remover() {
+    if (!confirmarExclusao || ativo === 0) return;
+    alterarEstrutura(excluirSecaoAnexo(atual.current.html, ativo), 0);
+  }
+  function adicionar() {
+    const titulo = tCampos("annexTitle").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+    const novo = acrescentarSecaoAnexo(atual.current.html, '<h2>' + titulo + '</h2><p></p>');
+    const proximo = separarSecoesAnexos(novo).partes.length - 1;
+    ativoRef.current = proximo;
+    publicar(novo);
+    setIndice(proximo);
+  }
+  return <div className="space-y-2">
+    {secoes.partes.length > 1 && <div role="group" aria-label={principal + ' / ' + tCampos("annexTitle")} className="flex flex-wrap gap-2 rounded-xl border border-slate-300 p-2 dark:border-slate-700">
+      {secoes.partes.map((_parte,i) => <button key={i} type="button" aria-pressed={ativo===i}
+        className={"rounded-lg border px-3 py-2 text-sm font-semibold " + (ativo===i ? "border-blue-700 bg-blue-700 text-white" : "border-slate-300 bg-white text-slate-900 dark:border-slate-600 dark:bg-slate-800 dark:text-white")}
+        onClick={() => { ativoRef.current=i; setIndice(i); setConfirmarExclusao(false); }}>
+        {i===0 ? principal : tCampos("annexTitle") + ' ' + i}
+      </button>)}
+    </div>}
+    {ativo > 0 && <div className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-300 p-2 dark:border-slate-700">
+      <button type="button" disabled={ativo <= 1 || confirmarExclusao} className="rounded border px-3 py-2 text-sm disabled:opacity-40" onClick={() => mover(ativo - 1)}>↑ {antes}</button>
+      <button type="button" disabled={ativo >= secoes.partes.length - 1 || confirmarExclusao} className="rounded border px-3 py-2 text-sm disabled:opacity-40" onClick={() => mover(ativo + 1)}>↓ {depois}</button>
+      {!confirmarExclusao && <button type="button" className="rounded border border-red-500 px-3 py-2 text-sm text-red-700 dark:text-red-300" onClick={() => setConfirmarExclusao(true)}>{excluir}</button>}
+      {confirmarExclusao && <div role="group" aria-label={perguntaExcluir} className="w-full rounded border border-red-500 p-3">
+        <p className="mb-2 text-sm">{perguntaExcluir}</p>
+        <button type="button" className="mr-2 rounded bg-red-700 px-3 py-2 text-sm text-white" onClick={remover}>{excluir}</button>
+        <button type="button" className="rounded border px-3 py-2 text-sm" onClick={() => setConfirmarExclusao(false)}>{tCampos("cancel")}</button>
+      </div>}
+    </div>}
+    <EditorSecaoPHANYX key={ativo + ':' + revisaoSecao} {...props} value={secoes.partes[ativo]}
+      documentoCompleto={props.value} aoAdicionarAnexo={adicionar}
+      onChange={html => { if (ativoRef.current === ativo && revisaoRef.current === revisaoSecao) publicar(editarSecaoAnexo(atual.current.html,ativo,html)); }} />
+  </div>;
+}
+
+function EditorSecaoPHANYX({
   value,
   onChange,
   inserirTextoRef,
   contratoAcademico = false,
+  documentoCompleto,
+  aoAdicionarAnexo,
 
   formatoImpressao =
   "A4_INTEIRA",
@@ -3456,7 +3543,7 @@ export default function EditorTemplatePHANYX({
 
   configPreview =
   null,
-}: Props) {
+}: Props & { documentoCompleto?: string; aoAdicionarAnexo?: () => void }) {
   const tCampos = useTranslations("DocumentInteractiveFields");
   const tToolbar =
     useTranslations(
@@ -5881,7 +5968,7 @@ export default function EditorTemplatePHANYX({
                   </button>
                   <button type="button" className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold dark:border-slate-600"
                     disabled={duasVias}
-                    onClick={() => editor.chain().focus().insertContent([
+                    onClick={() => aoAdicionarAnexo ? aoAdicionarAnexo() : editor.chain().focus("end").insertContent([
                       { type: InicioAnexoPHANYX.name },
                       { type: "heading", attrs: { level: 2 }, content: [{ type: "text", text: tCampos("annexTitle") }] },
                       { type: "paragraph" },
@@ -5889,7 +5976,7 @@ export default function EditorTemplatePHANYX({
                     {tCampos("addAnnex")}
                   </button>
                   {contratoAcademico && <button type="button" className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold disabled:opacity-50 dark:border-slate-600"
-                    disabled={value.includes(ATRIBUTO_ASSINATURAS_CONTRATO)}
+                    disabled={(documentoCompleto ?? value).includes(ATRIBUTO_ASSINATURAS_CONTRATO)}
                     onClick={() => editor.chain().focus().insertContent({
                       type: AssinaturasContratoPHANYX.name,
                       attrs: { config: CONFIG_ASSINATURAS_PADRAO },

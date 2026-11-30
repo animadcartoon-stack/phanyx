@@ -15,6 +15,7 @@ import { CONTEXTOS_BASE, contextosOutros, rotuloContextoExtra, normalizarNomeCon
 import PhanyxToast from "@/components/ui/PhanyxToast";
 import PhanyxConfirmModal from "@/components/ui/PhanyxConfirmModal";
 import EditorTemplatePHANYX from "@/components/documentos/EditorTemplatePHANYX";
+import { separarSecoesAnexos } from "@/lib/documentos/secoes-anexos-editor";
 import ConfiguradorLinhasDocente from "@/components/documentos-docentes/ConfiguradorLinhasDocente";
 import HistoricoTemplateEditorPHANYX from "@/components/documentos/HistoricoTemplateEditorPHANYX";
 import { validarCamposModelo } from "@/lib/documentos/campos-interativos";
@@ -1997,9 +1998,23 @@ function AdminDocumentosTemplatesPage() {
     );
   }
 
+  const [secaoEditada, setSecaoEditada] = useState(0);
+  const [previaIndividual, setPreviaIndividual] = useState(false);
+  const secoesPrevia = separarSecoesAnexos(conteudo);
+  const podePreviaIndividual = secoesPrevia.compativel && secoesPrevia.partes.length > 1 && formatoImpressao !== "DUAS_VIAS_A4";
+  const secaoPrevia = podePreviaIndividual && previaIndividual ? Math.min(secaoEditada, secoesPrevia.partes.length - 1) : null;
+  const textosSecoesPrevia: Record<string, [string,string,string,string,string]> = {
+    "pt-BR": ["Abrangência da prévia", "Documento completo", "Somente a seção selecionada", "Documento principal", "Anexo"],
+    "pt-PT": ["Âmbito da pré-visualização", "Documento completo", "Apenas a secção selecionada", "Documento principal", "Anexo"],
+    "en-US": ["Preview scope", "Complete document", "Selected section only", "Main document", "Annex"],
+    "es-ES": ["Alcance de la vista previa", "Documento completo", "Solo la sección seleccionada", "Documento principal", "Anexo"],
+    "fr-FR": ["Périmètre de l’aperçu", "Document complet", "Section sélectionnée uniquement", "Document principal", "Annexe"],
+  };
+  const rotulosSecaoPrevia = textosSecoesPrevia[locale] || textosSecoesPrevia["pt-BR"];
+  useEffect(() => { setPreviaIndividual(false); setSecaoEditada(0); }, [editingId, tipo, formatoImpressao]);
   async function visualizarNoNavegador() {
     try {
-      await abrirVisualizacaoNavegador("/api/admin/documentos/templates/preview-pdf-fiel", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({locale,tipo,conteudo,formatoImpressao,camposVisuais:obterCamposVisuaisParaPreviewTempoReal(),visualizacao:"navegador"})});
+      await abrirVisualizacaoNavegador("/api/admin/documentos/templates/preview-pdf-fiel", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({locale,tipo,conteudo,formatoImpressao,camposVisuais:secaoPrevia !== null && secaoPrevia > 0 ? [] : obterCamposVisuaisParaPreviewTempoReal(),secaoPrevia,visualizacao:"navegador"})});
     } catch {setErroPreviaPdf(t("messages.previewError"));}
   }
 
@@ -2016,7 +2031,7 @@ function AdminDocumentosTemplatesPage() {
       const camposVisuaisPreview =
         obterCamposVisuaisParaPreviewTempoReal();
 
-      if (!automatica) setCamposVisuais(camposVisuaisPreview);
+      if (!automatica && secaoPrevia === null) setCamposVisuais(camposVisuaisPreview);
 
       const res = await fetch(
         "/api/admin/documentos/templates/preview-pdf-fiel",
@@ -2031,7 +2046,8 @@ function AdminDocumentosTemplatesPage() {
             tipo,
             conteudo,
             formatoImpressao,
-            camposVisuais: camposVisuaisPreview,
+            camposVisuais: secaoPrevia !== null && secaoPrevia > 0 ? [] : camposVisuaisPreview,
+            secaoPrevia,
           }),
         }
       );
@@ -2071,7 +2087,7 @@ function AdminDocumentosTemplatesPage() {
       setMensagem("");
     }
   }
-  const chavePreviaAutomatica = JSON.stringify([editingId, locale, tipo, conteudo, formatoImpressao, camposVisuais]);
+  const chavePreviaAutomatica = JSON.stringify([editingId, locale, tipo, conteudo, formatoImpressao, camposVisuais, secaoPrevia]);
   const gerarPreviaAtual = useRef(visualizarPdfTemplate);
   gerarPreviaAtual.current = visualizarPdfTemplate;
   useEffect(() => {
@@ -5240,6 +5256,13 @@ function AdminDocumentosTemplatesPage() {
                   </button>
                 </div>
 
+                {podePreviaIndividual && <label className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+                  <span>{rotulosSecaoPrevia[0]}</span>
+                  <select className="pdoc-input rounded-lg border px-2 py-2" value={previaIndividual ? "individual" : "completo"} disabled={visualizandoPdf} onChange={event => { setPreviaIndividual(event.target.value === "individual"); setUrlPreviaPdf(""); setErroPreviaPdf(""); ultimaPrevia.current = ""; }}>
+                    <option value="completo">{rotulosSecaoPrevia[1]}</option>
+                    <option value="individual">{rotulosSecaoPrevia[2]} — {secaoEditada === 0 ? rotulosSecaoPrevia[3] : rotulosSecaoPrevia[4] + " " + secaoEditada}</option>
+                  </select>
+                </label>}
                 <button type="button" onClick={() => void visualizarNoNavegador()} disabled={visualizandoPdf} className="pdoc-card mt-3 rounded-xl border px-3 py-2 text-sm hover:border-blue-400">{rotulosNavegador(locale)[0]}</button>
                 <button
                   type="button"
@@ -5405,6 +5428,7 @@ function AdminDocumentosTemplatesPage() {
                     />
                   ) : !usaModoGuiado ? (
                     <EditorTemplatePHANYX
+                      aoSelecionarSecao={setSecaoEditada}
                       inserirTextoRef={inserirTextoDocumentoRef}
                       key={[
                         editingId ?? "novo",
