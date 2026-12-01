@@ -1,3 +1,4 @@
+import { validarHorariosTurmaAvulsa } from "./validar-turma-avulsa";
 ﻿import type { Prisma } from "@prisma/client";
 import { etapaDaOferta } from "./organizacao";
 import {
@@ -13,7 +14,30 @@ import {
 type EntradaProgressao = {
   disciplinaIds: unknown;
   professoresPorDisciplina?: Record<string, unknown>;
+  dataInicio?: unknown;
+  dataFim?: unknown;
+  horariosPorDisciplina?: Record<string, unknown>;
 };
+
+export function dataProgressao(valor: unknown): Date | null {
+  if (valor === undefined || valor === null || valor === "") {
+    return null;
+  }
+
+  if (typeof valor !== "string" ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(valor)) {
+    throw new ErroIntegridadeAcademica("VINCULO_INVALIDO");
+  }
+
+  const data = new Date(valor + "T00:00:00.000Z");
+
+  if (Number.isNaN(data.getTime()) ||
+      data.toISOString().slice(0, 10) !== valor) {
+    throw new ErroIntegridadeAcademica("VINCULO_INVALIDO");
+  }
+
+  return data;
+}
 
 export async function prepararProximaEtapa(
   tx: Prisma.TransactionClient,
@@ -128,11 +152,71 @@ export async function prepararProximaEtapa(
     professores
   );
 
+  const dataInicio = dataProgressao(entrada.dataInicio);
+  const dataFim = dataProgressao(entrada.dataFim);
+
+  if (dataInicio && dataFim && dataFim < dataInicio) {
+    throw new ErroIntegridadeAcademica("VINCULO_INVALIDO");
+  }
+
+  const horariosEntrada = entrada.horariosPorDisciplina;
+
+  if (horariosEntrada !== undefined &&
+      (horariosEntrada === null ||
+       typeof horariosEntrada !== "object" ||
+       Array.isArray(horariosEntrada))) {
+    throw new ErroIntegridadeAcademica("VINCULO_INVALIDO");
+  }
+
+  const horariosValidados = disciplinaIds.map(disciplinaId => {
+    const entrada = horariosEntrada?.[disciplinaId];
+
+    if (entrada === undefined ||
+        (Array.isArray(entrada) && entrada.length === 0)) {
+      return { disciplinaId, horarios: [] };
+    }
+
+    try {
+      return {
+        disciplinaId,
+        horarios: validarHorariosTurmaAvulsa(entrada),
+      };
+    } catch {
+      throw new ErroIntegridadeAcademica("VINCULO_INVALIDO");
+    }
+  });
+
+  // Impede sobreposicao entre disciplinas da mesma etapa.
+  const agendaNovaEtapa = horariosValidados.flatMap(item =>
+    item.horarios.map(h => ({
+      ...h,
+      disciplinaId: item.disciplinaId,
+    }))
+  );
+
+  for (let i = 0; i < agendaNovaEtapa.length; i++) {
+    for (let j = i + 1; j < agendaNovaEtapa.length; j++) {
+      const a = agendaNovaEtapa[i];
+      const b = agendaNovaEtapa[j];
+
+      if (
+        a.disciplinaId !== b.disciplinaId &&
+        a.diaSemana === b.diaSemana &&
+        a.horaInicio < b.horaFim &&
+        b.horaInicio < a.horaFim
+      ) {
+        throw new ErroIntegridadeAcademica("VINCULO_INVALIDO");
+      }
+    }
+  }
+
   const novaEtapa = await tx.turmaSemestre.create({
     data: {
       turmaId,
       instituicaoId,
       numero: proxima,
+      dataInicio,
+      dataFim,
       organizacaoCurricular: etapa.organizacaoCurricular,
       status: "A_INICIAR",
     },
@@ -147,9 +231,40 @@ export async function prepararProximaEtapa(
         professores[disciplinaId]
       ),
       turmaSemestreId: novaEtapa.id,
+      dataInicio,
+      dataFim,
       status: "A_INICIAR",
     })),
   });
+
+  for (const item of horariosValidados) {
+    if (!item.horarios.length) continue;
+
+    const oferta = await tx.turmaDisciplina.findFirst({
+      where: {
+        turmaId,
+        instituicaoId,
+        disciplinaId: item.disciplinaId,
+        turmaSemestreId: novaEtapa.id,
+      },
+      select: { id: true },
+    });
+
+    if (!oferta) {
+      throw new ErroIntegridadeAcademica("DISCIPLINAS_INVALIDAS");
+    }
+
+    await tx.turmaDisciplinaHorario.createMany({
+      data: item.horarios.map(h => ({
+        turmaDisciplinaId: oferta.id,
+        instituicaoId,
+        diaSemana: h.diaSemana,
+        horaInicio: h.horaInicio,
+        horaFim: h.horaFim,
+        ativo: true,
+      })),
+    });
+  }
 
   return {
     turmaId,

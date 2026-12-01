@@ -579,3 +579,146 @@ test("progressao rejeita etapa sem grade curricular", async () => {
   assert.equal(tables.stages.length, 1);
 });
 
+
+test("progressao grava datas e horarios sem alterar ofertas anteriores", async () => {
+  const tx = fixtureProgressao();
+  const ofertaAnterior = structuredClone(tables.offers[0]);
+  const horarioAnterior = structuredClone(tables.hours[0]);
+
+  const resultado = await progressao.prepararProximaEtapa(
+    tx, 10, 31, {
+      disciplinaIds: [12, 13],
+      professoresPorDisciplina: {12: 41, 13: 42},
+      dataInicio: "2027-07-01",
+      dataFim: "2027-12-15",
+      horariosPorDisciplina: {
+        12: [{
+          diaSemana: 1,
+          horaInicio: "19:00",
+          horaFim: "20:30"
+        }],
+        13: [{
+          diaSemana: 1,
+          horaInicio: "20:30",
+          horaFim: "22:00"
+        }]
+      }
+    }
+  );
+
+  const etapa = tables.stages.find(
+    s => s.id === resultado.turmaSemestreId
+  );
+
+  assert.equal(
+    etapa.dataInicio.toISOString(),
+    "2027-07-01T00:00:00.000Z"
+  );
+
+  assert.equal(
+    etapa.dataFim.toISOString(),
+    "2027-12-15T00:00:00.000Z"
+  );
+
+  assert.deepEqual(tables.offers[0], ofertaAnterior);
+  assert.deepEqual(tables.hours[0], horarioAnterior);
+
+  const novas = tables.offers.filter(
+    o => o.turmaSemestreId === etapa.id
+  );
+
+  assert.equal(novas.length, 2);
+
+  for (const oferta of novas) {
+    assert.equal(
+      tables.hours.filter(
+        h => h.turmaDisciplinaId === oferta.id
+      ).length,
+      1
+    );
+  }
+});
+
+test("progressao rejeita datas invertidas sem gravar", async () => {
+  const tx = fixtureProgressao();
+  const antes = structuredClone(tables);
+
+  await assert.rejects(
+    progressao.prepararProximaEtapa(
+      tx, 10, 31, {
+        disciplinaIds: [12, 13],
+        dataInicio: "2027-12-15",
+        dataFim: "2027-07-01"
+      }
+    ),
+    {codigo: "VINCULO_INVALIDO"}
+  );
+
+  assert.deepEqual(tables, antes);
+});
+
+test("progressao rejeita datas inexistentes", () => {
+  for (const data of [
+    "2027-02-30",
+    "2027-13-01",
+    "01/07/2027",
+    "invalida"
+  ]) {
+    assert.throws(
+      () => progressao.dataProgressao(data),
+      {codigo: "VINCULO_INVALIDO"}
+    );
+  }
+});
+
+test("progressao rejeita sobreposicao entre disciplinas", async () => {
+  const tx = fixtureProgressao();
+  const antes = structuredClone(tables);
+
+  await assert.rejects(
+    progressao.prepararProximaEtapa(
+      tx, 10, 31, {
+        disciplinaIds: [12, 13],
+        horariosPorDisciplina: {
+          12: [{
+            diaSemana: 1,
+            horaInicio: "19:00",
+            horaFim: "20:30"
+          }],
+          13: [{
+            diaSemana: 1,
+            horaInicio: "20:00",
+            horaFim: "21:30"
+          }]
+        }
+      }
+    ),
+    {codigo: "VINCULO_INVALIDO"}
+  );
+
+  assert.deepEqual(tables, antes);
+});
+
+test("progressao rejeita horario invertido", async () => {
+  const tx = fixtureProgressao();
+  const antes = structuredClone(tables);
+
+  await assert.rejects(
+    progressao.prepararProximaEtapa(
+      tx, 10, 31, {
+        disciplinaIds: [12],
+        horariosPorDisciplina: {
+          12: [{
+            diaSemana: 1,
+            horaInicio: "20:30",
+            horaFim: "19:00"
+          }]
+        }
+      }
+    ),
+    {codigo: "VINCULO_INVALIDO"}
+  );
+
+  assert.deepEqual(tables, antes);
+});
+
