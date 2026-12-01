@@ -3,7 +3,7 @@ import sanitizeHtml from 'sanitize-html';
 // Marcador explicito: versoes antigas continuam sendo texto, nao HTML.
 export const PREFIXO_HTML_TERMO = 'PHANYX_TERMO_HTML_V1\n';
 const escapar = (s:string) => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
-const medida = /^(?:0|\d{1,4}(?:\.\d{1,3})?(?:px|pt|em|rem|%))$/i;
+const medida = /^(?:0|\d{1,4}(?:\.\d{1,3})?(?:px|pt|cm|em|rem|%))$/i;
 const cor = /^(?:#[0-9a-f]{3,8}|rgba?\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}(?:\s*,\s*(?:0(?:\.\d+)?|1))?\s*\)|black|white|red|blue|green|transparent)$/i;
 export function sanitizarConteudoTermo(html:string):string {
   return sanitizeHtml(html,{
@@ -20,7 +20,7 @@ export function sanitizarConteudoTermo(html:string):string {
       'line-height':[/^\d(?:\.\d{1,3})?$/,medida],
       'margin-left':[medida],'margin-right':[medida],'margin-top':[medida],'margin-bottom':[medida],
       'padding-left':[medida],'padding-right':[medida],'padding-top':[medida],'padding-bottom':[medida],
-      'text-indent':[medida],'width':[medida],'height':[medida],'min-width':[medida],'max-width':[medida],
+      'text-indent':[/^-\d{1,4}(?:\.\d{1,3})?(?:px|pt|cm|em|rem|%)$/i,medida],'width':[medida],'height':[medida],'min-width':[medida],'max-width':[medida],
       'border-color':[cor],'border-width':[medida],'border-style':[/^(?:none|solid|dashed|dotted|double)$/],
       'list-style-type':[/^(?:disc|circle|square|decimal|decimal-leading-zero|lower-alpha|upper-alpha|lower-roman|upper-roman|none)$/],
     }},

@@ -36002,3 +36002,9 @@ html[data-theme="light"] body aside.phanyx-aluno-sidebar .phanyx-aluno-menu-item
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
 }
+
+/* Area externa do papel: apenas termos, apenas tema Sistema escuro. */
+html[data-theme="system"].dark .phanyx-termo-area-papel,
+html[data-theme="system"].dark .phanyx-termo-area-papel .phanyx-page-break__intervalo {
+  background-color: #181818 !important;
+}
