@@ -1,7 +1,10 @@
-﻿"use client";
+"use client";
 
 import { useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { useRef } from "react";
+import { useConfirmDialog } from "@/components/providers/ConfirmDialogProvider";
+import { useToast } from "@/components/providers/ToastProvider";
 import HorariosDisciplinaTurma from "@/components/admin/HorariosDisciplinaTurma";
 
 type Professor = {
@@ -21,6 +24,14 @@ type Horario = {
 };
 
 type Props = {
+  turmaId: number;
+  etapaPreparada: boolean;
+  etapas: {
+    id: number;
+    numero: number;
+    status: string;
+  }[];
+  aoAtualizar: () => Promise<void>;
   turmaNome: string;
   etapaAtual: number;
   disciplinas: Disciplina[];
@@ -31,12 +42,22 @@ const campo =
   "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 dark:border-slate-600 dark:bg-slate-950 dark:text-slate-100";
 
 export default function ProgressaoAcademicaTurma({
+  turmaId,
+  etapaPreparada,
+  etapas,
+  aoAtualizar,
   turmaNome,
   etapaAtual,
   disciplinas,
   professoresDaDisciplina,
 }: Props) {
   const t = useTranslations("AcademicProgression");
+  const locale = useLocale();
+  const { confirm } = useConfirmDialog();
+  const { showToast } = useToast();
+
+  const [processando, setProcessando] = useState(false);
+  const trava = useRef(false);
 
   const [aberto, setAberto] = useState(false);
   const [revisando, setRevisando] = useState(false);
@@ -88,7 +109,102 @@ export default function ProgressaoAcademicaTurma({
     datasValidas &&
     horariosValidos &&
     !conflito &&
-    selecionadasValidas.length > 0;
+    selecionadasValidas.length > 0 &&
+    selecionadasValidas.every(
+      d => professoresDaDisciplina(d.id).some(
+        p => p.id === Number(professores[d.id])
+      )
+    );
+
+  async function executarProgressao(ativar: boolean) {
+    if (trava.current) return;
+
+    if (ativar && !etapaPreparada) return;
+    if (!ativar && (!podeRevisar || etapaPreparada)) return;
+
+    trava.current = true;
+    setProcessando(true);
+
+    try {
+      const autorizado = await confirm({
+        title: t(ativar ? "activate" : "prepare"),
+        message: t(
+          ativar ? "confirmActivation" : "confirmPreparation",
+          { number: etapaAtual + 1 }
+        ),
+        confirmText: t("confirmAction"),
+        cancelText: t("cancelAction"),
+        confirmVariant: "primary"
+      });
+
+      if (!autorizado) return;
+
+      const url = "/api/turma/" + turmaId +
+        "/progressao" + (ativar ? "/ativar" : "");
+
+      const payload = ativar
+        ? {
+            etapaNumero: etapaAtual + 1,
+            confirmar: true
+          }
+        : {
+            disciplinaIds: selecionadasValidas.map(d => d.id),
+            professoresPorDisciplina: Object.fromEntries(
+              selecionadasValidas.map(d => [
+                d.id,
+                Number(professores[d.id])
+              ])
+            ),
+            dataInicio: inicio,
+            dataFim: fim,
+            horariosPorDisciplina: Object.fromEntries(
+              selecionadasValidas.map(d => [
+                d.id,
+                (horarios[d.id] || []).map(h => ({
+                  ...h,
+                  diaSemana: Number(h.diaSemana)
+                }))
+              ])
+            )
+          };
+
+      const resposta = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+
+      const dados = await resposta.json().catch(() => ({}));
+
+      if (!resposta.ok) {
+        const chave =
+          resposta.status === 503
+            ? "disabledFeature"
+            : dados.codigo &&
+              t.has("errors." + dados.codigo)
+              ? "errors." + dados.codigo
+              : "operationError";
+
+        showToast(t(chave), "error");
+        return;
+      }
+
+      setRevisando(false);
+
+      showToast(
+        t(ativar ? "activatedSuccess" : "preparedSuccess"),
+        "success"
+      );
+
+      await aoAtualizar();
+
+    } catch {
+      showToast(t("operationError"), "error");
+    } finally {
+      trava.current = false;
+      setProcessando(false);
+    }
+  }
 
   function alternarDisciplina(id: number) {
     setRevisando(false);
@@ -127,14 +243,55 @@ export default function ProgressaoAcademicaTurma({
             </p>
           </header>
 
+          {etapas.length > 0 && (
+            <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              {etapas.map(etapa => (
+                <div
+                  key={etapa.id}
+                  className={
+                    "rounded-lg border p-3 " +
+                    (etapa.numero === etapaAtual
+                      ? "border-blue-400 bg-blue-50 dark:bg-blue-950/30"
+                      : "border-slate-300 dark:border-slate-700")
+                  }
+                >
+                  <p className="font-semibold">
+                    {t("stageNumber", { number: etapa.numero })}
+                  </p>
+                  <p className="text-sm">
+                    {t(
+                      etapa.numero < etapaAtual
+                        ? "historicalStage"
+                        : etapa.numero === etapaAtual
+                          ? "currentStage"
+                          : "futureStage"
+                    )}
+                  </p>
+                </div>
+              ))}
+            </div>
+          )}
+
           <div
             role="status"
             className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-100"
           >
-            {t("preview")}
+            {t(etapaPreparada ? "preparedStage" : "instructions")}
           </div>
 
-          {disciplinas.length === 0 ? (
+          {etapaPreparada ? (
+            <div className="space-y-3 rounded-lg border border-blue-300 p-4 dark:border-blue-800">
+              <p>{t("activationRequirements")}</p>
+              <button
+                type="button"
+                disabled={processando}
+                onClick={() => executarProgressao(true)}
+                className="rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white disabled:opacity-50"
+              >
+                {t(processando ? "processing" : "activate")}
+              </button>
+            </div>
+          ) : disciplinas.length === 0 ? (
             <p>{t("empty")}</p>
           ) : (
             <>
@@ -257,7 +414,7 @@ export default function ProgressaoAcademicaTurma({
 
               <button
                 type="button"
-                disabled={!podeRevisar}
+                disabled={!podeRevisar || processando}
                 onClick={() => setRevisando(true)}
                 className="rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white disabled:opacity-50"
               >
@@ -286,7 +443,7 @@ export default function ProgressaoAcademicaTurma({
                       </p>
                       {(horarios[d.id] || []).map((h, i) => (
                         <p key={i} className="text-sm">
-                          {new Intl.DateTimeFormat(undefined, {
+                          {new Intl.DateTimeFormat(locale, {
                             weekday: "long"
                           }).format(new Date(2027, 0, 3 + Number(h.diaSemana)))}:
                           {" "}{h.horaInicio} - {h.horaFim}
@@ -297,14 +454,15 @@ export default function ProgressaoAcademicaTurma({
 
                   <button
                     type="button"
-                    disabled
-                    className="rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white opacity-50"
+                    disabled={processando || !podeRevisar}
+                    onClick={() => executarProgressao(false)}
+                    className="rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white disabled:opacity-50"
                   >
-                    {t("prepare")}
+                    {t(processando ? "processing" : "prepare")}
                   </button>
 
                   <p className="text-xs">
-                    {t("preview")}
+                    {t("instructions")}
                   </p>
                 </div>
               )}

@@ -19,7 +19,24 @@
     "review": "Rever configuração",
     "summary": "Resumo da próxima etapa",
     "count": "Disciplinas selecionadas: {count}",
-    "prepare": "Preparar próxima etapa"
+    "prepare": "Preparar próxima etapa",
+    "activate": "Ativar pr?ximo semestre",
+    "confirmActivation": "Confirma a ativa??o do semestre {number}? O hist?rico anterior ser? preservado.",
+    "confirmPreparation": "Confirma a prepara??o do semestre {number}, sem o ativar?",
+    "confirmAction": "Confirmar",
+    "cancelAction": "Cancelar",
+    "disabledFeature": "A progress?o acad?mica ainda n?o est? dispon?vel.",
+    "operationError": "N?o foi poss?vel concluir a opera??o acad?mica.",
+    "activatedSuccess": "Semestre ativado com sucesso.",
+    "preparedSuccess": "Semestre preparado com sucesso.",
+    "preparedStage": "Pr?ximo semestre preparado.",
+    "instructions": "Configure as unidades curriculares, docentes, datas e hor?rios da pr?xima etapa.",
+    "activationRequirements": "A ativa??o exige a conclus?o das unidades curriculares anteriores e um plano curricular v?lido.",
+    "processing": "A processar...",
+    "stageNumber": "Semestre {number}",
+    "historicalStage": "Hist?rico",
+    "currentStage": "Em curso",
+    "futureStage": "Futuro"
   },
   "CurriculumLink": {
     "semester": "Semestre curricular",
@@ -23338,7 +23355,6 @@
       "REQUISITOS_CURSOS_CICLICOS": "Os cursos obrigatórios formam um ciclo. Reveja as exigências.",
       "REQUISITOS_CURSOS_REDE": "Esta regra deve ser configurada localmente. Cursos publicados na rede exigem revisão antes de associar requisitos.",
       "CURSO_CONJUNTO_PENDENTE": "Inclua o curso obrigatório na contratação ou verifique a inscrição ativa do aluno no mesmo período.",
-
       "CURSO_LIVRE_FLUXO_PROPRIO": "Use Cursos livres — pagamento por período para esta contratação.",
       "SEM_PERMISSAO": "Não tem permissão para gerir conjuntos.",
       "REGRA_INVALIDA": "Reveja o nome, as quantidades e os valores do conjunto.",
@@ -23451,7 +23467,6 @@
       "REQUISITOS_CURSOS_CICLICOS": "Os cursos obrigatórios formam um ciclo. Reveja as exigências.",
       "REQUISITOS_CURSOS_REDE": "Esta regra deve ser configurada localmente. Cursos publicados na rede exigem revisão antes de associar requisitos.",
       "CURSO_CONJUNTO_PENDENTE": "Inclua o curso obrigatório na contratação ou verifique a inscrição ativa do aluno no mesmo período.",
-
       "DADOS_INVALIDOS": "Confira os dados informados.",
       "DATA_INVALIDA": "Informe uma data válida.",
       "PERIODICIDADE_INVALIDA": "Escolha semanal ou mensal.",

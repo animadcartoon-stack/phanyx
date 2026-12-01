@@ -68,6 +68,15 @@ type StatusTurma =
   | "NAO_FORMADA";
 
 interface Turma {
+  semestres?: {
+    id: number;
+    numero: number;
+    status: string;
+    organizacaoCurricular: string;
+    dataInicio?: string | null;
+    dataFim?: string | null;
+  }[];
+
   organizacaoCurricular?: string;
   etapaNumero?: number | null;
   id: number;
@@ -692,6 +701,15 @@ function AdminTurmasPage() {
     return (
       <ProgressaoAcademicaTurma
         key={turma.id + "-" + atual}
+        turmaId={turma.id}
+        etapas={(turma.semestres || [])
+          .filter(e => e.organizacaoCurricular === "SEMESTRAL")}
+        etapaPreparada={(turma.semestres || []).some(
+          e => e.numero === atual + 1 &&
+            e.organizacaoCurricular === "SEMESTRAL" &&
+            e.status === "A_INICIAR"
+        )}
+        aoAtualizar={async () => { await carregarTurmas(); }}
         turmaNome={turma.nome}
         etapaAtual={atual}
         disciplinas={disponiveis}

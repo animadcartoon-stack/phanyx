@@ -19,7 +19,24 @@
     "review": "Vérifier la configuration",
     "summary": "Résumé de la prochaine étape",
     "count": "Matières sélectionnées : {count}",
-    "prepare": "Préparer la prochaine étape"
+    "prepare": "Préparer la prochaine étape",
+    "activate": "Activer le semestre suivant",
+    "confirmActivation": "Confirmer l'activation du semestre {number} ? Les donn?es acad?miques ant?rieures seront conserv?es.",
+    "confirmPreparation": "Pr?parer le semestre {number} sans l'activer ?",
+    "confirmAction": "Confirmer",
+    "cancelAction": "Annuler",
+    "disabledFeature": "La progression acad?mique n'est pas encore activ?e.",
+    "operationError": "Impossible de terminer l'op?ration acad?mique.",
+    "activatedSuccess": "Semestre activ? avec succ?s.",
+    "preparedSuccess": "Semestre pr?par? avec succ?s.",
+    "preparedStage": "Semestre suivant pr?par?.",
+    "instructions": "Configurez les mati?res, enseignants, dates et horaires de la prochaine ?tape.",
+    "activationRequirements": "L'activation exige la cl?ture des mati?res pr?c?dentes et un programme valide.",
+    "processing": "Traitement en cours...",
+    "stageNumber": "Semestre {number}",
+    "historicalStage": "Historique",
+    "currentStage": "En cours",
+    "futureStage": "? venir"
   },
   "CurriculumLink": {
     "semester": "Semestre du cursus",
@@ -23551,7 +23568,6 @@
       "REQUISITOS_CURSOS_CICLICOS": "Les cours obligatoires forment un cycle. Vérifiez les exigences.",
       "REQUISITOS_CURSOS_REDE": "Cette règle doit être configurée localement. Les cours publiés sur le réseau nécessitent une vérification avant l’ajout d’exigences.",
       "CURSO_CONJUNTO_PENDENTE": "Ajoutez le cours obligatoire ou vérifiez l’inscription active de l’élève pour la même période.",
-
       "CURSO_LIVRE_FLUXO_PROPRIO": "Utilisez Cours libres — paiement par période pour cette inscription.",
       "SEM_PERMISSAO": "Vous n'avez pas l'autorisation de gérer les forfaits.",
       "REGRA_INVALIDA": "Vérifiez le nom, les quantités et les tarifs du forfait.",
@@ -23664,7 +23680,6 @@
       "REQUISITOS_CURSOS_CICLICOS": "Les cours obligatoires forment un cycle. Vérifiez les exigences.",
       "REQUISITOS_CURSOS_REDE": "Cette règle doit être configurée localement. Les cours publiés sur le réseau nécessitent une vérification avant l’ajout d’exigences.",
       "CURSO_CONJUNTO_PENDENTE": "Ajoutez le cours obligatoire ou vérifiez l’inscription active de l’élève pour la même période.",
-
       "DADOS_INVALIDOS": "Vérifiez les informations saisies.",
       "DATA_INVALIDA": "Saisissez une date valide.",
       "PERIODICIDADE_INVALIDA": "Choisissez hebdomadaire ou mensuelle.",
