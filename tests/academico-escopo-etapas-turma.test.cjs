@@ -517,3 +517,133 @@ for (const rota of rotasAcademicasAlunoProtegidas) {
     );
   });
 }
+
+function carregarValidadorOfertaPorEtapa() {
+  const ts = require("typescript");
+  const Module = require("node:module");
+  const path = require("node:path");
+
+  const arquivo = path.resolve(
+    __dirname,
+    "../lib/academico/oferta-por-etapa.ts"
+  );
+
+  const codigo = ts.transpileModule(
+    fs.readFileSync(arquivo, "utf8"),
+    {
+      compilerOptions: {
+        module: ts.ModuleKind.CommonJS,
+        target: ts.ScriptTarget.ES2020
+      }
+    }
+  ).outputText;
+
+  const modulo = new Module(arquivo, module);
+  modulo.filename = arquivo;
+
+  modulo.require = function(id) {
+    if (id === "./organizacao") {
+      return {
+        etapaDaOferta: turma =>
+          turma.etapaNumero ?? Number(turma.semestre)
+      };
+    }
+
+    return require(id);
+  };
+
+  modulo._compile(codigo, arquivo);
+
+  return modulo.exports.ofertaCorrespondeEtapa;
+}
+
+const validarOfertaEtapa = carregarValidadorOfertaPorEtapa();
+
+function exemploOfertaEtapa(numero) {
+  return {
+    instituicaoId: 10,
+    turmaId: 31,
+    disciplinaId: 50,
+    turmaSemestreId: 90,
+    turma: {
+      id: 31,
+      instituicaoId: 10,
+      organizacaoCurricular: "SEMESTRAL",
+      etapaNumero: 3,
+      semestre: "3"
+    },
+    turmaSemestre: {
+      id: 90,
+      instituicaoId: 10,
+      turmaId: 31,
+      numero,
+      organizacaoCurricular: "SEMESTRAL"
+    }
+  };
+}
+
+test("rematricula aceita oferta preparada para o proximo semestre", () => {
+  assert.equal(validarOfertaEtapa(exemploOfertaEtapa(4), 10, 4), true);
+});
+
+test("rematricula rejeita oferta de semestre anterior", () => {
+  assert.equal(validarOfertaEtapa(exemploOfertaEtapa(3), 10, 4), false);
+});
+
+test("rematricula rejeita oferta de semestre posterior ao destino", () => {
+  assert.equal(validarOfertaEtapa(exemploOfertaEtapa(5), 10, 4), false);
+});
+
+test("rematricula rejeita oferta de outra instituicao", () => {
+  const oferta = exemploOfertaEtapa(4);
+  oferta.instituicaoId = 20;
+  assert.equal(validarOfertaEtapa(oferta, 10, 4), false);
+});
+
+test("rematricula rejeita etapa de outra turma", () => {
+  const oferta = exemploOfertaEtapa(4);
+  oferta.turmaSemestre.turmaId = 99;
+  assert.equal(validarOfertaEtapa(oferta, 10, 4), false);
+});
+
+test("rematricula rejeita etapa de outra instituicao", () => {
+  const oferta = exemploOfertaEtapa(4);
+  oferta.turmaSemestre.instituicaoId = 20;
+  assert.equal(validarOfertaEtapa(oferta, 10, 4), false);
+});
+
+test("rematricula rejeita relacionamento inconsistente", () => {
+  const oferta = exemploOfertaEtapa(4);
+  oferta.turmaSemestre.id = 100;
+  assert.equal(validarOfertaEtapa(oferta, 10, 4), false);
+});
+
+test("rematricula preserva oferta legada da etapa correta", () => {
+  const oferta = exemploOfertaEtapa(3);
+  oferta.turmaSemestreId = null;
+  oferta.turmaSemestre = null;
+  assert.equal(validarOfertaEtapa(oferta, 10, 3), true);
+});
+
+test("rematricula nao usa oferta legada para outra etapa", () => {
+  const oferta = exemploOfertaEtapa(3);
+  oferta.turmaSemestreId = null;
+  oferta.turmaSemestre = null;
+  assert.equal(validarOfertaEtapa(oferta, 10, 4), false);
+});
+
+test("rematricula rejeita etapa vinculada inexistente", () => {
+  const oferta = exemploOfertaEtapa(4);
+  oferta.turmaSemestre = null;
+  assert.equal(validarOfertaEtapa(oferta, 10, 4), false);
+});
+
+test("rematricula rejeita curso de organizacao livre", () => {
+  const oferta = exemploOfertaEtapa(4);
+  oferta.turma.organizacaoCurricular = "LIVRE";
+  assert.equal(validarOfertaEtapa(oferta, 10, 4), false);
+});
+
+test("rematricula rejeita numero de etapa invalido", () => {
+  assert.equal(validarOfertaEtapa(exemploOfertaEtapa(4), 10, 0), false);
+});
