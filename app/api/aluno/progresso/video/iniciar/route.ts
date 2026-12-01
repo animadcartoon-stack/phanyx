@@ -1,3 +1,4 @@
+import { filtrarVinculosAcademicosAluno } from "@/lib/academico/escopo-aluno";
 import {
   NextRequest,
   NextResponse,
@@ -95,6 +96,25 @@ export async function POST(
           id: true,
         },
       });
+
+    if (vinculoOperacional) {
+      const vinculosPermitidos =
+        await filtrarVinculosAcademicosAluno(
+          prisma,
+          auth.instituicaoId,
+          [{
+            turmaId: contexto.turmaId,
+            disciplinaId: contexto.disciplinaId,
+          }]
+        );
+
+      if (!vinculosPermitidos.length) {
+        return NextResponse.json(
+          { error: "Oferta academica indisponivel" },
+          { status: 403 }
+        );
+      }
+    }
 
     if (!vinculoOperacional) {
       return NextResponse.json(

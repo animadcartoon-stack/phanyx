@@ -474,3 +474,46 @@ test("aluno preserva oferta legada sem etapa", async () => {
 
   assert.deepEqual(resultado, [vinculoAluno(13)]);
 });
+
+const rotasAcademicasAlunoProtegidas = [
+  "atividades/route.ts",
+  "atividades/[atividadeId]/route.ts",
+  "atividades/[atividadeId]/entregar/route.ts",
+  "atividades/[atividadeId]/upload-url/route.ts",
+  "aulas/route.ts",
+  "disciplinas/route.ts",
+  "disciplinas/[id]/route.ts",
+  "materiais/route.ts",
+  "provas/[provaId]/route.ts",
+  "provas/[provaId]/iniciar/route.ts",
+  "provas/disciplinas/[disciplinaId]/route.ts",
+  "provas/disciplinas/[disciplinaId]/iniciar/route.ts",
+  "provas/tentativas/[tentativaId]/responder/route.ts",
+  "provas/tentativas/[tentativaId]/finalizar/route.ts",
+  "progresso/video/iniciar/route.ts",
+  "progresso/video/[sessaoId]/route.ts",
+  "progresso/video/[sessaoId]/encerrar/route.ts"
+];
+
+for (const rota of rotasAcademicasAlunoProtegidas) {
+  test("rota academica do aluno utiliza escopo protegido: " + rota, () => {
+    const arquivo = require("node:path").resolve(
+      __dirname,
+      "../app/api/aluno",
+      rota
+    );
+
+    const src = fs.readFileSync(arquivo, "utf8");
+
+    assert.ok(
+      src.includes("@/lib/academico/escopo-aluno"),
+      "Servico de protecao nao importado"
+    );
+
+    assert.match(
+      src,
+      /await\s+filtrarVinculosAcademicosAluno\s*(?:<[\s\S]*?>)?\s*\(/,
+      "Filtro academico nao utilizado"
+    );
+  });
+}

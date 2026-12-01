@@ -1,3 +1,4 @@
+import { filtrarVinculosAcademicosAluno } from "@/lib/academico/escopo-aluno";
 import { prisma } from "@/lib/prisma";
 import { NextResponse } from "next/server";
 import { getUserFromToken } from "@/lib/server-auth";
@@ -65,6 +66,7 @@ export async function POST(
         prova: {
           select: {
             turmaId: true,
+            disciplinaId: true,
           },
         },
         finalizada: true,
@@ -88,6 +90,10 @@ export async function POST(
 
           turmaId:
             tentativa.prova.turmaId,
+          ...(tentativa.prova.disciplinaId !== null
+            ? { disciplinaId: tentativa.prova.disciplinaId }
+            : {}),
+
 
           matricula: {
             alunoId:
@@ -110,6 +116,25 @@ export async function POST(
           id: true,
         },
       });
+
+    if (vinculoOperacional && tentativa.prova.disciplinaId !== null) {
+      const vinculosPermitidos =
+        await filtrarVinculosAcademicosAluno(
+          prisma,
+          user.instituicaoId,
+          [{
+            turmaId: tentativa.prova.turmaId,
+            disciplinaId: tentativa.prova.disciplinaId,
+          }]
+        );
+
+      if (!vinculosPermitidos.length) {
+        return NextResponse.json(
+          { error: "Oferta academica indisponivel" },
+          { status: 403 }
+        );
+      }
+    }
 
     if (!vinculoOperacional) {
       return NextResponse.json(

@@ -1,3 +1,4 @@
+import { filtrarVinculosAcademicosAluno } from "@/lib/academico/escopo-aluno";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getUserFromToken } from "@/lib/server-auth";
@@ -83,7 +84,18 @@ export async function GET() {
       },
     });
 
-    const todosItens = matriculas.flatMap((matricula) => matricula.itens || []);
+    const itensOriginais = matriculas.flatMap(
+      matricula => matricula.itens || []
+    );
+
+    const todosItens =
+      await filtrarVinculosAcademicosAluno<
+        (typeof matriculas)[number]["itens"][number]
+      >(
+        prisma,
+        user.instituicaoId,
+        itensOriginais
+      );
 
     const disciplinas =
       todosItens
