@@ -1,4 +1,4 @@
-﻿const test = require("node:test");
+const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const ts = require("typescript");
@@ -858,10 +858,16 @@ function carregarConsultaOcupacao() {
 
   modulo._compile(codigo, arquivo);
 
-  return modulo.exports.consultarOcupacaoPorEtapa;
+  return modulo.exports;
 }
 
-const consultarOcupacaoTeste = carregarConsultaOcupacao();
+const moduloOcupacaoServidor = carregarConsultaOcupacao();
+
+const consultarOcupacaoTeste =
+  moduloOcupacaoServidor.consultarOcupacaoPorEtapa;
+
+const consultarReservasTeste =
+  moduloOcupacaoServidor.consultarOcupacaoComReservas;
 
 function ofertaOcupacaoTeste(etapa, disciplinaId) {
   return {
@@ -931,7 +937,7 @@ test("consulta de ocupacao elimina duplicidade de alunos", async () => {
   assert.equal(mapa.get("31:4").size, 1);
 });
 
-test("consulta de ocupacao ignora oferta inconsistente", async () => {
+test("consulta de ocupacao bloqueia oferta inconsistente", async () => {
   const oferta = ofertaOcupacaoTeste(4, 50);
   oferta.turmaSemestre.instituicaoId = 99;
 
@@ -940,20 +946,22 @@ test("consulta de ocupacao ignora oferta inconsistente", async () => {
     [itemOcupacaoTeste(50, 1)]
   );
 
-  const mapa = await consultarOcupacaoTeste(db, 10, [31]);
-
-  assert.equal(mapa.size, 0);
+  await assert.rejects(
+    consultarOcupacaoTeste(db, 10, [31]),
+    /OCUPACAO_ACADEMICA_INCONSISTENTE/
+  );
 });
 
-test("consulta de ocupacao ignora item sem oferta correspondente", async () => {
+test("consulta de ocupacao bloqueia item sem oferta correspondente", async () => {
   const db = bancoOcupacaoTeste(
     [ofertaOcupacaoTeste(4, 50)],
     [itemOcupacaoTeste(99, 1)]
   );
 
-  const mapa = await consultarOcupacaoTeste(db, 10, [31]);
-
-  assert.equal(mapa.size, 0);
+  await assert.rejects(
+    consultarOcupacaoTeste(db, 10, [31]),
+    /OCUPACAO_ACADEMICA_INCONSISTENTE/
+  );
 });
 
 test("consulta de ocupacao preserva etapa de oferta legada", async () => {
@@ -1020,4 +1028,124 @@ test("consulta de ocupacao sem turmas nao acessa o banco", async () => {
   const mapa = await consultarOcupacaoTeste(db, 10, []);
 
   assert.equal(mapa.size, 0);
+});
+
+function bancoReservasTeste(
+  ofertas,
+  itens,
+  reservas,
+  consultas = {}
+) {
+  return {
+    ...bancoOcupacaoTeste(ofertas, itens, consultas),
+    rematriculaSemestralItem: {
+      findMany: async args => {
+        consultas.reservas = args;
+        return reservas;
+      }
+    }
+  };
+}
+
+function reservaAcademicaTeste(etapa, disciplinaId, alunoId) {
+  return {
+    disciplinaId,
+    rematricula: { alunoId },
+    turmaDisciplina: ofertaOcupacaoTeste(etapa, disciplinaId)
+  };
+}
+
+test("reservas ocupam vagas da etapa de destino", async () => {
+  const db = bancoReservasTeste(
+    [],
+    [],
+    [reservaAcademicaTeste(4, 50, 1)]
+  );
+
+  const mapa = await consultarReservasTeste(db, 10, [31]);
+
+  assert.equal(mapa.get("31:4").size, 1);
+});
+
+test("reserva nao duplica aluno matriculado", async () => {
+  const db = bancoReservasTeste(
+    [ofertaOcupacaoTeste(4, 50)],
+    [itemOcupacaoTeste(50, 1)],
+    [reservaAcademicaTeste(4, 50, 1)]
+  );
+
+  const mapa = await consultarReservasTeste(db, 10, [31]);
+
+  assert.equal(mapa.get("31:4").size, 1);
+});
+
+test("reservas de varias disciplinas contam uma vaga", async () => {
+  const db = bancoReservasTeste(
+    [],
+    [],
+    [
+      reservaAcademicaTeste(4, 50, 1),
+      reservaAcademicaTeste(4, 51, 1)
+    ]
+  );
+
+  const mapa = await consultarReservasTeste(db, 10, [31]);
+
+  assert.equal(mapa.get("31:4").size, 1);
+});
+
+test("reservas preservam separacao entre etapas", async () => {
+  const db = bancoReservasTeste(
+    [ofertaOcupacaoTeste(3, 50)],
+    [itemOcupacaoTeste(50, 1)],
+    [reservaAcademicaTeste(4, 51, 2)]
+  );
+
+  const mapa = await consultarReservasTeste(db, 10, [31]);
+
+  assert.equal(mapa.get("31:3").size, 1);
+  assert.equal(mapa.get("31:4").size, 1);
+});
+
+test("reservas exigem estados autorizados e instituicao", async () => {
+  const consultas = {};
+
+  const db = bancoReservasTeste([], [], [], consultas);
+
+  await consultarReservasTeste(db, 10, [31]);
+
+  const filtro = consultas.reservas.where;
+
+  assert.equal(filtro.instituicaoId, 10);
+  assert.equal(filtro.rematricula.instituicaoId, 10);
+  assert.equal(filtro.rematricula.matriculaGeradaId, null);
+
+  assert.deepEqual(
+    filtro.rematricula.status.in,
+    ["ENVIADA", "EM_ANALISE", "APROVADA"]
+  );
+});
+
+test("reservas rejeitam etapa de outra instituicao", async () => {
+  const reserva = reservaAcademicaTeste(4, 50, 1);
+  reserva.turmaDisciplina.turmaSemestre.instituicaoId = 99;
+
+  const db = bancoReservasTeste([], [], [reserva]);
+
+  await assert.rejects(
+    consultarReservasTeste(db, 10, [31]),
+    /ETAPA_DA_RESERVA_INCONSISTENTE/
+  );
+});
+
+test("reservas rejeitam disciplina divergente", async () => {
+  const reserva = reservaAcademicaTeste(4, 50, 1);
+  reserva.disciplinaId = 99;
+
+  const db = bancoReservasTeste([], [], [reserva]);
+
+  await assert.rejects(
+    consultarReservasTeste(db, 10, [31]),
+    /RESERVA_ACADEMICA_INCONSISTENTE/
+  );
 });
