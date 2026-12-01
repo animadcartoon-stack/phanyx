@@ -809,3 +809,215 @@ test("ocupacao excedente nao retorna vagas negativas", () => {
     0
   );
 });
+
+function carregarConsultaOcupacao() {
+  const ts = require("typescript");
+  const Module = require("node:module");
+  const path = require("node:path");
+
+  const arquivo = path.resolve(
+    __dirname,
+    "../lib/academico/ocupacao-servidor.ts"
+  );
+
+  const codigo = ts.transpileModule(
+    fs.readFileSync(arquivo, "utf8"),
+    {
+      compilerOptions: {
+        module: ts.ModuleKind.CommonJS,
+        target: ts.ScriptTarget.ES2020
+      }
+    }
+  ).outputText;
+
+  const modulo = new Module(arquivo, module);
+  modulo.filename = arquivo;
+
+  modulo.require = function(id) {
+    if (id === "./organizacao") {
+      return {
+        etapaDaOferta: turma =>
+          turma.organizacaoCurricular === "LIVRE"
+            ? null
+            : turma.etapaNumero ?? Number(turma.semestre)
+      };
+    }
+
+    if (id === "./oferta-por-etapa") {
+      return {
+        ofertaCorrespondeEtapa: validarOfertaEtapa
+      };
+    }
+
+    if (id === "./ocupacao-por-etapa") {
+      return ocupacaoAcademicaTeste;
+    }
+
+    return require(id);
+  };
+
+  modulo._compile(codigo, arquivo);
+
+  return modulo.exports.consultarOcupacaoPorEtapa;
+}
+
+const consultarOcupacaoTeste = carregarConsultaOcupacao();
+
+function ofertaOcupacaoTeste(etapa, disciplinaId) {
+  return {
+    ...exemploOfertaEtapa(etapa),
+    disciplinaId
+  };
+}
+
+function itemOcupacaoTeste(disciplinaId, alunoId) {
+  return {
+    turmaId: 31,
+    disciplinaId,
+    matricula: { alunoId }
+  };
+}
+
+function bancoOcupacaoTeste(ofertas, itens, consultas = {}) {
+  return {
+    turmaDisciplina: {
+      findMany: async args => {
+        consultas.ofertas = args;
+        return ofertas;
+      }
+    },
+    itemMatricula: {
+      findMany: async args => {
+        consultas.itens = args;
+        return itens;
+      }
+    }
+  };
+}
+
+test("consulta de ocupacao separa etapas da mesma turma", async () => {
+  const db = bancoOcupacaoTeste(
+    [
+      ofertaOcupacaoTeste(3, 50),
+      ofertaOcupacaoTeste(4, 51)
+    ],
+    [
+      itemOcupacaoTeste(50, 1),
+      itemOcupacaoTeste(50, 2),
+      itemOcupacaoTeste(51, 1)
+    ]
+  );
+
+  const mapa = await consultarOcupacaoTeste(db, 10, [31]);
+
+  assert.equal(mapa.get("31:3").size, 2);
+  assert.equal(mapa.get("31:4").size, 1);
+});
+
+test("consulta de ocupacao elimina duplicidade de alunos", async () => {
+  const db = bancoOcupacaoTeste(
+    [
+      ofertaOcupacaoTeste(4, 50),
+      ofertaOcupacaoTeste(4, 51)
+    ],
+    [
+      itemOcupacaoTeste(50, 1),
+      itemOcupacaoTeste(51, 1)
+    ]
+  );
+
+  const mapa = await consultarOcupacaoTeste(db, 10, [31]);
+
+  assert.equal(mapa.get("31:4").size, 1);
+});
+
+test("consulta de ocupacao ignora oferta inconsistente", async () => {
+  const oferta = ofertaOcupacaoTeste(4, 50);
+  oferta.turmaSemestre.instituicaoId = 99;
+
+  const db = bancoOcupacaoTeste(
+    [oferta],
+    [itemOcupacaoTeste(50, 1)]
+  );
+
+  const mapa = await consultarOcupacaoTeste(db, 10, [31]);
+
+  assert.equal(mapa.size, 0);
+});
+
+test("consulta de ocupacao ignora item sem oferta correspondente", async () => {
+  const db = bancoOcupacaoTeste(
+    [ofertaOcupacaoTeste(4, 50)],
+    [itemOcupacaoTeste(99, 1)]
+  );
+
+  const mapa = await consultarOcupacaoTeste(db, 10, [31]);
+
+  assert.equal(mapa.size, 0);
+});
+
+test("consulta de ocupacao preserva etapa de oferta legada", async () => {
+  const oferta = ofertaOcupacaoTeste(3, 50);
+  oferta.turmaSemestreId = null;
+  oferta.turmaSemestre = null;
+
+  const db = bancoOcupacaoTeste(
+    [oferta],
+    [itemOcupacaoTeste(50, 1)]
+  );
+
+  const mapa = await consultarOcupacaoTeste(db, 10, [31]);
+
+  assert.equal(mapa.get("31:3").size, 1);
+});
+
+test("consulta de ocupacao exige instituicao nos filtros", async () => {
+  const consultas = {};
+  const db = bancoOcupacaoTeste([], [], consultas);
+
+  await consultarOcupacaoTeste(db, 10, [31]);
+
+  assert.equal(consultas.ofertas.where.instituicaoId, 10);
+  assert.equal(consultas.ofertas.where.turma.instituicaoId, 10);
+  assert.equal(consultas.itens.where.instituicaoId, 10);
+  assert.equal(consultas.itens.where.matricula.instituicaoId, 10);
+});
+
+test("consulta de ocupacao exclui matriculas indisponiveis", async () => {
+  const consultas = {};
+  const db = bancoOcupacaoTeste([], [], consultas);
+
+  await consultarOcupacaoTeste(db, 10, [31]);
+
+  const filtro = consultas.itens.where.matricula;
+
+  assert.equal(filtro.excluidaEm, null);
+
+  for (const status of [
+    "CANCELADA",
+    "TRANCADA",
+    "CONCLUIDA",
+    "SUSPENSA"
+  ]) {
+    assert.ok(filtro.status.notIn.includes(status));
+  }
+});
+
+test("consulta de ocupacao sem turmas nao acessa o banco", async () => {
+  const db = {
+    turmaDisciplina: {
+      findMany: async () => {
+        throw new Error("Consulta indevida");
+      }
+    },
+    itemMatricula: {
+      findMany: async () => {
+        throw new Error("Consulta indevida");
+      }
+    }
+  };
+
+  const mapa = await consultarOcupacaoTeste(db, 10, []);
+
+  assert.equal(mapa.size, 0);
+});
