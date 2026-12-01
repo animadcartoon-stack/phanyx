@@ -16,3 +16,31 @@ export function posicionarMenuEditor(
   const top = abrirAcima ? ancora.top - intervalo - altura : ancora.bottom + intervalo;
   return { left, top: Math.max(margem, top), width, maxHeight };
 }
+
+/** Usa a geometria real do portal; não depende do ancestral sticky/overflow. */
+export function atualizarPosicaoPainelTabela(slot: HTMLElement, barra: HTMLElement | null) {
+  if (!barra) {
+    slot.style.removeProperty("--phanyx-table-dock-offset");
+    slot.style.removeProperty("--phanyx-table-dock-height");
+    return;
+  }
+  const margem = 8;
+  const topoSlot = slot.getBoundingClientRect().top;
+  let topoVisivel = margem;
+  let fundoVisivel = window.innerHeight - margem;
+  // O painel permanece na coluna e respeita também o scrollport administrativo.
+  for (let ancestral = slot.parentElement; ancestral; ancestral = ancestral.parentElement) {
+    if (ancestral === document.body || ancestral === document.documentElement) continue;
+    const overflow = window.getComputedStyle(ancestral).overflowY;
+    if (!/^(auto|scroll|hidden|clip|overlay)$/.test(overflow)) continue;
+    const rect = ancestral.getBoundingClientRect();
+    const topo = rect.top + ancestral.clientTop;
+    topoVisivel = Math.max(topoVisivel, topo);
+    fundoVisivel = Math.min(fundoVisivel, topo + ancestral.clientHeight);
+  }
+  const topoPainel = Math.max(topoSlot, topoVisivel, barra.getBoundingClientRect().bottom + margem);
+  const offset = Math.max(0, Math.ceil(topoPainel - topoSlot));
+  const altura = Math.max(0, Math.floor(fundoVisivel - topoSlot - offset));
+  slot.style.setProperty("--phanyx-table-dock-offset", `${offset}px`);
+  slot.style.setProperty("--phanyx-table-dock-height", `${altura}px`);
+}

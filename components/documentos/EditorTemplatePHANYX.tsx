@@ -49,6 +49,7 @@ import { Table,
   TableHeader } from "@tiptap/extension-table";
 import { createPortal } from "react-dom";
 import MenuFlutuanteEditorPHANYX from "./MenuFlutuanteEditorPHANYX";
+import { atualizarPosicaoPainelTabela } from "@/lib/documentos/posicao-menu-editor";
 import { AssinaturasContratoPHANYX, CampoEscolhaPHANYX, InicioAnexoPHANYX } from "@/components/documentos/CamposInterativosEditor";
 import { CONFIG_ASSINATURAS_PADRAO, ATRIBUTO_ASSINATURAS_CONTRATO } from "@/lib/documentos/campos-interativos";
 import { useTranslations, useLocale } from "next-intl";
@@ -3789,23 +3790,40 @@ function EditorSecaoPHANYX({
       width: 640,
     });
 
+  const barraPortalRef = useRef<HTMLDivElement | null>(null);
+  const painelTabelaSlotRef = useRef<HTMLDivElement | null>(null);
   const ultimoHtmlEmitidoRef = useRef<string | null>(null);
 
   useEffect(() => { setMenuListas(false); }, [barraFlutuante]);
 
   useEffect(() => {
-    const container = barraContainerRef.current;
-    const original = barraOriginalRef.current;
-    if (!container || !original || !mostrarPainelTabela) return;
+    const slot = painelTabelaSlotRef.current;
+    if (!mostrarPainelTabela || !slot) return;
+    const barra = barraFlutuante ? barraPortalRef.current : null;
+    let frame: number | null = null;
     const atualizar = () => {
-      const altura = barraFlutuante ? original.getBoundingClientRect().height + 16 : 8;
-      container.style.setProperty("--phanyx-table-dock-top", `${Math.ceil(altura)}px`);
+      frame = null;
+      atualizarPosicaoPainelTabela(slot, barra);
     };
-    const observer = new ResizeObserver(atualizar);
-    observer.observe(original);
+    const agendar = () => {
+      if (frame === null) frame = window.requestAnimationFrame(atualizar);
+    };
+    const observer = new ResizeObserver(agendar);
+    observer.observe(slot);
+    if (barra) observer.observe(barra);
+    if (barraContainerRef.current) observer.observe(barraContainerRef.current);
+    document.addEventListener("scroll", agendar, true);
+    window.addEventListener("resize", agendar);
     atualizar();
-    return () => { observer.disconnect(); container.style.removeProperty("--phanyx-table-dock-top"); };
-  }, [barraFlutuante, mostrarPainelTabela]);
+    return () => {
+      if (frame !== null) window.cancelAnimationFrame(frame);
+      observer.disconnect();
+      document.removeEventListener("scroll", agendar, true);
+      window.removeEventListener("resize", agendar);
+      slot.style.removeProperty("--phanyx-table-dock-offset");
+      slot.style.removeProperty("--phanyx-table-dock-height");
+    };
+  }, [barraFlutuante, mostrarPainelTabela, portalPronto]);
 
   const editor = useEditor({
 
@@ -7347,13 +7365,14 @@ function EditorSecaoPHANYX({
         barraFlutuante &&
         createPortal(
           <div
+            ref={barraPortalRef}
             className="phanyx-editor-toolbar-portal overflow-hidden rounded-2xl shadow-2xl"
             style={{
               position: "fixed",
               top: "8px",
               left: `${barraMedidas.left}px`,
               width: `${barraMedidas.width}px`,
-              maxHeight: "calc(100vh - 16px)",
+              maxHeight: mostrarPainelTabela ? "max(64px, min(60dvh, calc(100dvh - 144px)))" : "calc(100vh - 16px)",
               overflowY: "auto",
               zIndex: 2147483000,
               overflowX: "hidden",
@@ -7397,17 +7416,19 @@ function EditorSecaoPHANYX({
         .phanyx-editor-dock-workspace { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; min-width: 0; width: 100%; }
         .phanyx-editor-dock-workspace[data-table-open="true"] { grid-template-columns: minmax(0, 1fr) minmax(0, 300px); gap: 12px; }
         .phanyx-editor-dock-paper { min-width: 0; max-width: 100%; overflow-x: auto; }
+        .phanyx-editor-table-slot { min-width: 0; position: relative; z-index: 1; }
         .phanyx-editor-table-dock {
           box-sizing: border-box; width: 100%; min-width: 0; max-width: 100%;
-          position: sticky; top: var(--phanyx-table-dock-top, 8px); max-height: calc(100dvh - var(--phanyx-table-dock-top, 8px) - 8px);
+          position: relative; top: var(--phanyx-table-dock-offset, 0px); max-height: var(--phanyx-table-dock-height, calc(100dvh - 16px));
           overflow: auto; overscroll-behavior: contain; scrollbar-gutter: stable;
         }
-        .phanyx-editor-table-dock-header { position: sticky; top: -12px; z-index: 2; background: inherit; }
+        .phanyx-editor-table-dock-header { position: sticky; top: 0; z-index: 2; background: inherit; }
         .phanyx-editor-table-dock :where(button, input, select) { max-width: 100%; min-width: 0; }
         .phanyx-editor-table-dock :where(button, label, p) { overflow-wrap: anywhere; }
         @container (max-width: 720px) {
           .phanyx-editor-dock-workspace[data-table-open="true"] { grid-template-columns: minmax(0, 1fr); }
-          .phanyx-editor-table-dock { grid-row: 1; position: relative; top: auto; max-height: min(40dvh, 360px); }
+          .phanyx-editor-table-slot { grid-row: 1; }
+          .phanyx-editor-table-dock { max-height: min(var(--phanyx-table-dock-height, 40dvh), 360px); }
         }
         html[data-theme="system"].dark .phanyx-editor-table-dock { background-color: #222222 !important; }
 
@@ -7782,7 +7803,11 @@ function EditorSecaoPHANYX({
           </div>
         </div>
       </div>
-    {mostrarPainelTabela && renderizarPainelTabela()}
+    {mostrarPainelTabela && (
+      <div ref={painelTabelaSlotRef} className="phanyx-editor-table-slot">
+        {renderizarPainelTabela()}
+      </div>
+    )}
     </div>
     </div>
     </div>
