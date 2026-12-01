@@ -1,0 +1,5 @@
+const test=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs');
+const d='app/admin/configuracoes/matriculas/termos-autorizacoes/';
+test('previas do formulario e documento independentes e modais',()=>{const p=fs.readFileSync(d+'page.tsx','utf8');assert.match(p,/<JanelaPreviaTermo/);assert.match(p,/<PreviaDocumentalTermo/);assert.match(p,/setPreviaDoc\(true\)/);});
+test('previa A4 sem scripts, com altura medida e zoom',()=>{const p=fs.readFileSync(d+'ConteudoTermo.tsx','utf8');assert.match(p,/sandbox="allow-same-origin"/);assert.doesNotMatch(p,/allow-scripts/);assert.match(p,/default-src/);assert.match(p,/getBoundingClientRect\(\)\.height/);assert.match(p,/42mm/);assert.match(p,/28mm/);assert.match(p,/esc\(c\.pergunta\)/);assert.match(p,/esc\(a\)/);});
+test('formulario sem titulo duplicado e polos com mensagem especifica',()=>{const p=fs.readFileSync(d+'MelhoriasTermos.tsx','utf8');assert.doesNotMatch(p,/<h3[^>]*>\{nome\}<\/h3>/);assert.match(p,/titulo===t\.campuses&&!itens\.length/);});
