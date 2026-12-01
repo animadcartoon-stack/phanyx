@@ -77,3 +77,179 @@ test("classificacao funciona em cursos de longa duracao", () => {
   assert.equal(situacaoEtapaOferta(10, 11), "FUTURA");
 });
 
+async function consultarEscopoDocenteTeste(itens) {
+  const path = require("node:path");
+
+  const banco = {
+    substituicaoDocente: {
+      findMany: async () => []
+    },
+    turmaDisciplina: {
+      findMany: async () => itens
+    }
+  };
+
+  const arquivo = path.resolve(
+    __dirname,
+    "../lib/professor-escopo-academico.ts"
+  );
+
+  const organizacaoArquivo = path.resolve(
+    __dirname,
+    "../lib/academico/organizacao.ts"
+  );
+
+  const organizacao = new Module(
+    organizacaoArquivo,
+    module
+  );
+
+  organizacao.filename = organizacaoArquivo;
+
+  organizacao._compile(
+    ts.transpileModule(
+      fs.readFileSync(organizacaoArquivo, "utf8"),
+      {
+        compilerOptions: {
+          module: ts.ModuleKind.CommonJS,
+          target: ts.ScriptTarget.ES2020
+        }
+      }
+    ).outputText,
+    organizacaoArquivo
+  );
+
+  const docente = new Module(arquivo, module);
+  docente.filename = arquivo;
+
+  docente.require = nome => {
+    if (nome === "@/lib/prisma") {
+      return {prisma: banco};
+    }
+
+    if (nome === "@/lib/academico/organizacao") {
+      return organizacao.exports;
+    }
+
+    if (nome === "@/lib/academico/escopo-etapas-turma") {
+      return loaded.exports;
+    }
+
+    throw new Error("Import inesperado: " + nome);
+  };
+
+  docente._compile(
+    ts.transpileModule(
+      fs.readFileSync(arquivo, "utf8"),
+      {
+        compilerOptions: {
+          module: ts.ModuleKind.CommonJS,
+          target: ts.ScriptTarget.ES2020
+        }
+      }
+    ).outputText,
+    arquivo
+  );
+
+  return docente.exports.obterParesTurmaDisciplinaProfessor({
+    instituicaoId: 10,
+    professorId: 41
+  });
+}
+
+function ofertaDocente(numero, disciplinaId) {
+  return {
+    turmaId: 31,
+    disciplinaId,
+    turmaSemestreId: 100 + numero,
+    turma: {
+      instituicaoId: 10,
+      organizacaoCurricular: "SEMESTRAL",
+      etapaNumero: 3,
+      semestre: "3"
+    },
+    turmaSemestre: {
+      instituicaoId: 10,
+      turmaId: 31,
+      numero,
+      organizacaoCurricular: "SEMESTRAL"
+    }
+  };
+}
+
+test("escopo docente conserva ofertas historicas e vigentes", async () => {
+  const resultado = await consultarEscopoDocenteTeste([
+    ofertaDocente(1, 11),
+    ofertaDocente(2, 12),
+    ofertaDocente(3, 13)
+  ]);
+
+  assert.deepEqual(resultado.map(d => d.disciplinaId), [
+    11, 12, 13
+  ]);
+});
+
+test("escopo docente bloqueia ofertas futuras", async () => {
+  const resultado = await consultarEscopoDocenteTeste([
+    ofertaDocente(3, 13),
+    ofertaDocente(4, 14),
+    ofertaDocente(5, 15)
+  ]);
+
+  assert.deepEqual(resultado.map(d => d.disciplinaId), [13]);
+});
+
+test("escopo docente preserva oferta legada sem etapa vinculada", async () => {
+  const oferta = ofertaDocente(3, 13);
+
+  oferta.turmaSemestreId = null;
+  oferta.turmaSemestre = null;
+
+  const resultado = await consultarEscopoDocenteTeste([oferta]);
+
+  assert.deepEqual(resultado, [{
+    turmaId: 31,
+    disciplinaId: 13
+  }]);
+});
+
+test("escopo docente rejeita etapa de outra instituicao", async () => {
+  const oferta = ofertaDocente(3, 13);
+  oferta.turmaSemestre.instituicaoId = 20;
+
+  assert.deepEqual(
+    await consultarEscopoDocenteTeste([oferta]),
+    []
+  );
+});
+
+test("escopo docente rejeita etapa vinculada a outra turma", async () => {
+  const oferta = ofertaDocente(3, 13);
+  oferta.turmaSemestre.turmaId = 99;
+
+  assert.deepEqual(
+    await consultarEscopoDocenteTeste([oferta]),
+    []
+  );
+});
+
+test("escopo docente rejeita etapa vinculada sem dados validos", async () => {
+  const oferta = ofertaDocente(3, 13);
+  oferta.turmaSemestre = null;
+
+  assert.deepEqual(
+    await consultarEscopoDocenteTeste([oferta]),
+    []
+  );
+});
+
+test("escopo docente elimina pares duplicados", async () => {
+  const oferta = ofertaDocente(3, 13);
+
+  const resultado = await consultarEscopoDocenteTeste([
+    oferta,
+    oferta
+  ]);
+
+  assert.equal(resultado.length, 1);
+});
