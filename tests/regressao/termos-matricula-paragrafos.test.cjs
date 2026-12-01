@@ -1,0 +1,8 @@
+const test=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs');
+require('ts-node').register({transpileOnly:true,compilerOptions:{module:'CommonJS',moduleResolution:'node',esModuleInterop:true}});
+const {medidaParagrafo}=require('../../lib/termos-matricula/paragrafos.ts');
+const {codificarHtmlTermo,htmlParaExibirTermo}=require('../../lib/termos-matricula/conteudo.ts');
+test('recuos em centimetros convertem para pontos sem perder precisao',()=>{assert.equal(medidaParagrafo('1,25','cm'),'35.43pt');assert.equal(medidaParagrafo('0','cm'),'0pt');assert.equal(medidaParagrafo('6','pt'),'6pt');});
+test('rejeita recuos e espacamentos fora do intervalo ou invalidos',()=>{for(const v of ['','-1','5.1','NaN','1e2','1px','Infinity'])assert.equal(medidaParagrafo(v,'cm'),null);assert.equal(medidaParagrafo('73','pt'),null);});
+test('formatacao de paragrafos sobrevive a sanitizacao e reabertura',()=>{const h='<p style="text-indent:35.43pt;margin-left:12pt;margin-right:8pt;margin-top:3pt;margin-bottom:6pt;line-height:1.15;text-align:justify">Texto</p>';const r=htmlParaExibirTermo(codificarHtmlTermo(h));for(const a of ['text-indent:35.43pt','margin-left:12pt','margin-right:8pt','margin-top:3pt','margin-bottom:6pt','line-height:1.15','text-align:justify'])assert.ok(r.includes(a),a);});
+test('extensao de paragrafo opt-in preserva demais editores',()=>{const s=fs.readFileSync('components/documentos/EditorTemplatePHANYX.tsx','utf8');assert.match(s,/modoTermo\s*\?\s*\[\s*ParagrafoTermoPHANYX\s*\]\s*:\s*\[\s*\]/);assert.match(s,/modoTermo && <FerramentaParagrafoTermo/);});
