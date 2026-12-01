@@ -1,6 +1,6 @@
 "use client";
 import { ParagrafoTermoPHANYX, FerramentaParagrafoTermo } from "@/components/documentos/ParagrafoTermoPHANYX";
-import ReguaTermoPHANYX from "@/components/documentos/ReguaTermoPHANYX";
+import ReguaTermoPHANYX, { estaArrastandoRegua } from "@/components/documentos/ReguaTermoPHANYX";
 import { sanitizarConteudoTermo } from "@/lib/termos-matricula/conteudo";
 import { ajusteTeclaParagrafo } from "@/lib/termos-matricula/teclado";
 
@@ -4051,7 +4051,10 @@ function EditorSecaoPHANYX({
             if (ajuste) {
               event.preventDefault();
               const selecaoOriginal = view.state.selection.getBookmark();
-              const trRecuo = view.state.tr.setNodeMarkup($from.before(), undefined, {...$from.parent.attrs, ...ajuste});
+              const trRecuo = view.state.tr;
+              for (const [chave, valor] of Object.entries(ajuste)) {
+                if ($from.parent.attrs[chave] !== valor) trRecuo.setNodeAttribute($from.before(), chave, valor);
+              }
               trRecuo.setSelection(selecaoOriginal.resolve(trRecuo.doc));
               view.dispatch(trRecuo.scrollIntoView());
               return true;
@@ -4660,6 +4663,7 @@ function EditorSecaoPHANYX({
 
     function paginarConteudo() {
       frame = null;
+      if (estaArrastandoRegua(editor)) return;
 
       const elementos =
         Array.from(
@@ -4931,7 +4935,7 @@ function EditorSecaoPHANYX({
       transaction: any;
     }) {
       if (transaction.getMeta("phanyxPagination")) return;
-      if (transaction.docChanged || transaction.getMeta("phanyxAtualizarAssinaturaPreview") ||
+      if (transaction.docChanged || transaction.getMeta("phanyxReguaFinalizada") || transaction.getMeta("phanyxAtualizarAssinaturaPreview") ||
           transaction.getMeta("phanyxAtualizarPreviewVariaveis")) {
         agendarPaginacao();
       }
@@ -7328,6 +7332,13 @@ function EditorSecaoPHANYX({
             }}
           >
             {renderizarFerramentas()}
+            {modoTermo && (
+              <div className="overflow-x-auto px-6">
+                <div className="mx-auto w-[210mm]">
+                  <ReguaTermoPHANYX editor={editor} />
+                </div>
+              </div>
+            )}
           </div>,
           document.body
         )}
@@ -7601,7 +7612,9 @@ function EditorSecaoPHANYX({
 
       <div className={"overflow-x-auto bg-slate-100 p-6 dark:bg-slate-950" + (modoTermo ? " phanyx-termo-area-papel" : "")}>
         <div className="mx-auto w-[210mm] shadow-2xl">
-          {modoTermo && <ReguaTermoPHANYX editor={editor} />}
+          {modoTermo && (barraFlutuante
+            ? <div aria-hidden="true" style={{height: 99}} />
+            : <ReguaTermoPHANYX editor={editor} />)}
           <div
             className="phanyx-a4-guia-cabecalho"
             style={{
