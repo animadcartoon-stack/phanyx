@@ -1,6 +1,7 @@
 "use client";
 import { ParagrafoTermoPHANYX, FerramentaParagrafoTermo } from "@/components/documentos/ParagrafoTermoPHANYX";
 import ReguaTermoPHANYX from "@/components/documentos/ReguaTermoPHANYX";
+import { sanitizarConteudoTermo } from "@/lib/termos-matricula/conteudo";
 import { ajusteTeclaParagrafo } from "@/lib/termos-matricula/teclado";
 
 import { separarSecoesAnexos, editarSecaoAnexo, acrescentarSecaoAnexo, moverSecaoAnexo, excluirSecaoAnexo } from "@/lib/documentos/secoes-anexos-editor";
@@ -4049,7 +4050,10 @@ function EditorSecaoPHANYX({
             const ajuste = ajusteTeclaParagrafo(event.key,event.shiftKey,$from.parent.attrs);
             if (ajuste) {
               event.preventDefault();
-              view.dispatch(view.state.tr.setNodeMarkup($from.before(),undefined,{...$from.parent.attrs,...ajuste}).scrollIntoView());
+              const selecaoOriginal = view.state.selection.getBookmark();
+              const trRecuo = view.state.tr.setNodeMarkup($from.before(), undefined, {...$from.parent.attrs, ...ajuste});
+              trRecuo.setSelection(selecaoOriginal.resolve(trRecuo.doc));
+              view.dispatch(trRecuo.scrollIntoView());
               return true;
             }
           }
@@ -4434,6 +4438,11 @@ function EditorSecaoPHANYX({
     // O retorno do onChange nao substitui o documento vivo nem sua selecao.
     // As quebras automaticas existem apenas na visualizacao das folhas.
     if (atual === novoConteudo || ultimoHtmlEmitidoRef.current === novoConteudo) return;
+    // O formulario do termo sanitiza o HTML emitido antes de devolve-lo.
+    // Comparar a mesma representacao evita substituir o documento vivo por seu eco.
+    if (modoTermo && ultimoHtmlEmitidoRef.current !== null &&
+        sanitizarConteudoTermo(ultimoHtmlEmitidoRef.current) === sanitizarConteudoTermo(novoConteudo) &&
+        sanitizarConteudoTermo(atual) === sanitizarConteudoTermo(novoConteudo)) return;
 
     editor.commands.setContent(novoConteudo || "<p></p>", {
       emitUpdate: false,
@@ -4441,7 +4450,7 @@ function EditorSecaoPHANYX({
     });
     setResultadoLimpeza(null);
     ultimoHtmlEmitidoRef.current = novoConteudo;
-  }, [value, editor]);
+  }, [value, editor, modoTermo]);
 
   useEffect(() => {
     if (!editor || !inserirTextoRef) return;
@@ -7590,7 +7599,7 @@ function EditorSecaoPHANYX({
         }
       `}</style>
 
-      <div className="overflow-x-auto bg-slate-100 p-6 dark:bg-slate-950">
+      <div className={"overflow-x-auto bg-slate-100 p-6 dark:bg-slate-950" + (modoTermo ? " phanyx-termo-area-papel" : "")}>
         <div className="mx-auto w-[210mm] shadow-2xl">
           {modoTermo && <ReguaTermoPHANYX editor={editor} />}
           <div

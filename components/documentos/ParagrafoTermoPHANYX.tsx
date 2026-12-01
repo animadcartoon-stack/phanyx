@@ -3,7 +3,7 @@ import { Extension } from '@tiptap/core';
 import type { Editor } from '@tiptap/react';
 import { useEffect, useState } from 'react';
 import { useLocale } from 'next-intl';
-import { propriedadesParagrafo, medidaParagrafo, type PropriedadeParagrafo } from '@/lib/termos-matricula/paragrafos';
+import { propriedadesParagrafo, medidaParagrafo, medidaPrimeiraLinha, type PropriedadeParagrafo } from '@/lib/termos-matricula/paragrafos';
 const chaves=Object.keys(propriedadesParagrafo) as PropriedadeParagrafo[];
 export function atributosParagrafoAtual(editor:Editor):Record<string,unknown>{
  const {$from}=editor.state.selection;
@@ -12,8 +12,8 @@ export function atributosParagrafoAtual(editor:Editor):Record<string,unknown>{
 }
 export function valorParagrafoAtual(valor:unknown,unidade:'cm'|'pt'):string{
  if(typeof valor!=='string')return '';
- const m=valor.match(/^(\d+(?:\.\d+)?)(pt|px)$/);if(!m)return '';
- const pt=Number(m[1])*(m[2]==='px'?0.75:1);
+ const m=valor.match(/^(-?\d+(?:\.\d+)?)(pt|px|cm)$/);if(!m)return '';
+ const pt=Number(m[1])*(m[2]==='px'?0.75:m[2]==='cm'?72/2.54:1);
  return String(Math.round(pt*(unidade==='cm'?2.54/72:1)*1000)/1000);
 }
 export function aplicarAtributosParagrafo(editor:Editor,attrs:Record<string,string>){
@@ -22,7 +22,11 @@ export function aplicarAtributosParagrafo(editor:Editor,attrs:Record<string,stri
     if(from===to){for(let d=$from.depth;d>0;d--){if(['paragraph','heading'].includes($from.node(d).type.name)){posicoes.add($from.before(d));break;}}}
     else tr.doc.nodesBetween(from,to,(node,pos)=>{if(['paragraph','heading'].includes(node.type.name)){posicoes.add(pos);return false;}return true;});
     if(!posicoes.size)return false;
-    if(dispatch)for(const pos of posicoes){const node=tr.doc.nodeAt(pos);if(node)tr.setNodeMarkup(pos,undefined,{...node.attrs,...attrs});}
+    if(dispatch){
+      const selecaoOriginal=tr.selection.getBookmark();
+      for(const pos of posicoes){const node=tr.doc.nodeAt(pos);if(node&&Object.entries(attrs).some(([k,v])=>node.attrs[k]!==v))tr.setNodeMarkup(pos,undefined,{...node.attrs,...attrs});}
+      tr.setSelection(selecaoOriginal.resolve(tr.doc));
+    }
     return true;
  }).run();
 }
@@ -36,7 +40,7 @@ export const ParagrafoTermoPHANYX = Extension.create({
   addGlobalAttributes(){return [{types:['paragraph','heading'],attributes:Object.fromEntries(chaves.map(chave=>[chave,{
     default:null, keepOnSplit:true,
     parseHTML:(el:HTMLElement)=>el.style.getPropertyValue(propriedadesParagrafo[chave])||null,
-    renderHTML:(attrs:Record<string,unknown>)=>typeof attrs[chave]==='string'&&/^\d+(?:\.\d+)?(?:pt|px|em|rem|%)$/.test(attrs[chave])?{style:propriedadesParagrafo[chave]+': '+attrs[chave]}:{},
+    renderHTML:(attrs:Record<string,unknown>)=>typeof attrs[chave]==='string'&&(chave==='primeiraLinha'?/^-?\d+(?:\.\d+)?(?:pt|px|cm|em|rem|%)$/:/^\d+(?:\.\d+)?(?:pt|px|cm|em|rem|%)$/).test(attrs[chave])?{style:propriedadesParagrafo[chave]+': '+attrs[chave]}:{},
   }]))}];}
 });
 const textos={
@@ -55,7 +59,7 @@ export function FerramentaParagrafoTermo({editor}:{editor:Editor}){
  const atuais=JSON.parse(snapshot) as Record<string,unknown>;
  function aplicar(){
   const attrs:Record<string,string>={};
-  for(const k of chaves){const v=valores[k]?.trim();if(!v)continue;const medida=medidaParagrafo(v,k==='antes'||k==='depois'?'pt':'cm');if(medida===null){setErro(true);return;}attrs[k]=medida;}
+  for(const k of chaves){const v=valores[k]?.trim();if(!v)continue;const medida=k==='primeiraLinha'?medidaPrimeiraLinha(v):medidaParagrafo(v,k==='antes'||k==='depois'?'pt':'cm');if(medida===null){setErro(true);return;}attrs[k]=medida;}
   if(linha)attrs.lineHeight=linha;
   setErro(false);if(!Object.keys(attrs).length)return;
   aplicarAtributosParagrafo(editor,attrs);
