@@ -163,7 +163,8 @@ export async function verificarVagasMatricula(
           await consultarOcupacaoComReservas(
             db,
             instituicaoId,
-            [item.turmaId]
+            [item.turmaId],
+            matriculaIdIgnorada
           );
 
         const alunos = ocupacoesPorEtapa.get(

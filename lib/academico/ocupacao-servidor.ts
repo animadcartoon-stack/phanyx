@@ -16,7 +16,8 @@ type BancoOcupacao = Pick<
 export async function consultarOcupacaoPorEtapa(
   db: BancoOcupacao,
   instituicaoId: number,
-  turmaIds: number[]
+  turmaIds: number[],
+  matriculaIdIgnorada?: number
 ): Promise<Map<string, Set<number>>> {
   const ids = [...new Set(turmaIds)];
 
@@ -66,6 +67,10 @@ export async function consultarOcupacaoPorEtapa(
         matricula: {
           instituicaoId,
           excluidaEm: null,
+          canceladaEm: null,
+          ...(matriculaIdIgnorada !== undefined
+            ? { id: { not: matriculaIdIgnorada } }
+            : {}),
           status: {
             notIn: [
               "CANCELADA",
@@ -149,7 +154,8 @@ export async function consultarOcupacaoComReservas(
     "rematriculaSemestralItem"
   >,
   instituicaoId: number,
-  turmaIds: number[]
+  turmaIds: number[],
+  matriculaIdIgnorada?: number
 ): Promise<Map<string, Set<number>>> {
   const ids = [...new Set(turmaIds)];
 
@@ -158,7 +164,8 @@ export async function consultarOcupacaoComReservas(
   const ocupacoes = await consultarOcupacaoPorEtapa(
     db,
     instituicaoId,
-    ids
+    ids,
+    matriculaIdIgnorada
   );
 
   const reservas = await db.rematriculaSemestralItem.findMany({
