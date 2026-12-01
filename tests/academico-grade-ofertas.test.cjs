@@ -320,3 +320,262 @@ test("turma curricular sem professor geral aceita professores individuais por di
   );
 });
 
+
+const progressao = require("../lib/academico/progressao-turma.ts");
+
+function fixtureProgressao() {
+  reset();
+
+  const curso = tables.courses.find(c => c.id === 1);
+
+  Object.assign(curso, {
+    ativo: true,
+    excluidoEm: null,
+    organizacaoCurricular: "SEMESTRAL",
+    quantidadeSemestres: 6,
+    quantidadeEtapas: 6,
+    matriculaDiretaTurma: false
+  });
+
+  curso.semestres = [
+    {
+      numero: 1,
+      organizacaoCurricular: "SEMESTRAL",
+      disciplinas: [{disciplinaId: 11}]
+    },
+    {
+      numero: 2,
+      organizacaoCurricular: "SEMESTRAL",
+      disciplinas: [
+        {disciplinaId: 12},
+        {disciplinaId: 13}
+      ]
+    }
+  ];
+
+  const turma = tables.classes.find(t => t.id === 31);
+
+  Object.assign(turma, {
+    ativa: true,
+    organizacaoCurricular: "SEMESTRAL",
+    etapaNumero: 1,
+    semestre: "1"
+  });
+
+  tables.stages[0].organizacaoCurricular = "SEMESTRAL";
+
+  tables.curriculum = [{
+    id: 102,
+    cursoId: 1,
+    instituicaoId: 10,
+    numero: 2,
+    organizacaoCurricular: "SEMESTRAL",
+    disciplinas: [
+      {disciplinaId: 12},
+      {disciplinaId: 13}
+    ]
+  }];
+
+  tables.history = [
+    {
+      model: "aula",
+      instituicaoId: 10,
+      turmaId: 31,
+      disciplinaId: 11
+    },
+    {
+      model: "nota",
+      instituicaoId: 10,
+      turmaId: 31,
+      disciplinaId: 11
+    }
+  ];
+
+  const tx = {
+    ...db,
+    turma: {
+      ...db.turma,
+      findFirst: async ({where}) => {
+        const row = tables.classes.find(
+          t => match(t, where)
+        );
+
+        if (!row) return null;
+
+        return {
+          ...row,
+          curso: tables.courses.find(
+            c => c.id === row.cursoId
+          ),
+          semestres: tables.stages.filter(
+            s => s.turmaId === row.id &&
+              s.instituicaoId === row.instituicaoId
+          ),
+          disciplinas: tables.offers.filter(
+            o => o.turmaId === row.id &&
+              o.instituicaoId === row.instituicaoId
+          )
+        };
+      }
+    },
+    cursoSemestre: model("curriculum")
+  };
+
+  return tx;
+}
+
+const prepararEtapaTeste = tx =>
+  progressao.prepararProximaEtapa(
+    tx, 10, 31, {
+      disciplinaIds: [12, 13],
+      professoresPorDisciplina: {
+        12: 41,
+        13: 42
+      }
+    }
+  );
+
+test("progressao preserva turma e historico anterior", async () => {
+  const tx = fixtureProgressao();
+
+  const antes = structuredClone({
+    turma: tables.classes[0],
+    oferta: tables.offers[0],
+    horarios: tables.hours,
+    historico: tables.history,
+    etapa: tables.stages[0]
+  });
+
+  const resultado = await prepararEtapaTeste(tx);
+
+  assert.equal(resultado.turmaId, 31);
+  assert.equal(resultado.etapaAnterior, 1);
+  assert.equal(resultado.etapaPreparada, 2);
+  assert.equal(resultado.disciplinasCriadas, 2);
+
+  assert.deepEqual(tables.classes[0], antes.turma);
+  assert.deepEqual(tables.offers[0], antes.oferta);
+  assert.deepEqual(tables.hours, antes.horarios);
+  assert.deepEqual(tables.history, antes.historico);
+  assert.deepEqual(tables.stages[0], antes.etapa);
+
+  assert.equal(tables.classes.length, 3);
+  assert.equal(tables.stages.length, 2);
+  assert.equal(tables.offers.length, 3);
+});
+
+test("progressao cria professores individuais na nova etapa", async () => {
+  const tx = fixtureProgressao();
+  const resultado = await prepararEtapaTeste(tx);
+
+  const novas = tables.offers.filter(
+    o => o.turmaSemestreId === resultado.turmaSemestreId
+  );
+
+  assert.equal(novas.length, 2);
+
+  assert.equal(
+    novas.find(o => o.disciplinaId === 12).professorId,
+    41
+  );
+
+  assert.equal(
+    novas.find(o => o.disciplinaId === 13).professorId,
+    42
+  );
+
+  assert.ok(novas.every(o => o.status === "A_INICIAR"));
+});
+
+test("progressao nao duplica etapa preparada", async () => {
+  const tx = fixtureProgressao();
+
+  await prepararEtapaTeste(tx);
+
+  const antes = structuredClone(tables);
+
+  await assert.rejects(
+    prepararEtapaTeste(tx),
+    {codigo: "DADOS_ALTERADOS"}
+  );
+
+  assert.deepEqual(tables, antes);
+});
+
+test("progressao rejeita turma de outra instituicao", async () => {
+  const tx = fixtureProgressao();
+
+  await assert.rejects(
+    progressao.prepararProximaEtapa(
+      tx, 20, 31, {disciplinaIds: [12]}
+    ),
+    {codigo: "TURMA_INVALIDA"}
+  );
+});
+
+test("progressao rejeita disciplina fora da grade", async () => {
+  const tx = fixtureProgressao();
+
+  await assert.rejects(
+    progressao.prepararProximaEtapa(
+      tx, 10, 31, {disciplinaIds: [91]}
+    ),
+    {codigo: "DISCIPLINAS_INVALIDAS"}
+  );
+
+  assert.equal(tables.stages.length, 1);
+});
+
+test("progressao rejeita professor de outra instituicao", async () => {
+  const tx = fixtureProgressao();
+
+  await assert.rejects(
+    progressao.prepararProximaEtapa(
+      tx, 10, 31, {
+        disciplinaIds: [12],
+        professoresPorDisciplina: {12: 49}
+      }
+    ),
+    {codigo: "PROFESSOR_INVALIDO"}
+  );
+
+  assert.equal(tables.stages.length, 1);
+});
+
+test("progressao rejeita repeticao de oferta anterior", async () => {
+  const tx = fixtureProgressao();
+
+  await assert.rejects(
+    progressao.prepararProximaEtapa(
+      tx, 10, 31, {disciplinaIds: [11]}
+    ),
+    {codigo: "GRADE_INCOMPATIVEL"}
+  );
+
+  assert.equal(tables.offers.length, 1);
+});
+
+test("progressao rejeita curso avulso", async () => {
+  const tx = fixtureProgressao();
+
+  tables.courses[0].matriculaDiretaTurma = true;
+
+  await assert.rejects(
+    prepararEtapaTeste(tx),
+    {codigo: "GRADE_INCOMPATIVEL"}
+  );
+});
+
+test("progressao rejeita etapa sem grade curricular", async () => {
+  const tx = fixtureProgressao();
+
+  tables.curriculum[0].disciplinas = [];
+
+  await assert.rejects(
+    prepararEtapaTeste(tx),
+    {codigo: "GRADE_INCOMPATIVEL"}
+  );
+
+  assert.equal(tables.stages.length, 1);
+});
+
