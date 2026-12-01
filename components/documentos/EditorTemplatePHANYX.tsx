@@ -1,4 +1,5 @@
 "use client";
+import { ParagrafoTermoPHANYX, FerramentaParagrafoTermo } from "@/components/documentos/ParagrafoTermoPHANYX";
 
 import { separarSecoesAnexos, editarSecaoAnexo, acrescentarSecaoAnexo, moverSecaoAnexo, excluirSecaoAnexo } from "@/lib/documentos/secoes-anexos-editor";
 import { obterCorTextoSelecionado } from "@/lib/documentos/cor-selecao-editor";
@@ -3837,6 +3838,7 @@ function EditorSecaoPHANYX({
       FontFamily,
       FontSize,
       LineHeight,
+      ...(modoTermo ? [ParagrafoTermoPHANYX] : []),
       Color,
       BackgroundColorPHANYX,
 
@@ -5954,6 +5956,7 @@ function EditorSecaoPHANYX({
               {tToolbar("main.title")}
             </div>
             <div className="flex flex-wrap gap-2">
+              {modoTermo && <FerramentaParagrafoTermo editor={editor} />}
               {!modoTermo && <div className="flex flex-wrap items-center gap-2">
                   <button type="button" className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold dark:border-slate-600"
                     onClick={() => editor.chain().focus().insertContent({
