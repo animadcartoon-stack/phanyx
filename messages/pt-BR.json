@@ -1,4 +1,26 @@
 {
+  "AcademicProgression": {
+    "title": "Progressão acadêmica",
+    "open": "Preparar próxima etapa curricular",
+    "close": "Fechar progressão",
+    "current": "Semestre atual: {number}",
+    "next": "Preparar semestre {number}",
+    "preview": "Modo de prévia. A gravação permanece bloqueada durante a homologação.",
+    "empty": "Nenhuma nova disciplina disponível nesta etapa curricular.",
+    "start": "Data de início",
+    "end": "Data de término",
+    "subjects": "Disciplinas da próxima etapa",
+    "teacher": "Professor da disciplina",
+    "noTeacher": "Professor ainda não definido",
+    "invalidDates": "Informe datas válidas de início e término.",
+    "invalidTimes": "Revise os horários incompletos ou inválidos.",
+    "overlap": "Existem horários sobrepostos na nova etapa.",
+    "preserve": "Os registros acadêmicos anteriores serão preservados.",
+    "review": "Revisar configuração",
+    "summary": "Resumo da próxima etapa",
+    "count": "Disciplinas selecionadas: {count}",
+    "prepare": "Preparar próxima etapa"
+  },
   "CurriculumLink": {
     "semester": "Semestre curricular",
     "label": "Vincular à grade curricular do curso",

@@ -1,4 +1,26 @@
 {
+  "AcademicProgression": {
+    "title": "Academic progression",
+    "open": "Prepare next curricular stage",
+    "close": "Close progression",
+    "current": "Current semester: {number}",
+    "next": "Prepare semester {number}",
+    "preview": "Preview mode. Saving remains disabled during validation.",
+    "empty": "No new subjects are available for this curricular stage.",
+    "start": "Start date",
+    "end": "End date",
+    "subjects": "Subjects for the next stage",
+    "teacher": "Subject teacher",
+    "noTeacher": "Teacher not assigned",
+    "invalidDates": "Enter valid start and end dates.",
+    "invalidTimes": "Review incomplete or invalid schedules.",
+    "overlap": "The new stage contains overlapping schedules.",
+    "preserve": "Previous academic records will be preserved.",
+    "review": "Review configuration",
+    "summary": "Next stage summary",
+    "count": "Selected subjects: {count}",
+    "prepare": "Prepare next stage"
+  },
   "CurriculumLink": {
     "semester": "Curricular semester",
     "label": "Link to the course curriculum",

@@ -1,4 +1,5 @@
 "use client";
+import ProgressaoAcademicaTurma from "@/components/admin/ProgressaoAcademicaTurma";
 import contraste from "@/components/admin/ContrasteAcademico.module.css";
 
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -648,6 +649,61 @@ function AdminTurmasPage() {
       );
     });
   }, [turmas, busca]);
+
+  function renderizarProgressao(turma: Turma) {
+    if (!catalogosProntos || !turma.ativa ||
+        turma.organizacaoCurricular !== "SEMESTRAL") {
+      return null;
+    }
+
+    if (["CONCLUIDA", "CANCELADA", "INATIVA", "NAO_FORMADA"]
+        .includes(turma.statusTurma || "")) {
+      return null;
+    }
+
+    const curso = cursos.find(c => c.id === turma.cursoId);
+    const atual = etapaDaOferta(turma);
+
+    if (!curso ||
+        curso.matriculaDiretaTurma ||
+        curso.organizacaoCurricular !== "SEMESTRAL" ||
+        atual === null) {
+      return null;
+    }
+
+    const proxima = curso.semestres?.find(
+      s => s.numero === atual + 1
+    );
+
+    if (!proxima) return null;
+
+    const ids = new Set(
+      proxima.disciplinas.map(d => d.disciplinaId)
+    );
+
+    const anteriores = new Set(
+      (turma.disciplinas || []).map(d => d.id)
+    );
+
+    const disponiveis = disciplinas.filter(
+      d => ids.has(d.id) && !anteriores.has(d.id)
+    );
+
+    return (
+      <ProgressaoAcademicaTurma
+        key={turma.id + "-" + atual}
+        turmaNome={turma.nome}
+        etapaAtual={atual}
+        disciplinas={disponiveis}
+        professoresDaDisciplina={id => {
+          const disciplina = disciplinas.find(d => d.id === id);
+          return disciplina
+            ? professoresDaDisciplina(disciplina)
+            : professores;
+        }}
+      />
+    );
+  }
 
   function professoresDaDisciplina(disciplina: Disciplina) {
     const habilitados = Array.isArray(disciplina.professoresHabilitados)
@@ -2252,6 +2308,8 @@ function AdminTurmasPage() {
                             ? t("commonYes")
                             : t("commonNo")}
                       </p>
+
+                      {renderizarProgressao(turma)}
 
                       <div className="flex gap-4 mt-3">
                         <button

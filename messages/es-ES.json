@@ -1,4 +1,26 @@
 {
+  "AcademicProgression": {
+    "title": "Progresión académica",
+    "open": "Preparar siguiente etapa curricular",
+    "close": "Cerrar progresión",
+    "current": "Semestre actual: {number}",
+    "next": "Preparar semestre {number}",
+    "preview": "Modo de vista previa. El guardado permanece bloqueado durante la validación.",
+    "empty": "No hay nuevas asignaturas disponibles en esta etapa curricular.",
+    "start": "Fecha de inicio",
+    "end": "Fecha de finalización",
+    "subjects": "Asignaturas de la siguiente etapa",
+    "teacher": "Docente de la asignatura",
+    "noTeacher": "Docente sin asignar",
+    "invalidDates": "Indique fechas válidas de inicio y fin.",
+    "invalidTimes": "Revise los horarios incompletos o no válidos.",
+    "overlap": "Hay horarios superpuestos en la nueva etapa.",
+    "preserve": "Se conservarán los registros académicos anteriores.",
+    "review": "Revisar configuración",
+    "summary": "Resumen de la siguiente etapa",
+    "count": "Asignaturas seleccionadas: {count}",
+    "prepare": "Preparar siguiente etapa"
+  },
   "CurriculumLink": {
     "semester": "Semestre curricular",
     "label": "Vincular al plan de estudios",

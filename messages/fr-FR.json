@@ -1,4 +1,26 @@
 {
+  "AcademicProgression": {
+    "title": "Progression académique",
+    "open": "Préparer la prochaine étape du cursus",
+    "close": "Fermer la progression",
+    "current": "Semestre actuel : {number}",
+    "next": "Préparer le semestre {number}",
+    "preview": "Mode aperçu. L'enregistrement reste désactivé pendant la validation.",
+    "empty": "Aucune nouvelle matière disponible pour cette étape.",
+    "start": "Date de début",
+    "end": "Date de fin",
+    "subjects": "Matières de la prochaine étape",
+    "teacher": "Enseignant de la matière",
+    "noTeacher": "Enseignant non attribué",
+    "invalidDates": "Indiquez des dates de début et de fin valides.",
+    "invalidTimes": "Vérifiez les horaires incomplets ou invalides.",
+    "overlap": "Les horaires de la nouvelle étape se chevauchent.",
+    "preserve": "Les dossiers académiques précédents seront conservés.",
+    "review": "Vérifier la configuration",
+    "summary": "Résumé de la prochaine étape",
+    "count": "Matières sélectionnées : {count}",
+    "prepare": "Préparer la prochaine étape"
+  },
   "CurriculumLink": {
     "semester": "Semestre du cursus",
     "label": "Associer au programme du cours",
