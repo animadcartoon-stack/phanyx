@@ -1,3 +1,4 @@
+import { ofertaCorrespondeEtapa } from "@/lib/academico/oferta-por-etapa";
 import { etapaDaOferta } from "@/lib/academico/organizacao";
 import { cookies } from "next/headers";
 import jwt from "jsonwebtoken";
@@ -823,7 +824,10 @@ export async function GET() {
             },
             select: {
               id: true,
-              disciplinaId: true,
+              instituicaoId: true,
+               turmaId: true,
+               turmaSemestreId: true,
+               disciplinaId: true,
               dataInicio: true,
               dataFim: true,
               status: true,
@@ -836,7 +840,10 @@ export async function GET() {
               turmaSemestre: {
                 select: {
                   id: true,
-                  numero: true,
+                  instituicaoId: true,
+                   turmaId: true,
+                   organizacaoCurricular: true,
+                   numero: true,
                   dataInicio: true,
                   dataFim: true,
                   status: true,
@@ -847,7 +854,11 @@ export async function GET() {
                   id: true,
                   nome: true,
                   codigo: true,
-                  periodoLetivo: true,
+                  instituicaoId: true,
+                   organizacaoCurricular: true,
+                   etapaNumero: true,
+                   semestre: true,
+                   periodoLetivo: true,
                   predio: true,
                   ala: true,
                   andar: true,
@@ -999,6 +1010,13 @@ export async function GET() {
           ofertasPorDisciplina.get(
             candidato.disciplinaId,
           ) ?? []
+        ).filter((oferta) =>
+          candidato.tipo !== "PROXIMO_SEMESTRE" ||
+          ofertaCorrespondeEtapa(
+            oferta,
+            aluno.instituicaoId,
+            proximoSemestreNumero
+          )
         ).map((oferta) => {
           const ocupacao =
             ocupacaoPorTurma.get(
@@ -1996,6 +2014,15 @@ export async function POST(
               },
             },
             include: {
+              turmaSemestre: {
+                select: {
+                  id: true,
+                  instituicaoId: true,
+                  turmaId: true,
+                  numero: true,
+                  organizacaoCurricular: true,
+                },
+              },
               disciplina: {
                 select: {
                   id: true,
@@ -2007,7 +2034,11 @@ export async function POST(
                   id: true,
                   nome: true,
                   ativa: true,
-                  periodoLetivo: true,
+                  instituicaoId: true,
+                   organizacaoCurricular: true,
+                   etapaNumero: true,
+                   semestre: true,
+                   periodoLetivo: true,
                   poloId: true,
                   capacidadeMaxima:
                     true,
@@ -2153,6 +2184,29 @@ export async function POST(
         );
 
       if (destino) {
+        const ofertaSelecionada = ofertas.find(
+          oferta =>
+            oferta.id === item.turmaDisciplinaId &&
+            oferta.disciplinaId === item.disciplinaId
+        );
+
+        if (
+          !ofertaSelecionada ||
+          !ofertaCorrespondeEtapa(
+            ofertaSelecionada,
+            aluno.instituicaoId,
+            cursoSemestreDestino.numero
+          )
+        ) {
+          return NextResponse.json(
+            {
+              error:
+                "Oferta incompativel com a etapa curricular de destino.",
+            },
+            { status: 409 }
+          );
+        }
+
         if (!destino.disciplina.ativo) {
           return NextResponse.json(
             {

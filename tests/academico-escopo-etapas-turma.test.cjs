@@ -647,3 +647,52 @@ test("rematricula rejeita curso de organizacao livre", () => {
 test("rematricula rejeita numero de etapa invalido", () => {
   assert.equal(validarOfertaEtapa(exemploOfertaEtapa(4), 10, 0), false);
 });
+
+const codigoRematriculaProgressao = fs.readFileSync(
+  require("node:path").resolve(
+    __dirname,
+    "../app/api/aluno/rematricula/route.ts"
+  ),
+  "utf8"
+);
+
+test("integracao da rematricula utiliza validador curricular", () => {
+  assert.ok(
+    codigoRematriculaProgressao.includes(
+      "@/lib/academico/oferta-por-etapa"
+    )
+  );
+});
+
+test("consulta de rematricula valida ofertas do proximo semestre", () => {
+  assert.match(
+    codigoRematriculaProgressao,
+    /candidato\.tipo\s*!==\s*"PROXIMO_SEMESTRE"\s*\|\|\s*ofertaCorrespondeEtapa/
+  );
+});
+
+test("solicitacao de rematricula valida oferta selecionada", () => {
+  assert.match(
+    codigoRematriculaProgressao,
+    /!ofertaCorrespondeEtapa\s*\(\s*ofertaSelecionada/
+  );
+});
+
+test("rematricula confere identificador da oferta e disciplina", () => {
+  assert.match(
+    codigoRematriculaProgressao,
+    /oferta\.id\s*===\s*item\.turmaDisciplinaId\s*&&\s*oferta\.disciplinaId\s*===\s*item\.disciplinaId/
+  );
+});
+
+test("rematricula conserva classificacao de pendencias anteriores", () => {
+  assert.ok(
+    codigoRematriculaProgressao.includes('"PENDENCIA_ANTERIOR"')
+  );
+});
+
+test("rematricula conserva classificacao extracurricular", () => {
+  assert.ok(
+    codigoRematriculaProgressao.includes('"EXTRACURRICULAR"')
+  );
+});
