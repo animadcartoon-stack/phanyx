@@ -696,3 +696,116 @@ test("rematricula conserva classificacao extracurricular", () => {
     codigoRematriculaProgressao.includes('"EXTRACURRICULAR"')
   );
 });
+
+function carregarOcupacaoAcademica() {
+  const ts = require("typescript");
+  const Module = require("node:module");
+  const path = require("node:path");
+
+  const arquivo = path.resolve(
+    __dirname,
+    "../lib/academico/ocupacao-por-etapa.ts"
+  );
+
+  const codigo = ts.transpileModule(
+    fs.readFileSync(arquivo, "utf8"),
+    {
+      compilerOptions: {
+        module: ts.ModuleKind.CommonJS,
+        target: ts.ScriptTarget.ES2020
+      }
+    }
+  ).outputText;
+
+  const modulo = new Module(arquivo, module);
+  modulo.filename = arquivo;
+  modulo._compile(codigo, arquivo);
+
+  return modulo.exports;
+}
+
+const ocupacaoAcademicaTeste = carregarOcupacaoAcademica();
+
+test("ocupacao separa semestres da mesma turma", () => {
+  const mapa = ocupacaoAcademicaTeste.agruparOcupacaoAcademica([
+    { turmaId: 31, etapaNumero: 3, alunoId: 1 },
+    { turmaId: 31, etapaNumero: 3, alunoId: 2 },
+    { turmaId: 31, etapaNumero: 4, alunoId: 1 }
+  ]);
+
+  assert.equal(mapa.get("31:3").size, 2);
+  assert.equal(mapa.get("31:4").size, 1);
+});
+
+test("ocupacao nao duplica aluno com varias disciplinas", () => {
+  const mapa = ocupacaoAcademicaTeste.agruparOcupacaoAcademica([
+    { turmaId: 31, etapaNumero: 4, alunoId: 1 },
+    { turmaId: 31, etapaNumero: 4, alunoId: 1 },
+    { turmaId: 31, etapaNumero: 4, alunoId: 1 }
+  ]);
+
+  assert.equal(mapa.get("31:4").size, 1);
+});
+
+test("ocupacao separa turmas diferentes", () => {
+  const mapa = ocupacaoAcademicaTeste.agruparOcupacaoAcademica([
+    { turmaId: 31, etapaNumero: 4, alunoId: 1 },
+    { turmaId: 32, etapaNumero: 4, alunoId: 1 }
+  ]);
+
+  assert.equal(mapa.size, 2);
+});
+
+test("ocupacao preserva grupo de ofertas legadas", () => {
+  const mapa = ocupacaoAcademicaTeste.agruparOcupacaoAcademica([
+    { turmaId: 31, etapaNumero: null, alunoId: 1 },
+    { turmaId: 31, etapaNumero: null, alunoId: 2 }
+  ]);
+
+  assert.equal(mapa.get("31:LEGADA").size, 2);
+});
+
+test("vagas consideram somente alunos distintos", () => {
+  const alunos = new Set([1, 2, 3]);
+
+  assert.equal(
+    ocupacaoAcademicaTeste.calcularVagasAcademicas(10, alunos),
+    7
+  );
+});
+
+test("aluno ja ocupante nao consome outra vaga", () => {
+  const alunos = new Set([1, 2, 3]);
+
+  assert.equal(
+    ocupacaoAcademicaTeste.calcularVagasAcademicas(3, alunos, 1),
+    1
+  );
+});
+
+test("turma lotada bloqueia novo aluno", () => {
+  assert.equal(
+    ocupacaoAcademicaTeste.calcularVagasAcademicas(
+      3, new Set([1, 2, 3]), 4
+    ),
+    0
+  );
+});
+
+test("capacidade ilimitada permanece sem limite", () => {
+  assert.equal(
+    ocupacaoAcademicaTeste.calcularVagasAcademicas(
+      null, new Set([1, 2, 3])
+    ),
+    null
+  );
+});
+
+test("ocupacao excedente nao retorna vagas negativas", () => {
+  assert.equal(
+    ocupacaoAcademicaTeste.calcularVagasAcademicas(
+      2, new Set([1, 2, 3])
+    ),
+    0
+  );
+});
