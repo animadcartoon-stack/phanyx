@@ -1,4 +1,10 @@
 {
+  "CurriculumRepair": {
+    "title": "Integridade do plano curricular",
+    "description": "{count} disciplina(s) registada(s) para esta etapa ainda não estão associadas ao plano curricular.",
+    "select": "Selecionar disciplinas pendentes",
+    "review": "Reveja a seleção e atualize as disciplinas da etapa para guardar. As associações existentes não serão desmarcadas."
+  },
   "CourseRequirements": {
     "title": "Cursos obrigatórios em conjunto",
     "help": "Opcional. Todos os cursos assinalados serão exigidos: na mesma contratação ou com inscrição ativa do aluno no mesmo período. Esta regra não concede desconto; os pacotes continuam a definir os preços.",

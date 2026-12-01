@@ -1,4 +1,10 @@
 {
+  "CurriculumRepair": {
+    "title": "Integridad del plan de estudios",
+    "description": "{count} asignatura(s) registrada(s) para esta etapa todavía no están vinculadas al plan de estudios.",
+    "select": "Seleccionar asignaturas pendientes",
+    "review": "Revise la selección y actualice las asignaturas de la etapa para guardar. Se conservarán las selecciones existentes."
+  },
   "CourseRequirements": {
     "title": "Cursos obligatorios en conjunto",
     "help": "Opcional. Todos los cursos marcados serán obligatorios: en la misma contratación o con matrícula activa del alumno en el mismo período. Esta regla no concede descuentos; los paquetes siguen definiendo los precios.",

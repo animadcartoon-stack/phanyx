@@ -1,4 +1,10 @@
 {
+  "CurriculumRepair": {
+    "title": "Integridade da grade curricular",
+    "description": "{count} disciplina(s) cadastrada(s) para esta etapa ainda não possuem vínculo com a grade.",
+    "select": "Selecionar disciplinas pendentes",
+    "review": "Revise a seleção e atualize as disciplinas da etapa para salvar. Os vínculos existentes não serão desmarcados."
+  },
   "CourseRequirements": {
     "title": "Cursos obrigatórios em conjunto",
     "help": "Opcional. Todos os cursos marcados serão exigidos: na mesma contratação ou com matrícula ativa do aluno no mesmo período. Esta regra não concede desconto; os combos continuam definindo os preços.",

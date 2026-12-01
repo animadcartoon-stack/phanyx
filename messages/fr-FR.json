@@ -1,4 +1,10 @@
 {
+  "CurriculumRepair": {
+    "title": "Intégrité du programme",
+    "description": "{count} matière(s) enregistrée(s) pour cette étape ne sont pas encore associées au programme.",
+    "select": "Sélectionner les matières en attente",
+    "review": "Vérifiez la sélection et actualisez les matières de cette étape pour enregistrer. Les sélections existantes seront conservées."
+  },
   "CourseRequirements": {
     "title": "Cours simultanés obligatoires",
     "help": "Facultatif. Tous les cours cochés sont exigés dans la même inscription ou via une inscription active de l’élève pour la même période. Cette règle n’accorde pas de réduction ; les offres groupées définissent toujours les prix.",

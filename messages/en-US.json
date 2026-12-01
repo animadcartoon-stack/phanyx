@@ -1,4 +1,10 @@
 {
+  "CurriculumRepair": {
+    "title": "Curriculum integrity",
+    "description": "{count} registered subject(s) for this stage are not yet linked to the curriculum.",
+    "select": "Select pending subjects",
+    "review": "Review your selection and update the stage subjects to save. Existing selections will be preserved."
+  },
   "CourseRequirements": {
     "title": "Required concurrent courses",
     "help": "Optional. Every checked course is required in the same enrollment or through an active student enrollment in the same term. This rule does not grant a discount; bundles still determine prices.",
