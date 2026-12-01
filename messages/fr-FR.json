@@ -1,4 +1,10 @@
 {
+  "CurriculumLink": {
+    "semester": "Semestre du cursus",
+    "label": "Associer au programme du cours",
+    "description": "Ajoute cette matière à l’étape sélectionnée du cursus pour les groupes et les inscriptions.",
+    "preservation": "Les associations existantes ne seront pas supprimées automatiquement."
+  },
   "CurriculumRepair": {
     "title": "Intégrité du programme",
     "description": "{count} matière(s) enregistrée(s) pour cette étape ne sont pas encore associées au programme.",

@@ -1,3 +1,5 @@
+import { vincularDisciplinaNaGrade } from "@/lib/academico/vincular-disciplina-grade";
+import { respostaErroAcademico } from "@/lib/academico/integridade-ofertas";
 import { prisma } from "@/lib/prisma";
 import { NextResponse } from "next/server";
 import { getUserFromToken, isAdminLike } from "@/lib/server-auth";
@@ -209,6 +211,13 @@ const resultado =
           },
         });
 
+      if (body.vincularGrade === true) {
+        await vincularDisciplinaNaGrade(
+          tx, instituicaoId, novaDisciplina.id,
+          cursoIdFinal, novaDisciplina.semestre
+        );
+      }
+
       let unidadesAtualizadas = 0;
 
       if (cursoIdFinal) {
@@ -240,6 +249,7 @@ const resultado =
     {
       maxWait: 10000,
       timeout: 30000,
+      isolationLevel: "Serializable",
     }
   );
 
@@ -255,6 +265,8 @@ return NextResponse.json(
   { status: 201 }
 );
   } catch (error) {
+    const erroAcademico = respostaErroAcademico(error);
+    if (erroAcademico) return erroAcademico;
   console.error("ERRO REAL AO CRIAR DISCIPLINA:", error);
 
   let mensagem = "Erro desconhecido";

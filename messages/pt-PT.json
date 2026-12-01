@@ -1,4 +1,10 @@
 {
+  "CurriculumLink": {
+    "semester": "Semestre curricular",
+    "label": "Associar ao plano curricular do curso",
+    "description": "Inclui esta disciplina na etapa curricular selecionada, disponibilizando-a para turmas e processos de matrícula.",
+    "preservation": "As associações curriculares anteriores não serão removidas automaticamente."
+  },
   "CurriculumRepair": {
     "title": "Integridade do plano curricular",
     "description": "{count} disciplina(s) registada(s) para esta etapa ainda não estão associadas ao plano curricular.",

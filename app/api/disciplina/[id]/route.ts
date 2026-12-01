@@ -1,3 +1,4 @@
+import { vincularDisciplinaNaGrade } from "@/lib/academico/vincular-disciplina-grade";
 import { idsOferta, ErroIntegridadeAcademica, respostaErroAcademico, protegerHistoricoDasOfertas, sincronizarTurmasDaDisciplina } from "@/lib/academico/integridade-ofertas";
 import { prisma } from "@/lib/prisma";
 import { NextResponse } from "next/server";
@@ -509,13 +510,20 @@ export async function PUT(
               skipDuplicates: true,
             });
           }
+          const gradeAlterada = body.vincularGrade === true
+            ? await vincularDisciplinaNaGrade(
+                tx, user.instituicaoId, id,
+                cursoIdFinal, semestreFinal
+              )
+            : false;
+
           if (turmaIds !== undefined) {
             await sincronizarTurmasDaDisciplina(tx, user.instituicaoId, id, turmaIds, professorIdFinal);
           }
 
           let unidadesAtualizadas = 0;
 
-          if (deveSincronizarRede) {
+          if (deveSincronizarRede || gradeAlterada) {
             const cursoIdsParaSincronizar = Array.from(
               new Set(
                 [cursoIdAnterior, cursoIdFinal].filter(

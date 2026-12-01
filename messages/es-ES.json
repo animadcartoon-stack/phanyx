@@ -1,4 +1,10 @@
 {
+  "CurriculumLink": {
+    "semester": "Semestre curricular",
+    "label": "Vincular al plan de estudios",
+    "description": "Incluye esta asignatura en la etapa curricular seleccionada, habilitándola para grupos y procesos de matrícula.",
+    "preservation": "Los vínculos curriculares anteriores no se eliminarán automáticamente."
+  },
   "CurriculumRepair": {
     "title": "Integridad del plan de estudios",
     "description": "{count} asignatura(s) registrada(s) para esta etapa todavía no están vinculadas al plan de estudios.",

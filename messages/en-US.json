@@ -1,4 +1,10 @@
 {
+  "CurriculumLink": {
+    "semester": "Curricular semester",
+    "label": "Link to the course curriculum",
+    "description": "Adds this subject to the selected curricular stage, making it available for classes and enrollment processes.",
+    "preservation": "Existing curriculum links will not be removed automatically."
+  },
   "CurriculumRepair": {
     "title": "Curriculum integrity",
     "description": "{count} registered subject(s) for this stage are not yet linked to the curriculum.",

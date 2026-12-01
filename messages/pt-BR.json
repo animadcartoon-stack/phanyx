@@ -1,4 +1,10 @@
 {
+  "CurriculumLink": {
+    "semester": "Semestre curricular",
+    "label": "Vincular à grade curricular do curso",
+    "description": "Inclui esta disciplina na etapa curricular selecionada, disponibilizando-a para turmas e processos de matrícula.",
+    "preservation": "Os vínculos curriculares anteriores não serão removidos automaticamente."
+  },
   "CurriculumRepair": {
     "title": "Integridade da grade curricular",
     "description": "{count} disciplina(s) cadastrada(s) para esta etapa ainda não possuem vínculo com a grade.",

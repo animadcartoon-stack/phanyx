@@ -7,6 +7,8 @@ import PhanyxToast from "@/components/ui/PhanyxToast";
 
 type Curso = {
   organizacaoCurricular?: string;
+  matriculaDiretaTurma?: boolean;
+  quantidadeSemestres?: number | null;
   id: number;
   nome: string;
   ativo?: boolean;
@@ -63,6 +65,7 @@ export default function DisciplinaDetalhePage() {
   const router = useRouter();
   const ta = useTranslations("AcademicStructure");
   const t = useTranslations("AdminSubjects");
+  const tg = useTranslations("CurriculumLink");
   const tCursos = useTranslations("AdminCourses");
   const tIntegridade = useTranslations("AcademicIntegrity");
   const disciplinaId = Number(params.disciplinaId);
@@ -75,6 +78,7 @@ export default function DisciplinaDetalhePage() {
   const [descricao, setDescricao] = useState("");
   const [cargaHoraria, setCargaHoraria] = useState("");
   const [semestre, setSemestre] = useState("");
+  const [vincularGrade, setVincularGrade] = useState(false);
   const [cursoId, setCursoId] = useState("");
   const [professorId, setProfessorId] = useState("");
   const [professoresHabilitadosIds, setProfessoresHabilitadosIds] = useState<
@@ -244,6 +248,21 @@ export default function DisciplinaDetalhePage() {
     }
   }, [disciplinaId, router, t]);
 
+
+  const cursoGrade = cursos.find(c => c.id === Number(cursoId));
+  const cursoSemestral = Boolean(
+    cursoGrade &&
+    cursoGrade.organizacaoCurricular === "SEMESTRAL" &&
+    !cursoGrade.matriculaDiretaTurma
+  );
+  const etapaValida = Boolean(
+    cursoSemestral &&
+    Number.isInteger(Number(semestre)) &&
+    Number(semestre) > 0 &&
+    (!cursoGrade?.quantidadeSemestres ||
+      Number(semestre) <= cursoGrade.quantidadeSemestres)
+  );
+
   async function salvar(e: React.FormEvent) {
     e.preventDefault();
 
@@ -260,6 +279,7 @@ export default function DisciplinaDetalhePage() {
           cargaHoraria: cargaHoraria ? Number(cargaHoraria) : null,
           semestre: ["ANUAL", "LIVRE"].includes(cursos.find(c => c.id === Number(cursoId))?.organizacaoCurricular || "") ? null : (semestre ? Number(semestre) : null),
           cursoId: cursoId ? Number(cursoId) : null,
+          vincularGrade: etapaValida && vincularGrade,
           turmaIds: turmaIds.length > 0 ? turmaIds.map(Number) : [],
           professorId: professorId ? Number(professorId) : null,
           professoresHabilitadosIds: professoresHabilitadosIds.map(Number),
@@ -383,7 +403,10 @@ export default function DisciplinaDetalhePage() {
               type="number"
               min="1"
               value={semestre}
-              onChange={(e) => setSemestre(e.target.value)}
+              onChange={(e) => {
+                setSemestre(e.target.value);
+                setVincularGrade(false);
+              }}
               className="w-full rounded-xl border px-3 py-2"
               placeholder={t("common.optional")}
             />
@@ -396,7 +419,10 @@ export default function DisciplinaDetalhePage() {
             </label>
             <select
               value={cursoId}
-              onChange={(e) => setCursoId(e.target.value)}
+              onChange={(e) => {
+                setCursoId(e.target.value);
+                setVincularGrade(false);
+              }}
               className="w-full rounded-xl border bg-white px-3 py-2"
             >
               <option value="">{t("common.noCourse")}</option>
@@ -413,6 +439,29 @@ export default function DisciplinaDetalhePage() {
             </select>
           </div>
         </div>
+
+
+            {etapaValida && (
+              <div className="rounded-xl border border-slate-300 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-900">
+                <label className="flex cursor-pointer items-start gap-3">
+                  <input
+                    type="checkbox"
+                    checked={vincularGrade}
+                    onChange={e => setVincularGrade(e.target.checked)}
+                    className="mt-1"
+                  />
+                  <span className="font-medium">
+                    {tg("label")}
+                  </span>
+                </label>
+                <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
+                  {tg("description")}
+                </p>
+                <p className="mt-2 text-xs text-slate-600 dark:text-slate-400">
+                  {tg("preservation")}
+                </p>
+              </div>
+            )}
 
         <div className="pt-2">
           <label className="mb-2 block text-sm font-medium text-gray-700">
