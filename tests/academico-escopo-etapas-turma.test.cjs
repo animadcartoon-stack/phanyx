@@ -320,3 +320,157 @@ for (const arquivo of [
     );
   });
 }
+
+function carregarServicoAluno() {
+  const path = require("node:path");
+
+  const pasta = path.resolve(
+    __dirname, "../lib/academico"
+  );
+
+  function carregar(nome) {
+    const arquivo = path.join(pasta, nome + ".ts");
+    const mod = new Module(arquivo, module);
+    mod.filename = arquivo;
+
+    mod.require = nomeImportado => {
+      if (nomeImportado === "./organizacao") {
+        return carregar("organizacao");
+      }
+
+      if (nomeImportado === "./escopo-etapas-turma") {
+        return loaded.exports;
+      }
+
+      throw new Error("Import inesperado: " + nomeImportado);
+    };
+
+    mod._compile(
+      ts.transpileModule(
+        fs.readFileSync(arquivo, "utf8"),
+        {
+          compilerOptions: {
+            module: ts.ModuleKind.CommonJS,
+            target: ts.ScriptTarget.ES2020
+          }
+        }
+      ).outputText,
+      arquivo
+    );
+
+    return mod.exports;
+  }
+
+  return carregar("escopo-aluno");
+}
+
+async function filtrarAlunoTeste(vinculos, ofertas) {
+  const servico = carregarServicoAluno();
+
+  const banco = {
+    turmaDisciplina: {
+      findMany: async ({where}) => {
+        assert.equal(where.instituicaoId, 10);
+
+        return ofertas.filter(o =>
+          where.OR.some(p =>
+            p.turmaId === o.turmaId &&
+            p.disciplinaId === o.disciplinaId
+          )
+        );
+      }
+    }
+  };
+
+  return servico.filtrarVinculosAcademicosAluno(
+    banco, 10, vinculos
+  );
+}
+
+function vinculoAluno(disciplinaId) {
+  return {turmaId: 31, disciplinaId};
+}
+
+test("aluno conserva vinculos historicos e vigentes", async () => {
+  const resultado = await filtrarAlunoTeste(
+    [vinculoAluno(11), vinculoAluno(13)],
+    [ofertaDocente(1, 11), ofertaDocente(3, 13)]
+  );
+
+  assert.deepEqual(resultado, [
+    vinculoAluno(11), vinculoAluno(13)
+  ]);
+});
+
+test("aluno nao recebe oferta de etapa futura", async () => {
+  const resultado = await filtrarAlunoTeste(
+    [vinculoAluno(13), vinculoAluno(14)],
+    [ofertaDocente(3, 13), ofertaDocente(4, 14)]
+  );
+
+  assert.deepEqual(resultado, [vinculoAluno(13)]);
+});
+
+test("aluno nao recebe disciplinas sem vinculo de matricula", async () => {
+  const resultado = await filtrarAlunoTeste(
+    [vinculoAluno(13)],
+    [ofertaDocente(3, 13), ofertaDocente(3, 15)]
+  );
+
+  assert.deepEqual(resultado, [vinculoAluno(13)]);
+});
+
+test("aluno sem vinculos nao recebe ofertas", async () => {
+  const resultado = await filtrarAlunoTeste(
+    [],
+    [ofertaDocente(3, 13)]
+  );
+
+  assert.deepEqual(resultado, []);
+});
+
+test("aluno preserva historico sem oferta correspondente", async () => {
+  const resultado = await filtrarAlunoTeste(
+    [vinculoAluno(11)],
+    []
+  );
+
+  assert.deepEqual(resultado, [vinculoAluno(11)]);
+});
+
+test("aluno nao recebe etapa de outra instituicao", async () => {
+  const oferta = ofertaDocente(3, 13);
+  oferta.turmaSemestre.instituicaoId = 20;
+
+  const resultado = await filtrarAlunoTeste(
+    [vinculoAluno(13)],
+    [oferta]
+  );
+
+  assert.deepEqual(resultado, []);
+});
+
+test("aluno nao recebe etapa vinculada a outra turma", async () => {
+  const oferta = ofertaDocente(3, 13);
+  oferta.turmaSemestre.turmaId = 99;
+
+  const resultado = await filtrarAlunoTeste(
+    [vinculoAluno(13)],
+    [oferta]
+  );
+
+  assert.deepEqual(resultado, []);
+});
+
+test("aluno preserva oferta legada sem etapa", async () => {
+  const oferta = ofertaDocente(3, 13);
+  oferta.turmaSemestreId = null;
+  oferta.turmaSemestre = null;
+
+  const resultado = await filtrarAlunoTeste(
+    [vinculoAluno(13)],
+    [oferta]
+  );
+
+  assert.deepEqual(resultado, [vinculoAluno(13)]);
+});
