@@ -3,7 +3,7 @@ import { Extension } from '@tiptap/core';
 import type { Editor } from '@tiptap/react';
 import { useEffect, useState } from 'react';
 import { useLocale } from 'next-intl';
-import { propriedadesParagrafo, medidaParagrafo, medidaPrimeiraLinha, type PropriedadeParagrafo } from '@/lib/termos-matricula/paragrafos';
+import { propriedadesParagrafo, medidaParagrafo, medidaPrimeiraLinha, estiloAtributoParagrafo, type PropriedadeParagrafo } from '@/lib/termos-matricula/paragrafos';
 const chaves=Object.keys(propriedadesParagrafo) as PropriedadeParagrafo[];
 export function atributosParagrafoAtual(editor:Editor):Record<string,unknown>{
  const {$from}=editor.state.selection;
@@ -16,15 +16,21 @@ export function valorParagrafoAtual(valor:unknown,unidade:'cm'|'pt'):string{
  const pt=Number(m[1])*(m[2]==='px'?0.75:m[2]==='cm'?72/2.54:1);
  return String(Math.round(pt*(unidade==='cm'?2.54/72:1)*1000)/1000);
 }
-export function aplicarAtributosParagrafo(editor:Editor,attrs:Record<string,string>){
+export type SelecaoParagrafo = ReturnType<Editor['state']['selection']['getBookmark']>;
+export function aplicarAtributosParagrafo(editor:Editor,attrs:Record<string,string>,selecao?:SelecaoParagrafo){
  return editor.chain().command(({tr,dispatch})=>{
+    if(selecao)tr.setSelection(selecao.resolve(tr.doc));
     const {from,to,$from}=tr.selection;const posicoes=new Set<number>();
     if(from===to){for(let d=$from.depth;d>0;d--){if(['paragraph','heading'].includes($from.node(d).type.name)){posicoes.add($from.before(d));break;}}}
     else tr.doc.nodesBetween(from,to,(node,pos)=>{if(['paragraph','heading'].includes(node.type.name)){posicoes.add(pos);return false;}return true;});
     if(!posicoes.size)return false;
     if(dispatch){
       const selecaoOriginal=tr.selection.getBookmark();
-      for(const pos of posicoes){const node=tr.doc.nodeAt(pos);if(node&&Object.entries(attrs).some(([k,v])=>node.attrs[k]!==v))tr.setNodeMarkup(pos,undefined,{...node.attrs,...attrs});}
+      // Alterar atributos sem substituir a estrutura do parágrafo evita remapear o cursor.
+      for(const pos of posicoes){
+        const node=tr.doc.nodeAt(pos);
+        if(node)for(const [k,v] of Object.entries(attrs))if(node.attrs[k]!==v)tr.setNodeAttribute(pos,k,v);
+      }
       tr.setSelection(selecaoOriginal.resolve(tr.doc));
     }
     return true;
@@ -40,7 +46,7 @@ export const ParagrafoTermoPHANYX = Extension.create({
   addGlobalAttributes(){return [{types:['paragraph','heading'],attributes:Object.fromEntries(chaves.map(chave=>[chave,{
     default:null, keepOnSplit:true,
     parseHTML:(el:HTMLElement)=>el.style.getPropertyValue(propriedadesParagrafo[chave])||null,
-    renderHTML:(attrs:Record<string,unknown>)=>typeof attrs[chave]==='string'&&(chave==='primeiraLinha'?/^-?\d+(?:\.\d+)?(?:pt|px|cm|em|rem|%)$/:/^\d+(?:\.\d+)?(?:pt|px|cm|em|rem|%)$/).test(attrs[chave])?{style:propriedadesParagrafo[chave]+': '+attrs[chave]}:{},
+    renderHTML:(attrs:Record<string,unknown>)=>estiloAtributoParagrafo(chave,attrs[chave]),
   }]))}];}
 });
 const textos={
