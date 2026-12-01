@@ -1201,19 +1201,19 @@ function AdminTurmasPage() {
 
         <h1 className="text-2xl font-bold">{t("classesTitle")}</h1>
         <fieldset className="rounded-xl border border-slate-300 bg-white p-4 text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100">
-          <legend className="px-2 font-semibold">Que tipo de turma deseja criar?</legend>
+          <legend className="px-2 font-semibold">{t("classesTypeQuestion")}</legend>
           <div className="grid gap-3 md:grid-cols-2">
             <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-slate-300 p-4 dark:border-slate-600">
               <input type="radio" name="tipoNovaTurma" value="AVULSA" checked={tipoNovaTurma === "AVULSA"}
                 onChange={() => setTipoNovaTurma("AVULSA")} className="mt-1" />
-              <span><strong className="block">Curso avulso sem disciplinas</strong>
-                <span className="mt-1 block text-sm">Robótica, Balé e outras modalidades. Professor, vagas e horários definidos diretamente na turma.</span></span>
+              <span><strong className="block">{t("classesIndependentTitle")}</strong>
+                <span className="mt-1 block text-sm">{t("classesIndependentDescription")}</span></span>
             </label>
             <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-slate-300 p-4 dark:border-slate-600">
               <input type="radio" name="tipoNovaTurma" value="CURRICULAR" checked={tipoNovaTurma === "CURRICULAR"}
                 onChange={() => setTipoNovaTurma("CURRICULAR")} className="mt-1" />
-              <span><strong className="block">Curso com disciplinas</strong>
-                <span className="mt-1 block text-sm">Selecione as disciplinas da grade e os horários de cada uma.</span></span>
+              <span><strong className="block">{t("classesCurricularTitle")}</strong>
+                <span className="mt-1 block text-sm">{t("classesCurricularDescription")}</span></span>
             </label>
           </div>
         </fieldset>
@@ -1224,7 +1224,7 @@ function AdminTurmasPage() {
           className="phanyx-turmas-form space-y-4 rounded-lg border bg-white p-6"
         >
           <h2 className="font-semibold">{t("classesNew")}</h2>
-          <p className="text-sm text-slate-600 dark:text-slate-300">Este formulário exige disciplinas. Para um curso independente, selecione “Curso avulso sem disciplinas” acima.</p>
+          <p className="text-sm text-slate-600 dark:text-slate-300">{t("classesCurricularHelp")}</p>
           {!catalogosProntos && (
             <div role="status" className="text-sm text-slate-600">
               {t(carregandoCatalogos ? "classesCatalogLoading" : "classesCatalogError")}
@@ -1266,7 +1266,7 @@ function AdminTurmasPage() {
               onChange={(e) => setProfessorId(e.target.value)}
               className="w-full border rounded-lg p-2"
             >
-              <option value="">{t("commonTeacherResponsible")}</option>
+              <option value="">{t("classesGeneralTeacherOptional")}</option>
               {professores.map((professor) => (
                 <option key={professor.id} value={professor.id}>
                   {professor.nome}
@@ -2130,7 +2130,7 @@ function AdminTurmasPage() {
                         onChange={(e) => setEditProfessorId(e.target.value)}
                         className="border p-2 rounded"
                       >
-                        <option value="">{t("commonTeacherResponsible")}</option>
+                        <option value="">{t("classesGeneralTeacherOptional")}</option>
                         {professores.map((professor) => (
                           <option key={professor.id} value={professor.id}>
                             {professor.nome}

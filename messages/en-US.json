@@ -19140,6 +19140,13 @@
     }
   },
   "AdminOperations": {
+    "classesTypeQuestion": "What type of class would you like to create?",
+    "classesIndependentTitle": "Standalone course without subjects",
+    "classesIndependentDescription": "Courses without a subject-based curriculum, with teachers, capacity and schedules defined directly for the class.",
+    "classesCurricularTitle": "Course with subjects",
+    "classesCurricularDescription": "Courses with a structured curriculum, with subjects, teachers and schedules defined by curricular stage.",
+    "classesCurricularHelp": "Select the subjects for the curricular stage and assign their teachers and schedules.",
+    "classesGeneralTeacherOptional": "General class teacher (optional)",
     "meetingsTitle": "📅 PHANYX Meetings",
     "meetingsIntro": "Create meetings for a team, department, class, course, individual student, or all students.",
     "meetingsNew": "Create a new meeting",

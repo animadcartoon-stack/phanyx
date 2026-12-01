@@ -19139,6 +19139,13 @@
     }
   },
   "AdminOperations": {
+    "classesTypeQuestion": "¿Qué tipo de grupo desea crear?",
+    "classesIndependentTitle": "Curso independiente sin asignaturas",
+    "classesIndependentDescription": "Cursos sin un plan de estudios por asignaturas, con docentes, plazas y horarios definidos directamente en el grupo.",
+    "classesCurricularTitle": "Curso con asignaturas",
+    "classesCurricularDescription": "Cursos con un plan de estudios estructurado, con asignaturas, docentes y horarios definidos por etapa curricular.",
+    "classesCurricularHelp": "Seleccione las asignaturas de la etapa curricular y asigne sus docentes y horarios.",
+    "classesGeneralTeacherOptional": "Docente responsable general (opcional)",
     "meetingsTitle": "📅 Reuniones PHANYX",
     "meetingsIntro": "Cree reuniones por equipo, departamento, grupo, curso, estudiante individual o todos los estudiantes.",
     "meetingsNew": "Crear una nueva reunión",

@@ -18910,6 +18910,13 @@
     }
   },
   "AdminOperations": {
+    "classesTypeQuestion": "Que tipo de turma deseja criar?",
+    "classesIndependentTitle": "Curso avulso sem disciplinas",
+    "classesIndependentDescription": "Cursos sem grade de disciplinas, com professores, vagas e horários definidos diretamente na turma.",
+    "classesCurricularTitle": "Curso com disciplinas",
+    "classesCurricularDescription": "Cursos com grade curricular estruturada, com disciplinas, professores e horários definidos por etapa curricular.",
+    "classesCurricularHelp": "Selecione as disciplinas da etapa curricular e atribua os respectivos professores e horários.",
+    "classesGeneralTeacherOptional": "Professor responsável geral (opcional)",
     "meetingsTitle": "📅 Reuniões PHANYX",
     "meetingsIntro": "Crie reuniões por equipe, setor, turma, curso, aluno individual ou todos os alunos.",
     "meetingsNew": "Criar nova reunião",
