@@ -271,3 +271,52 @@ test('snapshot de contrato e oferta derivada protegem retirada da última discip
 test('horário geral inalterado permite renomear turma com histórico sem regravar horários',async()=>{reset();tables.offers=[];tables.hours=[];tables.ownHours=geral().map(h=>({...h,turmaId:31,instituicaoId:10,ativo:true}));tables.history=[{model:'matricula',instituicaoId:10,turmaId:31}];const res=await classDetail.PUT(req({nome:'Novo nome',disciplinaIds:[],horariosTurma:geral()}),ctx(31));assert.equal(res.status,200);assert.equal(calls.some(c=>c[0].startsWith('own.')),false);});
 test('alterar horário geral com matrícula anterior é bloqueado atomicamente',async()=>{reset();tables.offers=[];tables.hours=[];tables.ownHours=geral().map(h=>({...h,turmaId:31,instituicaoId:10,ativo:true}));tables.history=[{model:'matricula',instituicaoId:10,turmaId:31}];const before=structuredClone(tables);await expectCode(classDetail.PUT(req({nome:'Não salvar',disciplinaIds:[],horariosTurma:geral('10:00','11:40')}),ctx(31)),'OFERTA_COM_HISTORICO',409);assert.deepEqual(tables,before);});
 test('edição não atravessa instituição nem usa a rota legada para contornar edição de avulso',async()=>{reset();const before=structuredClone(tables);assert.equal((await classDetail.PUT(req({disciplinaIds:[],horariosTurma:geral()}),ctx(39))).status,404);assert.deepEqual(tables,before);tables.courses[0].matriculaDiretaTurma=true;await expectCode(classDetail.PUT(req({disciplinaIds:[],horariosTurma:geral()}),ctx(31)),'VINCULO_INVALIDO');assert.equal(tables.ownHours.length,0);});
+
+test("turma curricular sem professor geral aceita professores individuais por disciplina", async () => {
+  reset();
+
+  const res = await classApi.POST(req(newClass({
+    professorId: null,
+    disciplinaIds: [11, 12],
+    professoresPorDisciplina: {
+      11: 41,
+      12: 42
+    }
+  })));
+
+  assert.equal(
+    res.status,
+    200,
+    JSON.stringify(await res.clone().json())
+  );
+
+  const turma = tables.classes.find(
+    t => t.nome === "Nova turma"
+  );
+
+  assert.ok(turma);
+  assert.equal(turma.professorId, null);
+
+  const ofertas = tables.offers.filter(
+    o => o.turmaId === turma.id
+  );
+
+  assert.equal(ofertas.length, 2);
+
+  assert.equal(
+    ofertas.find(o => o.disciplinaId === 11).professorId,
+    41
+  );
+
+  assert.equal(
+    ofertas.find(o => o.disciplinaId === 12).professorId,
+    42
+  );
+
+  assert.ok(ofertas[0].turmaSemestreId);
+  assert.equal(
+    ofertas[0].turmaSemestreId,
+    ofertas[1].turmaSemestreId
+  );
+});
+
