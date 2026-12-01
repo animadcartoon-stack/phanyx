@@ -2446,8 +2446,38 @@ export async function POST(
         ),
       );
 
+
+    async function travarTurmasRematricula(
+      tx: import("@prisma/client").Prisma.TransactionClient
+    ) {
+      const ids = [...new Set<number>(
+        turmaIdsSelecionados
+      )].sort((a,b) => a-b);
+
+      if (!ids.length) return;
+
+      for (const turmaId of ids) {
+        const registros = await tx.$queryRaw<Array<{
+          id: number;
+        }>>`
+          SELECT "id"
+          FROM "Turma"
+          WHERE "instituicaoId" = ${aluno.instituicaoId}
+            AND "id" = ${turmaId}
+          FOR UPDATE
+        `;
+
+        if (registros.length !== 1) {
+          throw new Error(
+            "VAGAS_ACADEMICAS_INDISPONIVEIS"
+          );
+        }
+      }
+    }
+
     async function verificarCapacidade(
-      db: Parameters<typeof consultarOcupacaoComReservas>[0]
+      db: Parameters<typeof consultarOcupacaoComReservas>[0] &
+        Pick<import("@prisma/client").Prisma.TransactionClient, "turma">
     ) {
       const ocupacoes = await consultarOcupacaoComReservas(
         db,
@@ -2467,8 +2497,28 @@ export async function POST(
           )
         ) ?? new Set<number>();
 
+        const turmaAtualizada = await db.turma.findFirst({
+          where: {
+            id: oferta.turma.id,
+            instituicaoId: aluno.instituicaoId,
+            ativa: true,
+            statusTurma: {
+              in: ["AGUARDANDO", "A_INICIAR", "ATIVA"]
+            }
+          },
+          select: {
+            capacidadeMaxima: true
+          }
+        });
+
+        if (!turmaAtualizada) {
+          throw new Error(
+            "VAGAS_ACADEMICAS_INDISPONIVEIS"
+          );
+        }
+
         const vagas = calcularVagasAcademicas(
-          oferta.turma.capacidadeMaxima,
+          turmaAtualizada.capacidadeMaxima,
           ocupantes,
           aluno.id
         );
@@ -2608,6 +2658,7 @@ export async function POST(
     const rematriculaSalva =
       await prisma.$transaction(
         async (tx) => {
+          await travarTurmasRematricula(tx);
           await verificarCapacidade(tx);
 
           let rematriculaId:
