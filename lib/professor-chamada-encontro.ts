@@ -2,7 +2,7 @@ import { situacaoPeriodosNaChamada } from "@/lib/matriculas/cursos-livres-chamad
 import { Prisma, type PrismaClient } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import type { UsuarioLogado } from "@/lib/server-auth";
-import { montarFiltroTurmaDisciplinaProfessor, obterSubstituicoesAtivasProfessor } from "@/lib/professor-escopo-academico";
+import { montarFiltroEscopoDocenteProtegido } from "@/lib/professor-escopo-academico";
 import { ErroChamada, validarEncontro, validarPresencasEncontro, type StatusChamada } from "@/lib/chamada-encontro";
 
 const db = prisma as PrismaClient;
@@ -21,11 +21,14 @@ export async function autorizarChamadaEncontro(user: UsuarioLogado, turmaId: num
     where: { userId: user.id, instituicaoId }, select: { id: true },
   });
   if (!professor) throw new ErroChamada("forbidden", 403);
-  const substituicoes = await obterSubstituicoesAtivasProfessor({ instituicaoId, professorId: professor.id });
+  const filtroProtegido = await montarFiltroEscopoDocenteProtegido({
+    instituicaoId,
+    professorId: professor.id,
+  });
   const oferta = await db.turmaDisciplina.findFirst({
     where: {
       AND: [
-        montarFiltroTurmaDisciplinaProfessor({ instituicaoId, professorId: professor.id, substituicoes }),
+        filtroProtegido,
         { turmaId, disciplinaId, turma: { instituicaoId }, disciplina: { instituicaoId } },
       ],
     },

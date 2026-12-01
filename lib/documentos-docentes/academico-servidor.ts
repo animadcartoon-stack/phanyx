@@ -1,9 +1,11 @@
 import { prisma } from "@/lib/prisma";
-import { obterSubstituicoesAtivasProfessor, montarFiltroTurmaDisciplinaProfessor } from "@/lib/professor-escopo-academico";
+import { montarFiltroEscopoDocenteProtegido } from "@/lib/professor-escopo-academico";
 import { camposAcademicos, preencherAcademico, legendaAcademica, type ChaveAcademica } from "./academico-automatico";
 export async function opcoesAcademicas(instituicaoId: number, professorId: number) {
-  const substituicoes = await obterSubstituicoesAtivasProfessor({ instituicaoId, professorId });
-  const filtro = montarFiltroTurmaDisciplinaProfessor({ instituicaoId, professorId, substituicoes });
+  const filtro = await montarFiltroEscopoDocenteProtegido({
+    instituicaoId,
+    professorId,
+  });
   const turmas = await prisma.turma.findMany({
     where: { instituicaoId, OR: [{ disciplinas: { some: filtro } }, { professorId, disciplinas: { none: {} } }] },
     select: { id:true, nome:true, modalidade:true, periodoLetivo:true, semestre:true, turno:true, sala:true,

@@ -2,8 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { NextResponse } from "next/server";
 import { getUserFromToken } from "@/lib/server-auth";
 import {
-  montarFiltroTurmaDisciplinaProfessor,
-  obterSubstituicoesAtivasProfessor,
+  montarFiltroEscopoDocenteProtegido,
 } from "@/lib/professor-escopo-academico";
 
 export const dynamic = "force-dynamic";
@@ -33,17 +32,10 @@ export async function GET() {
       );
     }
 
-    const substituicoes =
-      await obterSubstituicoesAtivasProfessor({
-        instituicaoId: user.instituicaoId,
-        professorId: professor.id,
-      });
-
     const filtroTurmaDisciplina =
-      montarFiltroTurmaDisciplinaProfessor({
+      await montarFiltroEscopoDocenteProtegido({
         instituicaoId: user.instituicaoId,
         professorId: professor.id,
-        substituicoes,
       });
 
     const turmas = await prisma.turma.findMany({

@@ -77,7 +77,7 @@ test("classificacao funciona em cursos de longa duracao", () => {
   assert.equal(situacaoEtapaOferta(10, 11), "FUTURA");
 });
 
-async function consultarEscopoDocenteTeste(itens) {
+async function consultarEscopoDocenteTeste(itens, filtro = false) {
   const path = require("node:path");
 
   const banco = {
@@ -151,10 +151,14 @@ async function consultarEscopoDocenteTeste(itens) {
     arquivo
   );
 
-  return docente.exports.obterParesTurmaDisciplinaProfessor({
+  const parametros = {
     instituicaoId: 10,
     professorId: 41
-  });
+  };
+
+  return filtro
+    ? docente.exports.montarFiltroEscopoDocenteProtegido(parametros)
+    : docente.exports.obterParesTurmaDisciplinaProfessor(parametros);
 }
 
 function ofertaDocente(numero, disciplinaId) {
@@ -253,3 +257,66 @@ test("escopo docente elimina pares duplicados", async () => {
 
   assert.equal(resultado.length, 1);
 });
+
+test("filtro docente bloqueia consulta sem ofertas autorizadas", async () => {
+  const filtro = await consultarEscopoDocenteTeste([], true);
+
+  assert.deepEqual(filtro, {
+    instituicaoId: 10,
+    id: {in: []}
+  });
+});
+
+test("filtro docente bloqueia professor com apenas ofertas futuras", async () => {
+  const filtro = await consultarEscopoDocenteTeste([
+    ofertaDocente(4, 14),
+    ofertaDocente(5, 15)
+  ], true);
+
+  assert.deepEqual(filtro, {
+    instituicaoId: 10,
+    id: {in: []}
+  });
+});
+
+test("filtro docente conserva apenas pares autorizados e nao futuros", async () => {
+  const filtro = await consultarEscopoDocenteTeste([
+    ofertaDocente(1, 11),
+    ofertaDocente(3, 13),
+    ofertaDocente(4, 14)
+  ], true);
+
+  assert.equal(filtro.instituicaoId, 10);
+  assert.equal(filtro.turma.instituicaoId, 10);
+  assert.equal(filtro.disciplina.instituicaoId, 10);
+
+  assert.deepEqual(filtro.OR, [
+    {turmaId: 31, disciplinaId: 11},
+    {turmaId: 31, disciplinaId: 13}
+  ]);
+});
+
+for (const arquivo of [
+  "app/api/professor/turmas/route.ts",
+  "lib/professor-chamada-encontro.ts",
+  "lib/documentos-docentes/academico-servidor.ts"
+]) {
+  test("modulo docente utiliza filtro protegido: " + arquivo, () => {
+    const src = fs.readFileSync(
+      require("node:path").resolve(
+        __dirname, "..", arquivo
+      ),
+      "utf8"
+    );
+
+    assert.match(
+      src,
+      /await\s+montarFiltroEscopoDocenteProtegido\s*\(/
+    );
+
+    assert.doesNotMatch(
+      src,
+      /montarFiltroTurmaDisciplinaProfessor\s*\(/
+    );
+  });
+}

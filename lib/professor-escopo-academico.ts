@@ -206,3 +206,29 @@ export function criarFiltroParesTurmaDisciplina(
     disciplinaId: par.disciplinaId,
   }));
 }
+
+export async function montarFiltroEscopoDocenteProtegido(
+  parametros: ParametrosEscopoProfessor
+): Promise<Prisma.TurmaDisciplinaWhereInput> {
+  const pares = await obterParesTurmaDisciplinaProfessor(
+    parametros
+  );
+
+  if (pares.length === 0) {
+    return {
+      instituicaoId: parametros.instituicaoId,
+      id: { in: [] },
+    };
+  }
+
+  return {
+    instituicaoId: parametros.instituicaoId,
+    turma: {
+      instituicaoId: parametros.instituicaoId,
+    },
+    disciplina: {
+      instituicaoId: parametros.instituicaoId,
+    },
+    OR: criarFiltroParesTurmaDisciplina(pares),
+  };
+}
