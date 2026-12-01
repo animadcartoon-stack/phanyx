@@ -48,6 +48,7 @@ import { Table,
   TableCell,
   TableHeader } from "@tiptap/extension-table";
 import { createPortal } from "react-dom";
+import MenuFlutuanteEditorPHANYX from "./MenuFlutuanteEditorPHANYX";
 import { AssinaturasContratoPHANYX, CampoEscolhaPHANYX, InicioAnexoPHANYX } from "@/components/documentos/CamposInterativosEditor";
 import { CONFIG_ASSINATURAS_PADRAO, ATRIBUTO_ASSINATURAS_CONTRATO } from "@/lib/documentos/campos-interativos";
 import { useTranslations, useLocale } from "next-intl";
@@ -3672,11 +3673,14 @@ function EditorSecaoPHANYX({
   ]);
 
   const localeFerramentas = useLocale();
+  const fecharPainelTabela = ({"pt-BR":"Fechar painel de tabela","pt-PT":"Fechar painel de tabela","en-US":"Close table panel","es-ES":"Cerrar panel de tabla","fr-FR":"Fermer le panneau de tableau"} as Record<string,string>)[localeFerramentas] || "Close table panel";
   const ferramentas = ROTULOS_FERRAMENTAS[localeFerramentas as keyof typeof ROTULOS_FERRAMENTAS] ?? ROTULOS_FERRAMENTAS["en-US"];
   const [fonteAtual, setFonteAtual] = useState("");
   const [fonteDigitada, setFonteDigitada] = useState<string | null>(null);
   const campoFonteRef = useRef<HTMLInputElement | null>(null);
   const [menuListas, setMenuListas] = useState(false);
+  const ancoraMenuListasRef = useRef<HTMLButtonElement | null>(null);
+  const focoMenuListasRef = useRef(false);
   const [resultadoLimpeza, setResultadoLimpeza] = useState<"endCleaned" | "endAlreadyClean" | null>(null);
   const [pincel, setPincel] = useState<{ attrs: Record<string, any>; bold: boolean; italic: boolean; underline: boolean; strike: boolean } | null>(null);
   const [listaFontesAberta, setListaFontesAberta] = useState(false);
@@ -3786,6 +3790,8 @@ function EditorSecaoPHANYX({
     });
 
   const ultimoHtmlEmitidoRef = useRef<string | null>(null);
+
+  useEffect(() => { setMenuListas(false); }, [barraFlutuante]);
 
   const editor = useEditor({
 
@@ -5969,535 +5975,20 @@ function EditorSecaoPHANYX({
     if (chain.run()) publicarConteudoEditor();
   }
 
-  function renderizarFerramentas() {
-    const estadoPosicaoLivreTabela =
-      obterEstadoPosicaoLivreTabela();
-
+  function renderizarPainelTabela() {
+    const estadoPosicaoLivreTabela = obterEstadoPosicaoLivreTabela();
     return (
-      <div
-        className={"phanyx-editor-toolbar border-b border-slate-700 bg-slate-800 p-3" + (modoTermo ? " phanyx-toolbar-termo" : "")}
-        onMouseDownCapture={(event) => {
-          // Botoes preservam a selecao; selects e cores mantem a interacao nativa.
+      <aside className="phanyx-table-tools-panel phanyx-editor-table-dock rounded-2xl border border-slate-300 bg-white p-3 text-slate-900 shadow-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white" aria-label={tToolbar("table.button")}
+        onMouseDownCapture={event => {
+          memorizarContextoTabela();
+          // Preserve a seleção de células sem bloquear campos de entrada.
           if ((event.target as Element).closest("button")) event.preventDefault();
         }}
-      >
-        <div className="flex flex-wrap gap-2">
-          <div
-            className="relative z-40 w-full border-b border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-800"
-          >
-            <div className="mb-2 text-xs font-black uppercase tracking-[0.18em] text-slate-950 dark:text-white">
-              {tToolbar("main.title")}
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {modoTermo && <FerramentaParagrafoTermo editor={editor} />}
-              {!modoTermo && <div className="flex flex-wrap items-center gap-2">
-                  <button type="button" className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold dark:border-slate-600"
-                    onClick={() => editor.chain().focus().insertContent({
-                      type: CampoEscolhaPHANYX.name,
-                      attrs: { config: {
-                        id: crypto.randomUUID(),
-                        pergunta: tCampos("question"),
-                        opcoes: [tCampos("allow"), tCampos("decline")],
-                        obrigatoria: true,
-                        estilo: "parenteses",
-                      } },
-                    }).run()}>
-                    {tCampos("addChoice")}
-                  </button>
-                  <button type="button" className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold dark:border-slate-600"
-                    disabled={duasVias}
-                    onClick={() => aoAdicionarAnexo ? aoAdicionarAnexo() : editor.chain().focus("end").insertContent([
-                      { type: InicioAnexoPHANYX.name },
-                      { type: "heading", attrs: { level: 2 }, content: [{ type: "text", text: tCampos("annexTitle") }] },
-                      { type: "paragraph" },
-                    ]).run()}>
-                    {tCampos("addAnnex")}
-                  </button>
-                  {contratoAcademico && <button type="button" className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold disabled:opacity-50 dark:border-slate-600"
-                    disabled={(documentoCompleto ?? value).includes(ATRIBUTO_ASSINATURAS_CONTRATO)}
-                    onClick={() => editor.chain().focus().insertContent({
-                      type: AssinaturasContratoPHANYX.name,
-                      attrs: { config: CONFIG_ASSINATURAS_PADRAO },
-                    }).run()}>
-                    {tCampos("signatureBlock")}
-                  </button>}
-              </div>}
-
-              <div className="relative min-w-[180px]">
-                <div className="flex max-w-full items-center rounded-xl border border-slate-300 bg-white dark:border-slate-700 dark:bg-slate-950">
-                  <input ref={campoFonteRef} type="text" value={fonteDigitada ?? fonteAtual} placeholder={tToolbar("main.font")}
-                    title={ferramentas[1]} aria-label={ferramentas[1]} maxLength={100} spellCheck={false} autoComplete="off"
-                    style={{ fontFamily: fonteAtual || "inherit" }}
-                    className="h-10 w-36 min-w-0 rounded-l-xl bg-transparent px-2 text-sm text-slate-950 dark:text-white"
-                    onFocus={e => { setFonteDigitada(fonteAtual); e.currentTarget.select(); }}
-                    onChange={e => setFonteDigitada(e.currentTarget.value)}
-                    onBlur={() => setFonteDigitada(null)}
-                    onPaste={e => { e.preventDefault(); e.stopPropagation(); const valor = e.clipboardData.getData("text"); if (!aplicarFonteDigitada(valor)) setFonteDigitada(valor.slice(0, 100)); }}
-                    onKeyDown={e => { e.stopPropagation(); if (e.key === "Enter") { e.preventDefault(); aplicarFonteDigitada(e.currentTarget.value); } else if (e.key === "Escape") { setFonteDigitada(null); setListaFontesAberta(false); editor.commands.focus(); } }}
-                    aria-invalid={fonteDigitada !== null && !!fonteDigitada && !nomeFonteValido(fonteDigitada)} />
-                  <button type="button" className="h-10 px-2" aria-expanded={listaFontesAberta} aria-label={tToolbar("main.font")} title={tToolbar("main.font")} onClick={() => { setListaFontesAberta(v => !v); setMenuListas(false); }}>▾</button>
-                  <button type="button" disabled={!fonteAtual} className="h-10 border-l border-slate-300 px-2 disabled:opacity-40" title={ferramentas[0]} aria-label={ferramentas[0]}
-                    onClick={async () => { try { await navigator.clipboard.writeText(fonteAtual); } catch { campoFonteRef.current?.focus(); campoFonteRef.current?.select(); } }}>
-                    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
-                  </button>
-                </div>
-                {listaFontesAberta && (
-                  <div
-                    role="group"
-                    aria-label={tToolbar("main.font")}
-                    onBlur={(event) => { if (!event.currentTarget.parentElement?.contains(event.relatedTarget as Node | null)) setListaFontesAberta(false); }}
-                    onKeyDown={(event) => { if (event.key === "Escape") setListaFontesAberta(false); }}
-                    className="absolute left-0 top-full z-[100] mt-1 max-h-72 w-64 max-w-[80vw] overflow-y-auto rounded-xl border border-slate-300 bg-white p-1 shadow-xl dark:border-slate-700 dark:bg-slate-950"
-                  >
-                    {FONTES_WINDOWS.map((fonte) => (
-                      <button key={fonte} type="button"
-                        aria-pressed={fonteAtual === fonte}
-                        onClick={() => {
-                          aplicarFonteDigitada(fonte);
-                        }}
-                        style={{ fontFamily: fonte, fontWeight: 400 }}
-                        className="block w-full rounded-lg px-3 py-2 text-left text-base text-slate-950 hover:bg-slate-100 dark:text-white dark:hover:bg-slate-800 aria-pressed:bg-blue-100 dark:aria-pressed:bg-blue-900"
-                      >{fonte}</button>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              <select
-                value={tamanhoAtual}
-                aria-label={tToolbar("main.fontSize")}
-                onChange={(e) => {
-                  const tamanho = e.target.value;
-                  if (!tamanho) return;
-
-                  editor
-                    .chain()
-                    .focus(undefined, { scrollIntoView: false })
-                    .setMark("textStyle", {
-                      fontSize: `${tamanho}pt`,
-                    })
-                    .run();
-
-                  setTamanhoAtual(tamanho);
-                  publicarConteudoEditor();
-                }}
-                className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-950 outline-none hover:bg-slate-100 focus:border-blue-500 dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:hover:bg-slate-800 [&>option]:bg-white [&>option]:text-slate-950 dark:[&>option]:bg-slate-950 dark:[&>option]:text-white"
-              >
-                <option value="">
-                  {tToolbar("main.fontSize")}
-                </option>
-                {tamanhoAtual && !TAMANHOS_FONTE.includes(tamanhoAtual) && (
-                  <option value={tamanhoAtual}>{Number(tamanhoAtual).toLocaleString(localeFerramentas)} pt</option>
-                )}
-                {TAMANHOS_FONTE.map((tamanho) => (
-                  <option key={tamanho} value={tamanho}>
-                    {tamanho} pt
-                  </option>
-                ))}
-              </select>
-
-              <select
-                defaultValue=""
-                onChange={(e) => {
-                  const lineHeight = e.target.value;
-                  if (!lineHeight) return;
-
-                  editor
-                    .chain()
-                    .focus(undefined, { scrollIntoView: false })
-                    .updateAttributes("paragraph", { lineHeight })
-                    .updateAttributes("heading", { lineHeight })
-                    .run();
-
-                  publicarConteudoEditor();
-                }}
-                className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-950 outline-none hover:bg-slate-100 focus:border-blue-500 dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:hover:bg-slate-800 [&>option]:bg-white [&>option]:text-slate-950 dark:[&>option]:bg-slate-950 dark:[&>option]:text-white"
-              >
-                <option value="">
-                  {tToolbar("main.lineSpacing")}
-                </option>
-                {ESPACAMENTOS_LINHA.map((item) => (
-                  <option key={item.value} value={item.value}>
-                    {tToolbar("main.line", { value: item.value })}
-                  </option>
-                ))}
-              </select>
-
-              <button
-                type="button"
-                aria-pressed={
-                  formatacaoAtiva.negrito
-                }
-                onClick={() =>
-                  editor
-                    .chain()
-                    .focus(undefined, { scrollIntoView: false })
-                    .toggleBold()
-                    .run()
-                }
-                className={classeBotaoFormatacao(
-                  formatacaoAtiva.negrito
-                )}
-              >
-                🅱️ {tToolbar("main.bold")}
-              </button>
-
-              <button
-                type="button"
-                aria-pressed={
-                  formatacaoAtiva.italico
-                }
-                onClick={() =>
-                  editor
-                    .chain()
-                    .focus(undefined, { scrollIntoView: false })
-                    .toggleItalic()
-                    .run()
-                }
-                className={classeBotaoFormatacao(
-                  formatacaoAtiva.italico
-                )}
-              >
-                𝑰 {tToolbar("main.italic")}
-              </button>
-
-              <button
-                type="button"
-                aria-pressed={
-                  formatacaoAtiva.sublinhado
-                }
-                onClick={() =>
-                  editor
-                    .chain()
-                    .focus(undefined, { scrollIntoView: false })
-                    .toggleUnderline()
-                    .run()
-                }
-                className={classeBotaoFormatacao(
-                  formatacaoAtiva.sublinhado
-                )}
-              >
-                U̲ {tToolbar("main.underline")}
-              </button>
-
-              <button
-                type="button"
-                aria-pressed={
-                  formatacaoAtiva.esquerda
-                }
-                onClick={() =>
-                  editor
-                    .chain()
-                    .focus(undefined, { scrollIntoView: false })
-                    .setTextAlign("left")
-                    .run()
-                }
-                className={classeBotaoFormatacao(
-                  formatacaoAtiva.esquerda
-                )}
-              >
-                ← {tToolbar("main.left")}
-              </button>
-
-              <button
-                type="button"
-                aria-pressed={
-                  formatacaoAtiva.centro
-                }
-                onClick={() =>
-                  editor
-                    .chain()
-                    .focus(undefined, { scrollIntoView: false })
-                    .setTextAlign("center")
-                    .run()
-                }
-                className={classeBotaoFormatacao(
-                  formatacaoAtiva.centro
-                )}
-              >
-                ↔ {tToolbar("main.center")}
-              </button>
-
-              <button
-                type="button"
-                aria-pressed={
-                  formatacaoAtiva.direita
-                }
-                onClick={() =>
-                  editor
-                    .chain()
-                    .focus(undefined, { scrollIntoView: false })
-                    .setTextAlign("right")
-                    .run()
-                }
-                className={classeBotaoFormatacao(
-                  formatacaoAtiva.direita
-                )}
-              >
-                → {tToolbar("main.right")}
-              </button>
-
-              <button
-                type="button"
-                aria-pressed={
-                  formatacaoAtiva.justificar
-                }
-                onClick={() =>
-                  editor
-                    .chain()
-                    .focus(undefined, { scrollIntoView: false })
-                    .setTextAlign("justify")
-                    .run()
-                }
-                className={classeBotaoFormatacao(
-                  formatacaoAtiva.justificar
-                )}
-              >
-                ☰ {tToolbar("main.justify")}
-              </button>
-
-              <button
-                type="button"
-                aria-pressed={
-                  formatacaoAtiva.titulo
-                }
-                title={ferramentas[12]}
-                onClick={() =>
-                  editor
-                    .chain()
-                    .focus(undefined, { scrollIntoView: false })
-                    .toggleHeading({
-                      level: 1,
-                    })
-                    .run()
-                }
-                className={classeBotaoFormatacao(
-                  formatacaoAtiva.titulo
-                )}
-              >
-                {tToolbar("main.heading")}
-              </button>
-
-              <button
-                type="button"
-                aria-pressed={
-                  formatacaoAtiva.subtitulo
-                }
-                title={ferramentas[13]}
-                onClick={() =>
-                  editor
-                    .chain()
-                    .focus(undefined, { scrollIntoView: false })
-                    .toggleHeading({
-                      level: 2,
-                    })
-                    .run()
-                }
-                className={classeBotaoFormatacao(
-                  formatacaoAtiva.subtitulo
-                )}
-              >
-                {tToolbar("main.subheading")}
-              </button>
-
-              <div className="relative flex items-center gap-1" onKeyDown={e => { if (e.key === "Escape") setMenuListas(false); }}>
-                <button type="button" title={ferramentas[14]} aria-label={ferramentas[14]} aria-expanded={menuListas} className={classeBotaoFormatacao(formatacaoAtiva.lista || editor.isActive("orderedList"))} onClick={() => { setMenuListas(v => !v); setListaFontesAberta(false); }}>• {tToolbar("main.list")} ▾</button>
-                {menuListas && <div role="group" aria-label={ferramentas[14]} className="absolute left-0 top-full z-[100] mt-1 w-72 max-w-[80vw] max-h-80 overflow-auto rounded-xl border border-slate-300 bg-white p-2 shadow-xl dark:border-slate-700 dark:bg-slate-950">
-                  {(["bullet", "ordered"] as const).map(tipo => <div key={tipo} className="mb-2">
-                    <p className="mb-1 text-xs font-semibold">{tipo === "bullet" ? ferramentas[2] : ferramentas[3]}</p>
-                    <div className="grid grid-cols-3 gap-1">{ESTILOS_LISTA.filter(e => e.tipo === tipo).map(estilo => <button type="button" key={estilo.valor} title={estilo.amostra} aria-label={`${tipo === "bullet" ? ferramentas[2] : ferramentas[3]} ${estilo.amostra}`} className="min-h-10 rounded-lg border border-slate-300 px-1 py-2 text-xs hover:bg-blue-100 dark:border-slate-700 dark:hover:bg-blue-900" onClick={() => aplicarEstiloLista(estilo)}>{estilo.amostra}</button>)}</div>
-                  </div>)}
-                  <button type="button" className={classeBotaoFormatacao(false)} onClick={() => { const chain = editor.chain().focus(undefined, { scrollIntoView: false }); if (editor.isActive("bulletList")) chain.toggleBulletList(); else if (editor.isActive("orderedList")) chain.toggleOrderedList(); if (chain.run()) publicarConteudoEditor(); setMenuListas(false); }}>{ferramentas[4]}</button>
-                </div>}
-              </div>
-              {[
-                { label: ferramentas[5], symbol: "⇥", disabled: !editor.can().sinkListItem("listItem"), action: () => editor.chain().focus(undefined, { scrollIntoView: false }).sinkListItem("listItem").run() },
-                { label: ferramentas[6], symbol: "⇤", disabled: !editor.can().liftListItem("listItem"), action: () => editor.chain().focus(undefined, { scrollIntoView: false }).liftListItem("listItem").run() },
-                { label: ferramentas[7], symbol: "↶", disabled: !editor.can().undo(), action: () => editor.chain().focus(undefined, { scrollIntoView: false }).undo().run() },
-                { label: ferramentas[8], symbol: "↷", disabled: !editor.can().redo(), action: () => editor.chain().focus(undefined, { scrollIntoView: false }).redo().run() },
-                { label: ferramentas[9], symbol: "▣", disabled: editor.state.selection.empty, action: () => { copiarFormatacao(); return false; } },
-                { label: ferramentas[10], symbol: "▧", disabled: !pincel || editor.state.selection.empty, action: () => { aplicarFormatacaoCopiada(); return false; } },
-                { label: ferramentas[11], symbol: "Tx", disabled: editor.state.selection.empty, action: () => editor.chain().focus(undefined, { scrollIntoView: false }).unsetAllMarks().run() },
-              ].map(item => <button key={item.label} type="button" disabled={item.disabled} title={item.label} aria-label={item.label} className={`${classeBotaoFormatacao(false)} disabled:opacity-40`} onClick={() => { if (item.action()) publicarConteudoEditor(); }}>{item.symbol}</button>)}
-              <button type="button" onClick={limparLinhasVaziasDoFim} className={classeBotaoFormatacao(false)}>
-                {tToolbar("main.cleanEnd")}
-              </button>
-              <style>{CSS_LISTAS_PHANYX}</style>
-
-              <div className="flex items-center overflow-hidden rounded-xl border border-slate-300 bg-white dark:border-slate-700 dark:bg-slate-950">
-                <button
-                  type="button"
-                  onClick={() =>
-                    editor.chain().focus(undefined, { scrollIntoView: false }).setColor(corTextoSelecionado || ultimaCorTexto).run()
-                  }
-                  className="flex h-10 items-center gap-2 px-3 text-sm font-semibold text-slate-900 hover:bg-slate-100 dark:text-white dark:hover:bg-slate-800"
-                  title={corTextoSelecionado ? `${tToolbar("main.textColor")}: ${corTextoSelecionado.toUpperCase()}` : tToolbar("main.mixedTextColors")}
-                >
-                  <span
-                    aria-hidden="true"
-                    className="border-b-4 px-1 font-black"
-                    style={{ borderBottomColor: corTextoSelecionado || "transparent", ...(corTextoSelecionado ? {} : { borderImage: "linear-gradient(90deg, #2563eb, #ef4444) 1" }) }}
-                  >
-                    A
-                  </span>
-                  {tToolbar("main.textColor")}
-                </button>
-                <div
-                  className="relative h-10 w-9 border-l border-slate-300"
-                  style={corTextoSelecionado ? undefined : { background: "repeating-linear-gradient(135deg, #cbd5e1 0 5px, #ffffff 5px 10px)" }}
-                >
-                <input
-                  type="color"
-                  value={corTextoSelecionado || ultimaCorTexto}
-                  onChange={(e) => {
-                    const cor = e.target.value;
-                    setUltimaCorTexto(cor);
-                    // A selecao do Tiptap permanece ativa enquanto o seletor tem foco.
-                    editor.chain().setColor(cor).run();
-                  }}
-                  className="h-10 w-9 cursor-pointer bg-transparent p-1"
-                  style={{ opacity: corTextoSelecionado ? 1 : 0 }}
-                  aria-label={tToolbar("main.textColor")}
-                  title={corTextoSelecionado ? corTextoSelecionado.toUpperCase() : tToolbar("main.mixedTextColors")}
-                />
-                </div>
-                <input
-                  ref={campoHexCorRef}
-                  type="text"
-                  value={hexCorEmEdicao ?? (corTextoSelecionado ? corTextoSelecionado.toUpperCase() : "")}
-                  placeholder={corTextoSelecionado ? "#000000" : tToolbar("main.mixedTextColors")}
-                  onFocus={(event) => {
-                    setHexCorEmEdicao(corTextoSelecionado?.toUpperCase() ?? "");
-                    event.currentTarget.select();
-                  }}
-                  onChange={(event) => setHexCorEmEdicao(event.currentTarget.value)}
-                  onBlur={() => setHexCorEmEdicao(null)}
-                  onPaste={(event) => {
-                    event.stopPropagation();
-                    const texto = event.clipboardData.getData("text").trim();
-                    if (!/^#?[0-9a-f]{6}$/i.test(texto)) return;
-                    event.preventDefault();
-                    const cor = "#" + texto.replace(/^#/, "").toUpperCase();
-                    if (editor.chain().focus(undefined, { scrollIntoView: false }).setColor(cor).run()) {
-                      setUltimaCorTexto(cor);
-                      setCorTextoSelecionado(cor);
-                      publicarConteudoEditor();
-                    }
-                    setHexCorEmEdicao(null);
-                  }}
-                  onKeyDown={(event) => {
-                    event.stopPropagation();
-                    if (event.key === "Escape") {
-                      event.preventDefault();
-                      setHexCorEmEdicao(null);
-                      editor.commands.focus();
-                    }
-                    if (event.key !== "Enter") return;
-                    event.preventDefault();
-                    const texto = event.currentTarget.value.trim();
-                    if (!/^#?[0-9a-f]{6}$/i.test(texto)) return;
-                    const cor = "#" + texto.replace(/^#/, "").toUpperCase();
-                    if (editor.chain().focus(undefined, { scrollIntoView: false }).setColor(cor).run()) {
-                      setUltimaCorTexto(cor);
-                      setCorTextoSelecionado(cor);
-                      publicarConteudoEditor();
-                    }
-                    setHexCorEmEdicao(null);
-                  }}
-                  aria-invalid={hexCorEmEdicao !== null && hexCorEmEdicao !== "" && !/^#?[0-9a-f]{6}$/i.test(hexCorEmEdicao.trim())}
-                  aria-label={tToolbar("main.textColorHex")}
-                  title={tToolbar("main.textColorHex")}
-                  spellCheck={false}
-                  autoComplete="off"
-                  className="h-10 w-28 border-l border-slate-300 bg-transparent px-2 font-mono text-xs text-slate-900 dark:text-white"
-                />
-                <button
-                  type="button"
-                  disabled={!corTextoSelecionado}
-                  title={tToolbar("main.textColorHex") + " (Ctrl+C)"}
-                  aria-label={tToolbar("main.textColorHex") + " (Ctrl+C)"}
-                  className="h-10 border-l border-slate-300 px-2 hover:bg-slate-100 disabled:opacity-40 dark:hover:bg-slate-800"
-                  onClick={async () => {
-                    if (!corTextoSelecionado) return;
-                    try {
-                      await navigator.clipboard.writeText(corTextoSelecionado.toUpperCase());
-                    } catch {
-                      campoHexCorRef.current?.focus();
-                      campoHexCorRef.current?.select();
-                    }
-                  }}
-                >
-                  <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
-                </button>
-              </div>
-
-              <div className="flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-2 py-1.5 text-sm font-semibold text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-white">
-                <span className="!text-slate-900 !opacity-100 dark:!text-white">
-                  {tToolbar("highlight")}
-                </span>
-
-                <input
-                  type="color"
-                  defaultValue="#fff59d"
-                  onChange={(e) =>
-                    editor
-                      .chain()
-                      .focus(undefined, { scrollIntoView: false })
-                      .setMark("textStyle", {
-                        backgroundColor:
-                          e.target.value,
-                      })
-                      .run()
-                  }
-                  className="h-7 w-9 cursor-pointer rounded border-0 bg-transparent p-0"
-                  title={tToolbar(
-                    "highlight"
-                  )}
-                />
-
-                <button
-                  type="button"
-                  onClick={() =>
-                    editor
-                      .chain()
-                      .focus(undefined, { scrollIntoView: false })
-                      .setMark("textStyle", {
-                        backgroundColor:
-                          null,
-                      })
-                      .run()
-                  }
-                  className="flex h-7 w-7 items-center justify-center rounded-lg border border-slate-300 bg-white text-sm font-black text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
-                  title={tToolbar(
-                    "clearHighlight"
-                  )}
-                  aria-label={tToolbar(
-                    "clearHighlight"
-                  )}
-                >
-                  ×
-                </button>
-              </div>
-
-              <button
-                type="button"
-                onClick={() =>
-                  setMostrarPainelTabela(
-                    (atual) => !atual
-                  )
-                }
-                className={classeBotaoFormatacao(
-                  editor.isActive("table")
-                )}
-                aria-expanded={
-                  mostrarPainelTabela
-                }
-              >
-                ▦ {tToolbar("table.button")}
-              </button>
-
-              {mostrarPainelTabela ? (
-                <div className="phanyx-table-tools-panel w-full rounded-2xl border border-slate-300 bg-white p-3 text-slate-900 shadow-sm dark:border-slate-700 dark:bg-slate-950 dark:text-white">
+        onKeyDown={event => { if (event.key === "Escape") setMostrarPainelTabela(false); }}>
+        <div className="mb-3 flex items-center justify-between gap-2 border-b border-slate-300 pb-2 dark:border-slate-700">
+          <strong className="text-sm">{tToolbar("table.button")}</strong>
+          <button type="button" className={classeBotaoFormatacao(false)} aria-label={fecharPainelTabela} title={fecharPainelTabela} onClick={() => setMostrarPainelTabela(false)}>×</button>
+        </div>
                   {!editor.isActive("table") ? (
                     <div className="space-y-3">
                       <div className="text-sm font-black">
@@ -7284,8 +6775,530 @@ function EditorSecaoPHANYX({
                       </p>
                     </div>
                   )}
+      </aside>
+    );
+  }
+
+  function renderizarFerramentas() {
+
+    return (
+      <div
+        className={"phanyx-editor-toolbar border-b border-slate-700 bg-slate-800 p-3" + (modoTermo ? " phanyx-toolbar-termo" : "")}
+        onMouseDownCapture={(event) => {
+          // Botoes preservam a selecao; selects e cores mantem a interacao nativa.
+          if ((event.target as Element).closest("button")) event.preventDefault();
+        }}
+      >
+        <div className="flex flex-wrap gap-2">
+          <div
+            className="relative z-40 w-full border-b border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-800"
+          >
+            <div className="mb-2 text-xs font-black uppercase tracking-[0.18em] text-slate-950 dark:text-white">
+              {tToolbar("main.title")}
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {modoTermo && <FerramentaParagrafoTermo editor={editor} />}
+              {!modoTermo && <div className="flex flex-wrap items-center gap-2">
+                  <button type="button" className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold dark:border-slate-600"
+                    onClick={() => editor.chain().focus().insertContent({
+                      type: CampoEscolhaPHANYX.name,
+                      attrs: { config: {
+                        id: crypto.randomUUID(),
+                        pergunta: tCampos("question"),
+                        opcoes: [tCampos("allow"), tCampos("decline")],
+                        obrigatoria: true,
+                        estilo: "parenteses",
+                      } },
+                    }).run()}>
+                    {tCampos("addChoice")}
+                  </button>
+                  <button type="button" className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold dark:border-slate-600"
+                    disabled={duasVias}
+                    onClick={() => aoAdicionarAnexo ? aoAdicionarAnexo() : editor.chain().focus("end").insertContent([
+                      { type: InicioAnexoPHANYX.name },
+                      { type: "heading", attrs: { level: 2 }, content: [{ type: "text", text: tCampos("annexTitle") }] },
+                      { type: "paragraph" },
+                    ]).run()}>
+                    {tCampos("addAnnex")}
+                  </button>
+                  {contratoAcademico && <button type="button" className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold disabled:opacity-50 dark:border-slate-600"
+                    disabled={(documentoCompleto ?? value).includes(ATRIBUTO_ASSINATURAS_CONTRATO)}
+                    onClick={() => editor.chain().focus().insertContent({
+                      type: AssinaturasContratoPHANYX.name,
+                      attrs: { config: CONFIG_ASSINATURAS_PADRAO },
+                    }).run()}>
+                    {tCampos("signatureBlock")}
+                  </button>}
+              </div>}
+
+              <div className="relative min-w-[180px]">
+                <div className="flex max-w-full items-center rounded-xl border border-slate-300 bg-white dark:border-slate-700 dark:bg-slate-950">
+                  <input ref={campoFonteRef} type="text" value={fonteDigitada ?? fonteAtual} placeholder={tToolbar("main.font")}
+                    title={ferramentas[1]} aria-label={ferramentas[1]} maxLength={100} spellCheck={false} autoComplete="off"
+                    style={{ fontFamily: fonteAtual || "inherit" }}
+                    className="h-10 w-36 min-w-0 rounded-l-xl bg-transparent px-2 text-sm text-slate-950 dark:text-white"
+                    onFocus={e => { setFonteDigitada(fonteAtual); e.currentTarget.select(); }}
+                    onChange={e => setFonteDigitada(e.currentTarget.value)}
+                    onBlur={() => setFonteDigitada(null)}
+                    onPaste={e => { e.preventDefault(); e.stopPropagation(); const valor = e.clipboardData.getData("text"); if (!aplicarFonteDigitada(valor)) setFonteDigitada(valor.slice(0, 100)); }}
+                    onKeyDown={e => { e.stopPropagation(); if (e.key === "Enter") { e.preventDefault(); aplicarFonteDigitada(e.currentTarget.value); } else if (e.key === "Escape") { setFonteDigitada(null); setListaFontesAberta(false); editor.commands.focus(); } }}
+                    aria-invalid={fonteDigitada !== null && !!fonteDigitada && !nomeFonteValido(fonteDigitada)} />
+                  <button type="button" className="h-10 px-2" aria-expanded={listaFontesAberta} aria-label={tToolbar("main.font")} title={tToolbar("main.font")} onClick={() => { setListaFontesAberta(v => !v); setMenuListas(false); }}>▾</button>
+                  <button type="button" disabled={!fonteAtual} className="h-10 border-l border-slate-300 px-2 disabled:opacity-40" title={ferramentas[0]} aria-label={ferramentas[0]}
+                    onClick={async () => { try { await navigator.clipboard.writeText(fonteAtual); } catch { campoFonteRef.current?.focus(); campoFonteRef.current?.select(); } }}>
+                    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
+                  </button>
                 </div>
-              ) : null}
+                {listaFontesAberta && (
+                  <div
+                    role="group"
+                    aria-label={tToolbar("main.font")}
+                    onBlur={(event) => { if (!event.currentTarget.parentElement?.contains(event.relatedTarget as Node | null)) setListaFontesAberta(false); }}
+                    onKeyDown={(event) => { if (event.key === "Escape") setListaFontesAberta(false); }}
+                    className="absolute left-0 top-full z-[100] mt-1 max-h-72 w-64 max-w-[80vw] overflow-y-auto rounded-xl border border-slate-300 bg-white p-1 shadow-xl dark:border-slate-700 dark:bg-slate-950"
+                  >
+                    {FONTES_WINDOWS.map((fonte) => (
+                      <button key={fonte} type="button"
+                        aria-pressed={fonteAtual === fonte}
+                        onClick={() => {
+                          aplicarFonteDigitada(fonte);
+                        }}
+                        style={{ fontFamily: fonte, fontWeight: 400 }}
+                        className="block w-full rounded-lg px-3 py-2 text-left text-base text-slate-950 hover:bg-slate-100 dark:text-white dark:hover:bg-slate-800 aria-pressed:bg-blue-100 dark:aria-pressed:bg-blue-900"
+                      >{fonte}</button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <select
+                value={tamanhoAtual}
+                aria-label={tToolbar("main.fontSize")}
+                onChange={(e) => {
+                  const tamanho = e.target.value;
+                  if (!tamanho) return;
+
+                  editor
+                    .chain()
+                    .focus(undefined, { scrollIntoView: false })
+                    .setMark("textStyle", {
+                      fontSize: `${tamanho}pt`,
+                    })
+                    .run();
+
+                  setTamanhoAtual(tamanho);
+                  publicarConteudoEditor();
+                }}
+                className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-950 outline-none hover:bg-slate-100 focus:border-blue-500 dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:hover:bg-slate-800 [&>option]:bg-white [&>option]:text-slate-950 dark:[&>option]:bg-slate-950 dark:[&>option]:text-white"
+              >
+                <option value="">
+                  {tToolbar("main.fontSize")}
+                </option>
+                {tamanhoAtual && !TAMANHOS_FONTE.includes(tamanhoAtual) && (
+                  <option value={tamanhoAtual}>{Number(tamanhoAtual).toLocaleString(localeFerramentas)} pt</option>
+                )}
+                {TAMANHOS_FONTE.map((tamanho) => (
+                  <option key={tamanho} value={tamanho}>
+                    {tamanho} pt
+                  </option>
+                ))}
+              </select>
+
+              <select
+                defaultValue=""
+                onChange={(e) => {
+                  const lineHeight = e.target.value;
+                  if (!lineHeight) return;
+
+                  editor
+                    .chain()
+                    .focus(undefined, { scrollIntoView: false })
+                    .updateAttributes("paragraph", { lineHeight })
+                    .updateAttributes("heading", { lineHeight })
+                    .run();
+
+                  publicarConteudoEditor();
+                }}
+                className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-950 outline-none hover:bg-slate-100 focus:border-blue-500 dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:hover:bg-slate-800 [&>option]:bg-white [&>option]:text-slate-950 dark:[&>option]:bg-slate-950 dark:[&>option]:text-white"
+              >
+                <option value="">
+                  {tToolbar("main.lineSpacing")}
+                </option>
+                {ESPACAMENTOS_LINHA.map((item) => (
+                  <option key={item.value} value={item.value}>
+                    {tToolbar("main.line", { value: item.value })}
+                  </option>
+                ))}
+              </select>
+
+              <button
+                type="button"
+                aria-pressed={
+                  formatacaoAtiva.negrito
+                }
+                onClick={() =>
+                  editor
+                    .chain()
+                    .focus(undefined, { scrollIntoView: false })
+                    .toggleBold()
+                    .run()
+                }
+                className={classeBotaoFormatacao(
+                  formatacaoAtiva.negrito
+                )}
+              >
+                🅱️ {tToolbar("main.bold")}
+              </button>
+
+              <button
+                type="button"
+                aria-pressed={
+                  formatacaoAtiva.italico
+                }
+                onClick={() =>
+                  editor
+                    .chain()
+                    .focus(undefined, { scrollIntoView: false })
+                    .toggleItalic()
+                    .run()
+                }
+                className={classeBotaoFormatacao(
+                  formatacaoAtiva.italico
+                )}
+              >
+                𝑰 {tToolbar("main.italic")}
+              </button>
+
+              <button
+                type="button"
+                aria-pressed={
+                  formatacaoAtiva.sublinhado
+                }
+                onClick={() =>
+                  editor
+                    .chain()
+                    .focus(undefined, { scrollIntoView: false })
+                    .toggleUnderline()
+                    .run()
+                }
+                className={classeBotaoFormatacao(
+                  formatacaoAtiva.sublinhado
+                )}
+              >
+                U̲ {tToolbar("main.underline")}
+              </button>
+
+              <button
+                type="button"
+                aria-pressed={
+                  formatacaoAtiva.esquerda
+                }
+                onClick={() =>
+                  editor
+                    .chain()
+                    .focus(undefined, { scrollIntoView: false })
+                    .setTextAlign("left")
+                    .run()
+                }
+                className={classeBotaoFormatacao(
+                  formatacaoAtiva.esquerda
+                )}
+              >
+                ← {tToolbar("main.left")}
+              </button>
+
+              <button
+                type="button"
+                aria-pressed={
+                  formatacaoAtiva.centro
+                }
+                onClick={() =>
+                  editor
+                    .chain()
+                    .focus(undefined, { scrollIntoView: false })
+                    .setTextAlign("center")
+                    .run()
+                }
+                className={classeBotaoFormatacao(
+                  formatacaoAtiva.centro
+                )}
+              >
+                ↔ {tToolbar("main.center")}
+              </button>
+
+              <button
+                type="button"
+                aria-pressed={
+                  formatacaoAtiva.direita
+                }
+                onClick={() =>
+                  editor
+                    .chain()
+                    .focus(undefined, { scrollIntoView: false })
+                    .setTextAlign("right")
+                    .run()
+                }
+                className={classeBotaoFormatacao(
+                  formatacaoAtiva.direita
+                )}
+              >
+                → {tToolbar("main.right")}
+              </button>
+
+              <button
+                type="button"
+                aria-pressed={
+                  formatacaoAtiva.justificar
+                }
+                onClick={() =>
+                  editor
+                    .chain()
+                    .focus(undefined, { scrollIntoView: false })
+                    .setTextAlign("justify")
+                    .run()
+                }
+                className={classeBotaoFormatacao(
+                  formatacaoAtiva.justificar
+                )}
+              >
+                ☰ {tToolbar("main.justify")}
+              </button>
+
+              <button
+                type="button"
+                aria-pressed={
+                  formatacaoAtiva.titulo
+                }
+                title={ferramentas[12]}
+                onClick={() =>
+                  editor
+                    .chain()
+                    .focus(undefined, { scrollIntoView: false })
+                    .toggleHeading({
+                      level: 1,
+                    })
+                    .run()
+                }
+                className={classeBotaoFormatacao(
+                  formatacaoAtiva.titulo
+                )}
+              >
+                {tToolbar("main.heading")}
+              </button>
+
+              <button
+                type="button"
+                aria-pressed={
+                  formatacaoAtiva.subtitulo
+                }
+                title={ferramentas[13]}
+                onClick={() =>
+                  editor
+                    .chain()
+                    .focus(undefined, { scrollIntoView: false })
+                    .toggleHeading({
+                      level: 2,
+                    })
+                    .run()
+                }
+                className={classeBotaoFormatacao(
+                  formatacaoAtiva.subtitulo
+                )}
+              >
+                {tToolbar("main.subheading")}
+              </button>
+
+              <div className="relative flex items-center gap-1" onKeyDown={e => { if (e.key === "Escape") setMenuListas(false); }}>
+                <button type="button" title={ferramentas[14]} aria-label={ferramentas[14]} aria-expanded={menuListas} className={classeBotaoFormatacao(formatacaoAtiva.lista || editor.isActive("orderedList"))} onClick={event => { ancoraMenuListasRef.current = event.currentTarget; focoMenuListasRef.current = event.detail === 0; setMenuListas(v => !v); setListaFontesAberta(false); }}>• {tToolbar("main.list")} ▾</button>
+
+              </div>
+              {[
+                { label: ferramentas[5], symbol: "⇥", disabled: !editor.can().sinkListItem("listItem"), action: () => editor.chain().focus(undefined, { scrollIntoView: false }).sinkListItem("listItem").run() },
+                { label: ferramentas[6], symbol: "⇤", disabled: !editor.can().liftListItem("listItem"), action: () => editor.chain().focus(undefined, { scrollIntoView: false }).liftListItem("listItem").run() },
+                { label: ferramentas[7], symbol: "↶", disabled: !editor.can().undo(), action: () => editor.chain().focus(undefined, { scrollIntoView: false }).undo().run() },
+                { label: ferramentas[8], symbol: "↷", disabled: !editor.can().redo(), action: () => editor.chain().focus(undefined, { scrollIntoView: false }).redo().run() },
+                { label: ferramentas[9], symbol: "▣", disabled: editor.state.selection.empty, action: () => { copiarFormatacao(); return false; } },
+                { label: ferramentas[10], symbol: "▧", disabled: !pincel || editor.state.selection.empty, action: () => { aplicarFormatacaoCopiada(); return false; } },
+                { label: ferramentas[11], symbol: "Tx", disabled: editor.state.selection.empty, action: () => editor.chain().focus(undefined, { scrollIntoView: false }).unsetAllMarks().run() },
+              ].map(item => <button key={item.label} type="button" disabled={item.disabled} title={item.label} aria-label={item.label} className={`${classeBotaoFormatacao(false)} disabled:opacity-40`} onClick={() => { if (item.action()) publicarConteudoEditor(); }}>{item.symbol}</button>)}
+              <button type="button" onClick={limparLinhasVaziasDoFim} className={classeBotaoFormatacao(false)}>
+                {tToolbar("main.cleanEnd")}
+              </button>
+              <style>{CSS_LISTAS_PHANYX}</style>
+
+              <div className="flex items-center overflow-hidden rounded-xl border border-slate-300 bg-white dark:border-slate-700 dark:bg-slate-950">
+                <button
+                  type="button"
+                  onClick={() =>
+                    editor.chain().focus(undefined, { scrollIntoView: false }).setColor(corTextoSelecionado || ultimaCorTexto).run()
+                  }
+                  className="flex h-10 items-center gap-2 px-3 text-sm font-semibold text-slate-900 hover:bg-slate-100 dark:text-white dark:hover:bg-slate-800"
+                  title={corTextoSelecionado ? `${tToolbar("main.textColor")}: ${corTextoSelecionado.toUpperCase()}` : tToolbar("main.mixedTextColors")}
+                >
+                  <span
+                    aria-hidden="true"
+                    className="border-b-4 px-1 font-black"
+                    style={{ borderBottomColor: corTextoSelecionado || "transparent", ...(corTextoSelecionado ? {} : { borderImage: "linear-gradient(90deg, #2563eb, #ef4444) 1" }) }}
+                  >
+                    A
+                  </span>
+                  {tToolbar("main.textColor")}
+                </button>
+                <div
+                  className="relative h-10 w-9 border-l border-slate-300"
+                  style={corTextoSelecionado ? undefined : { background: "repeating-linear-gradient(135deg, #cbd5e1 0 5px, #ffffff 5px 10px)" }}
+                >
+                <input
+                  type="color"
+                  value={corTextoSelecionado || ultimaCorTexto}
+                  onChange={(e) => {
+                    const cor = e.target.value;
+                    setUltimaCorTexto(cor);
+                    // A selecao do Tiptap permanece ativa enquanto o seletor tem foco.
+                    editor.chain().setColor(cor).run();
+                  }}
+                  className="h-10 w-9 cursor-pointer bg-transparent p-1"
+                  style={{ opacity: corTextoSelecionado ? 1 : 0 }}
+                  aria-label={tToolbar("main.textColor")}
+                  title={corTextoSelecionado ? corTextoSelecionado.toUpperCase() : tToolbar("main.mixedTextColors")}
+                />
+                </div>
+                <input
+                  ref={campoHexCorRef}
+                  type="text"
+                  value={hexCorEmEdicao ?? (corTextoSelecionado ? corTextoSelecionado.toUpperCase() : "")}
+                  placeholder={corTextoSelecionado ? "#000000" : tToolbar("main.mixedTextColors")}
+                  onFocus={(event) => {
+                    setHexCorEmEdicao(corTextoSelecionado?.toUpperCase() ?? "");
+                    event.currentTarget.select();
+                  }}
+                  onChange={(event) => setHexCorEmEdicao(event.currentTarget.value)}
+                  onBlur={() => setHexCorEmEdicao(null)}
+                  onPaste={(event) => {
+                    event.stopPropagation();
+                    const texto = event.clipboardData.getData("text").trim();
+                    if (!/^#?[0-9a-f]{6}$/i.test(texto)) return;
+                    event.preventDefault();
+                    const cor = "#" + texto.replace(/^#/, "").toUpperCase();
+                    if (editor.chain().focus(undefined, { scrollIntoView: false }).setColor(cor).run()) {
+                      setUltimaCorTexto(cor);
+                      setCorTextoSelecionado(cor);
+                      publicarConteudoEditor();
+                    }
+                    setHexCorEmEdicao(null);
+                  }}
+                  onKeyDown={(event) => {
+                    event.stopPropagation();
+                    if (event.key === "Escape") {
+                      event.preventDefault();
+                      setHexCorEmEdicao(null);
+                      editor.commands.focus();
+                    }
+                    if (event.key !== "Enter") return;
+                    event.preventDefault();
+                    const texto = event.currentTarget.value.trim();
+                    if (!/^#?[0-9a-f]{6}$/i.test(texto)) return;
+                    const cor = "#" + texto.replace(/^#/, "").toUpperCase();
+                    if (editor.chain().focus(undefined, { scrollIntoView: false }).setColor(cor).run()) {
+                      setUltimaCorTexto(cor);
+                      setCorTextoSelecionado(cor);
+                      publicarConteudoEditor();
+                    }
+                    setHexCorEmEdicao(null);
+                  }}
+                  aria-invalid={hexCorEmEdicao !== null && hexCorEmEdicao !== "" && !/^#?[0-9a-f]{6}$/i.test(hexCorEmEdicao.trim())}
+                  aria-label={tToolbar("main.textColorHex")}
+                  title={tToolbar("main.textColorHex")}
+                  spellCheck={false}
+                  autoComplete="off"
+                  className="h-10 w-28 border-l border-slate-300 bg-transparent px-2 font-mono text-xs text-slate-900 dark:text-white"
+                />
+                <button
+                  type="button"
+                  disabled={!corTextoSelecionado}
+                  title={tToolbar("main.textColorHex") + " (Ctrl+C)"}
+                  aria-label={tToolbar("main.textColorHex") + " (Ctrl+C)"}
+                  className="h-10 border-l border-slate-300 px-2 hover:bg-slate-100 disabled:opacity-40 dark:hover:bg-slate-800"
+                  onClick={async () => {
+                    if (!corTextoSelecionado) return;
+                    try {
+                      await navigator.clipboard.writeText(corTextoSelecionado.toUpperCase());
+                    } catch {
+                      campoHexCorRef.current?.focus();
+                      campoHexCorRef.current?.select();
+                    }
+                  }}
+                >
+                  <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
+                </button>
+              </div>
+
+              <div className="flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-2 py-1.5 text-sm font-semibold text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-white">
+                <span className="!text-slate-900 !opacity-100 dark:!text-white">
+                  {tToolbar("highlight")}
+                </span>
+
+                <input
+                  type="color"
+                  defaultValue="#fff59d"
+                  onChange={(e) =>
+                    editor
+                      .chain()
+                      .focus(undefined, { scrollIntoView: false })
+                      .setMark("textStyle", {
+                        backgroundColor:
+                          e.target.value,
+                      })
+                      .run()
+                  }
+                  className="h-7 w-9 cursor-pointer rounded border-0 bg-transparent p-0"
+                  title={tToolbar(
+                    "highlight"
+                  )}
+                />
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    editor
+                      .chain()
+                      .focus(undefined, { scrollIntoView: false })
+                      .setMark("textStyle", {
+                        backgroundColor:
+                          null,
+                      })
+                      .run()
+                  }
+                  className="flex h-7 w-7 items-center justify-center rounded-lg border border-slate-300 bg-white text-sm font-black text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
+                  title={tToolbar(
+                    "clearHighlight"
+                  )}
+                  aria-label={tToolbar(
+                    "clearHighlight"
+                  )}
+                >
+                  ×
+                </button>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  memorizarContextoTabela();
+                  setMenuListas(false);
+                  setMostrarPainelTabela(atual => !atual);
+                }}
+                className={classeBotaoFormatacao(
+                  editor.isActive("table")
+                )}
+                aria-expanded={
+                  mostrarPainelTabela
+                }
+              >
+                ▦ {tToolbar("table.button")}
+              </button>
+
+
             </div>
             <p role="status" className={resultadoLimpeza ? "mt-2 text-xs text-slate-800 dark:text-slate-100" : "sr-only"}>
               {resultadoLimpeza ? tToolbar(`main.${resultadoLimpeza}`) : ""}
@@ -7297,9 +7310,10 @@ function EditorSecaoPHANYX({
   }
 
   return (
+    <div className="phanyx-editor-dock-layout">
     <div
       ref={barraContainerRef}
-      className="relative rounded-2xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900"
+      className="phanyx-editor-dock-document relative min-w-0 rounded-2xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900"
     >
       <div
         ref={barraOriginalRef}
@@ -7343,6 +7357,16 @@ function EditorSecaoPHANYX({
           document.body
         )}
 
+      {portalPronto && menuListas && ancoraMenuListasRef.current && (
+        <MenuFlutuanteEditorPHANYX ancora={ancoraMenuListasRef.current} focarAoAbrir={focoMenuListasRef.current} rotulo={ferramentas[14]} aoFechar={() => setMenuListas(false)}>
+                  {(["bullet", "ordered"] as const).map(tipo => <div key={tipo} className="mb-2">
+                    <p className="mb-1 text-xs font-semibold">{tipo === "bullet" ? ferramentas[2] : ferramentas[3]}</p>
+                    <div className="grid grid-cols-3 gap-1">{ESTILOS_LISTA.filter(e => e.tipo === tipo).map(estilo => <button type="button" key={estilo.valor} title={estilo.amostra} aria-label={`${tipo === "bullet" ? ferramentas[2] : ferramentas[3]} ${estilo.amostra}`} className="min-h-10 rounded-lg border border-slate-300 px-1 py-2 text-xs hover:bg-blue-100 dark:border-slate-700 dark:hover:bg-blue-900" onClick={() => aplicarEstiloLista(estilo)}>{estilo.amostra}</button>)}</div>
+                  </div>)}
+                  <button type="button" className={classeBotaoFormatacao(false)} onClick={() => { const chain = editor.chain().focus(undefined, { scrollIntoView: false }); if (editor.isActive("bulletList")) chain.toggleBulletList(); else if (editor.isActive("orderedList")) chain.toggleOrderedList(); if (chain.run()) publicarConteudoEditor(); setMenuListas(false); }}>{ferramentas[4]}</button>
+        </MenuFlutuanteEditorPHANYX>
+      )}
+
       <style jsx global>{`
         ${cssTitulosTemplate(".editor-template-phanyx")}
         .phanyx-editor-toolbar.phanyx-toolbar-termo button.phanyx-toolbar-ativo,
@@ -7354,31 +7378,23 @@ function EditorSecaoPHANYX({
           color: #ffffff !important; -webkit-text-fill-color: #ffffff !important;
         }
 
-        /*
-         * Na barra flutuante, a ferramenta de tabela
-         * ganha sua propria area de rolagem.
-         *
-         * Assim os controles continuam acessiveis sem
-         * esconder quase toda a folha A4 em edicao.
-         */
-        .phanyx-editor-toolbar-portal
-          .phanyx-table-tools-panel {
-          max-height: 34vh !important;
-          overflow-y: auto !important;
-          overscroll-behavior: contain;
-          scrollbar-gutter: stable;
+        .phanyx-editor-dock-layout { display: flex; align-items: flex-start; gap: 12px; min-width: 0; }
+        .phanyx-editor-dock-document { flex: 1 1 0%; min-width: 0; }
+        .phanyx-editor-table-dock {
+          flex: 0 0 300px; width: 300px; min-width: 0;
+          position: sticky; top: 8px; max-height: calc(100dvh - 16px);
+          overflow: auto; overscroll-behavior: contain; scrollbar-gutter: stable;
         }
-
-        /*
-         * Em telas de menor altura deixamos ainda mais
-         * espaco livre para visualizar a folha.
-         */
-        @media (max-height: 760px) {
-          .phanyx-editor-toolbar-portal
-            .phanyx-table-tools-panel {
-            max-height: 28vh !important;
+        .phanyx-editor-table-dock :where(button, input, select) { max-width: 100%; }
+        .phanyx-editor-table-dock :where(button, label, p) { overflow-wrap: anywhere; }
+        @media (max-width: 1100px) {
+          .phanyx-editor-table-dock {
+            position: fixed; z-index: 2147483001; bottom: 8px; top: auto; right: 8px;
+            width: min(340px, calc(100vw - 16px)); max-height: min(48dvh, 420px);
+            box-shadow: 0 8px 32px rgba(0,0,0,.22);
           }
         }
+        html[data-theme="system"].dark .phanyx-editor-table-dock { background-color: #222222 !important; }
 
         /* Contraste do painel da ferramenta Tabela */
         .phanyx-table-tools-panel {
@@ -7750,6 +7766,8 @@ function EditorSecaoPHANYX({
           </div>
         </div>
       </div>
+    </div>
+    {mostrarPainelTabela && renderizarPainelTabela()}
     </div>
   );
 }
