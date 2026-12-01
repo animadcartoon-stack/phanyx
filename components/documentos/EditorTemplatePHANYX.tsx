@@ -1,5 +1,7 @@
 "use client";
 import { ParagrafoTermoPHANYX, FerramentaParagrafoTermo } from "@/components/documentos/ParagrafoTermoPHANYX";
+import ReguaTermoPHANYX from "@/components/documentos/ReguaTermoPHANYX";
+import { ajusteTeclaParagrafo } from "@/lib/termos-matricula/teclado";
 
 import { separarSecoesAnexos, editarSecaoAnexo, acrescentarSecaoAnexo, moverSecaoAnexo, excluirSecaoAnexo } from "@/lib/documentos/secoes-anexos-editor";
 import { obterCorTextoSelecionado } from "@/lib/documentos/cor-selecao-editor";
@@ -4036,6 +4038,24 @@ function EditorSecaoPHANYX({
           return true;
         }
 
+        if (modoTermo && !event.isComposing && !event.ctrlKey && !event.metaKey && !event.altKey && (event.key === "Tab" || event.key === "Backspace")) {
+          const {$from, empty} = view.state.selection;
+          const emTabela = selecaoEstaDentroDeTabela(view.state);
+          let emLista = false;
+          for (let d=1; d<=$from.depth; d++) if (["listItem","taskItem","bulletList","orderedList","taskList"].includes($from.node(d).type.name)) emLista=true;
+          // Preserve navegacao de tabela e atalhos nativos de lista.
+          if (emTabela || emLista) return false;
+          if (empty && $from.parentOffset===0 && ["paragraph","heading"].includes($from.parent.type.name)) {
+            const ajuste = ajusteTeclaParagrafo(event.key,event.shiftKey,$from.parent.attrs);
+            if (ajuste) {
+              event.preventDefault();
+              view.dispatch(view.state.tr.setNodeMarkup($from.before(),undefined,{...$from.parent.attrs,...ajuste}).scrollIntoView());
+              return true;
+            }
+          }
+          // Fora do inicio, Backspace segue o ProseMirror; Shift+Tab nao insere espacos.
+          if (event.key === "Tab" && event.shiftKey) return false;
+        }
         if (event.key === "Tab") {
           if (
             selecaoEstaDentroDeTabela(
@@ -5942,7 +5962,7 @@ function EditorSecaoPHANYX({
 
     return (
       <div
-        className="phanyx-editor-toolbar border-b border-slate-700 bg-slate-800 p-3"
+        className={"phanyx-editor-toolbar border-b border-slate-700 bg-slate-800 p-3" + (modoTermo ? " phanyx-toolbar-termo" : "")}
         onMouseDownCapture={(event) => {
           // Botoes preservam a selecao; selects e cores mantem a interacao nativa.
           if ((event.target as Element).closest("button")) event.preventDefault();
@@ -7305,6 +7325,14 @@ function EditorSecaoPHANYX({
 
       <style jsx global>{`
         ${cssTitulosTemplate(".editor-template-phanyx")}
+        .phanyx-editor-toolbar.phanyx-toolbar-termo button.phanyx-toolbar-ativo,
+        .phanyx-editor-toolbar.phanyx-toolbar-termo button[aria-pressed="true"] {
+          background: #1d4ed8 !important; color: #ffffff !important;
+          -webkit-text-fill-color: #ffffff !important; border-color: #1d4ed8 !important;
+        }
+        .phanyx-editor-toolbar.phanyx-toolbar-termo button[aria-pressed="true"] :where(span,svg) {
+          color: #ffffff !important; -webkit-text-fill-color: #ffffff !important;
+        }
 
         /*
          * Na barra flutuante, a ferramenta de tabela
@@ -7564,6 +7592,7 @@ function EditorSecaoPHANYX({
 
       <div className="overflow-x-auto bg-slate-100 p-6 dark:bg-slate-950">
         <div className="mx-auto w-[210mm] shadow-2xl">
+          {modoTermo && <ReguaTermoPHANYX editor={editor} />}
           <div
             className="phanyx-a4-guia-cabecalho"
             style={{
