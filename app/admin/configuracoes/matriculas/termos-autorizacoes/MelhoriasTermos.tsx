@@ -2,8 +2,9 @@
 import { useId, useState } from 'react';
 import { ConteudoTermo, rotulosPreviaTermo } from "./ConteudoTermo";
 import type { CampoTermo } from '@/lib/termos-matricula/validacao';
+import type { PeriodoTermo } from '@/lib/termos-matricula/periodos-letivos';
 export type Item={id:number;nome:string};
-export type Catalogo={cursos:Item[];polos:Item[];periodos:string[]};
+export type Catalogo={cursos:Item[];polos:Item[];periodos:PeriodoTermo[]};
 const keys=['courses','campuses','all','selected','search','empty','missing','loading','error','retry','up','down','preview','hide','demo','authorize','decline','yes','no','ack','agree','disagree','required','optional'] as const;
 const pt=['Cursos','Polos','Todos (sem filtro)','Selecionados','Pesquisar','Nenhum resultado','Seleção anterior indisponível','Carregando catálogos…','Não foi possível carregar os catálogos. Não salve até recuperar a lista.','Tentar novamente','Subir','Descer','Prévia do formulário','Fechar prévia','Simulação: respostas não são gravadas.','Autorizo','Não autorizo','Sim','Não','Estou ciente','Concordo','Não concordo','Resposta obrigatória','Resposta opcional'];
 const en=['Courses','Campuses','All (no filter)','Selected','Search','No results','Previous selection unavailable','Loading catalogs…','Could not load catalogs. Do not save until the list is restored.','Retry','Move up','Move down','Form preview','Close preview','Simulation: answers are not saved.','Authorize','Decline','Yes','No','I acknowledge','Agree','Disagree','Required answer','Optional answer'];

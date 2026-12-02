@@ -42,3 +42,6 @@ Preservar as URLs anteriores e os 27 guias práticos nos cinco idiomas, com seus
 ## Central de Ajuda — Termos e autorizações (02/12/2026)
 
 Preservar o guia próprio nos cinco idiomas, o caminho Configurações → Termos e autorizações, 33 passos, os nove tipos de pergunta disponíveis, os recortes revisados e o zoom. O guia distingue configuração, rascunho e publicação, nome fixo, novas versões por salvamento, abrangência, desativação sem exclusão e histórico somente para consulta. Não prometer coleta de consentimento, integração automática com matrícula ou PDF final: as limitações da página continuam explícitas. Os nomes substituídos nas capturas são exemplos e não alteram cadastros. Evidências e limites: `central-ajuda-termos-autorizacoes.md`.
+## Termos e autorizações — períodos letivos (02/12/2026)
+
+Preservar a opção de todos os períodos (valor nulo), o isolamento institucional, o filtro combinado de cursos e polos e as versões já publicadas. Os períodos anuais e semestrais são obtidos dos cadastros de turmas e períodos de matrícula/rematrícula, não das matrículas individuais. Uma seleção antiga indisponível deve ficar visível, sem ampliar a abrangência automaticamente.

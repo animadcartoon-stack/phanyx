@@ -88,3 +88,9 @@ Esta publicação não conclui a cobertura de todos os procedimentos e não incl
 - [ ] Conferência visual de Preview externo em desktop e celular; CI remoto e publicação.
 
 A captura automática do navegador retornou imagens incorretas e não foi usada. As figuras vêm dos prints enviados pela responsável, recortados e revisados. Há instruções para todas as funções da página; capturas próprias dos blocos de pergunta preenchida, polos/vigência, histórico e confirmação de publicação/desativação permanecem pendentes. Não foram criados termos ou cursos nem alterado o fluxo de matrícula para obter imagens.
+## Termos e autorizações — períodos letivos (02/12/2026)
+
+- [ ] Confirmar lista anual/semestral de turmas e períodos de matrícula/rematrícula, inclusive futuro sem matrículas, com dados fictícios.
+- [ ] Confirmar todos os períodos (nulo), filtros de curso/polo, ausência de duplicados e rejeição de período não disponível na API.
+- [ ] Reabrir termo com período antigo indisponível; conferir aviso e exigir escolha explícita antes de nova versão, sem modificar versões publicadas.
+- [ ] Conferir cinco idiomas, temas, celular, regressão completa, TypeScript, lint e Preview antes do merge.
