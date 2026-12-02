@@ -1296,6 +1296,19 @@
       "line": 2152
     },
     {
+      "href": "/admin/configuracoes/matriculas/termos-autorizacoes",
+      "group": "configuracoes",
+      "labels": {
+        "pt-br": "Termos e autorizações",
+        "pt-pt": "Termos e autorizações",
+        "en": "Terms and permissions",
+        "es": "Términos y autorizaciones",
+        "fr": "Conditions et autorisations"
+      },
+      "source": "app/admin/AdminShell.tsx",
+      "line": 2222
+    },
+    {
       "href": "/admin/configuracoes/contas-financeiras",
       "group": "configuracoes",
       "labels": {

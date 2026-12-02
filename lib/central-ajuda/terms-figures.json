@@ -1,0 +1,542 @@
+{
+  "guide-admin-termos-autorizacoes": {
+    "0": {
+      "file": "terms-menu-pt-br.jpg",
+      "width": 243,
+      "height": 131,
+      "sha256": "b19a2348007485d20fd9fe4b8cb7c4bf73757d26f2a64be55c1562d84d50d328",
+      "reviewed": true,
+      "demo": true,
+      "procedure": true,
+      "step": 0,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 243,
+        "height": 131
+      },
+      "highlights": [
+        {
+          "x": 1,
+          "y": 2,
+          "width": 227,
+          "height": 35
+        },
+        {
+          "x": 10,
+          "y": 89,
+          "width": 220,
+          "height": 34
+        }
+      ],
+      "labels": {
+        "pt-br": "No menu esquerdo, abra Configurações e clique em Termos e autorizações.",
+        "pt-pt": "No menu esquerdo, abra Configurações e clique em Termos e autorizações.",
+        "en": "In the left menu, open Settings and select Terms and permissions.",
+        "es": "En el menú izquierdo, abra Configuración y Términos y autorizaciones.",
+        "fr": "Dans le menu gauche, ouvrez Configuration puis Conditions et autorisations."
+      }
+    },
+    "1": {
+      "file": "terms-configuration-pt-br.jpg",
+      "width": 700,
+      "height": 295,
+      "sha256": "e5b2d3b554616b2574a2a39b8c93e69212e0b6364e88b76b6014738cea3d7b73",
+      "reviewed": true,
+      "demo": true,
+      "procedure": true,
+      "step": 1,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 700,
+        "height": 295
+      },
+      "highlights": [
+        {
+          "x": 18,
+          "y": 161,
+          "width": 190,
+          "height": 32
+        },
+        {
+          "x": 18,
+          "y": 229,
+          "width": 204,
+          "height": 46
+        }
+      ],
+      "labels": {
+        "pt-br": "Habilitar módulo e Salvar configuração são controles da configuração institucional.",
+        "pt-pt": "Habilitar módulo e Guardar configuração pertencem à configuração institucional.",
+        "en": "Enable module and Save settings belong to the institution setting.",
+        "es": "Habilitar módulo y Guardar configuración controlan la configuración institucional.",
+        "fr": "Activer le module et Enregistrer la configuration règlent le paramètre institutionnel."
+      }
+    },
+    "2": {
+      "file": "terms-name-pt-br.jpg",
+      "width": 700,
+      "height": 209,
+      "sha256": "07169d757118b1ae4339055fb06d1707c476595175b29395a157d8e94532340c",
+      "reviewed": true,
+      "demo": true,
+      "procedure": true,
+      "step": 5,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 700,
+        "height": 209
+      },
+      "highlights": [
+        {
+          "x": 18,
+          "y": 89,
+          "width": 675,
+          "height": 47
+        }
+      ],
+      "labels": {
+        "pt-br": "Em Novo termo, escreva um título no campo Nome.",
+        "pt-pt": "Em Novo termo, escreva um título no campo Nome.",
+        "en": "In New term, enter a title in the Name field.",
+        "es": "En Nuevo término, escriba un título en Nombre.",
+        "fr": "Dans Nouvelle condition, saisissez un titre dans Nom."
+      }
+    },
+    "3": {
+      "file": "terms-toolbar-pt-br.jpg",
+      "width": 920,
+      "height": 239,
+      "sha256": "07e2b7c7bd1b21fe7e49588ac0db993cba2c84b39b0f899dbc061b394433dce9",
+      "reviewed": true,
+      "demo": true,
+      "procedure": true,
+      "step": 7,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 660,
+        "height": 170
+      },
+      "highlights": [
+        {
+          "x": 14,
+          "y": 82,
+          "width": 636,
+          "height": 57
+        }
+      ],
+      "labels": {
+        "pt-br": "Selecione o texto e use fonte, tamanho e estilos na barra.",
+        "pt-pt": "Selecione o texto e use tipo de letra, tamanho e estilos.",
+        "en": "Select text, then use font, size and style controls.",
+        "es": "Seleccione texto y utilice fuente, tamaño y estilos.",
+        "fr": "Sélectionnez le texte puis utilisez police, taille et styles."
+      }
+    },
+    "4": {
+      "file": "terms-toolbar-pt-br.jpg",
+      "width": 920,
+      "height": 239,
+      "sha256": "07e2b7c7bd1b21fe7e49588ac0db993cba2c84b39b0f899dbc061b394433dce9",
+      "reviewed": true,
+      "demo": true,
+      "procedure": true,
+      "step": 9,
+      "crop": {
+        "x": 0,
+        "y": 160,
+        "width": 700,
+        "height": 79
+      },
+      "highlights": [
+        {
+          "x": 16,
+          "y": 178,
+          "width": 196,
+          "height": 47
+        },
+        {
+          "x": 228,
+          "y": 178,
+          "width": 292,
+          "height": 47
+        },
+        {
+          "x": 547,
+          "y": 178,
+          "width": 149,
+          "height": 47
+        }
+      ],
+      "labels": {
+        "pt-br": "Limpeza do fim, cor do texto e marca-texto têm controles separados.",
+        "pt-pt": "Limpeza do fim, cor e marcador têm controlos separados.",
+        "en": "Trailing-line cleanup, text color and highlighting are separate controls.",
+        "es": "La limpieza final, el color y el resaltado tienen controles separados.",
+        "fr": "Nettoyage final, couleur et surlignage ont des contrôles distincts."
+      }
+    },
+    "5": {
+      "file": "terms-add-question-pt-br.jpg",
+      "width": 200,
+      "height": 89,
+      "sha256": "cb630f24d7e2901f2c2172dfec7aac35f37d52e9401756845c722e486985a96b",
+      "reviewed": true,
+      "demo": true,
+      "procedure": true,
+      "step": 11,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 200,
+        "height": 89
+      },
+      "highlights": [
+        {
+          "x": 5,
+          "y": 9,
+          "width": 190,
+          "height": 46
+        }
+      ],
+      "labels": {
+        "pt-br": "Role até Perguntas e clique em Adicionar pergunta.",
+        "pt-pt": "Desloque até Perguntas e clique em Adicionar pergunta.",
+        "en": "Scroll to Questions and click Add question.",
+        "es": "Baje a Preguntas y pulse Añadir pregunta.",
+        "fr": "Descendez jusqu’à Questions et cliquez sur Ajouter une question."
+      }
+    },
+    "6": {
+      "file": "terms-audience-pt-br.jpg",
+      "width": 700,
+      "height": 202,
+      "sha256": "9e9f1370bbcbefc4cf619aff57294c4f9e20e038ceab161efa2d17c4bcac3a31",
+      "reviewed": true,
+      "demo": true,
+      "procedure": true,
+      "step": 18,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 700,
+        "height": 202
+      },
+      "highlights": [
+        {
+          "x": 7,
+          "y": 110,
+          "width": 687,
+          "height": 80
+        }
+      ],
+      "labels": {
+        "pt-br": "Escolha Todos, Menores de idade ou Maiores de idade em Público.",
+        "pt-pt": "Escolha Todos, Menores de idade ou Maiores de idade.",
+        "en": "Choose Everyone, Minors or Adults under Audience.",
+        "es": "Elija Todos, Menores o Mayores de edad en Público.",
+        "fr": "Choisissez Tous, Mineurs ou Majeurs dans Public."
+      }
+    },
+    "7": {
+      "file": "terms-courses-pt-br.jpg",
+      "width": 700,
+      "height": 231,
+      "sha256": "f212c583d6396d5a58885df6a6a9108ac49878be9c86ed9cd7eb56cc5b5fd6f1",
+      "reviewed": true,
+      "demo": true,
+      "procedure": true,
+      "step": 20,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 700,
+        "height": 231
+      },
+      "highlights": [
+        {
+          "x": 10,
+          "y": 73,
+          "width": 682,
+          "height": 47
+        },
+        {
+          "x": 9,
+          "y": 120,
+          "width": 230,
+          "height": 62
+        }
+      ],
+      "labels": {
+        "pt-br": "Pesquise e marque cursos. Administração e Direito são nomes de exemplo substituídos na imagem.",
+        "pt-pt": "Pesquise e marque cursos. Administração e Direito são exemplos na imagem.",
+        "en": "Search and select courses. Business Administration and Law replace the source names for illustration.",
+        "es": "Busque y marque cursos. Administración y Derecho sustituyen los nombres de origen.",
+        "fr": "Recherchez et cochez les cours. Gestion et Droit remplacent les noms d’origine dans la figure."
+      }
+    },
+    "8": {
+      "file": "terms-courses-pt-br.jpg",
+      "width": 700,
+      "height": 231,
+      "sha256": "f212c583d6396d5a58885df6a6a9108ac49878be9c86ed9cd7eb56cc5b5fd6f1",
+      "reviewed": true,
+      "demo": true,
+      "procedure": true,
+      "step": 21,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 700,
+        "height": 231
+      },
+      "highlights": [
+        {
+          "x": 10,
+          "y": 188,
+          "width": 159,
+          "height": 37
+        }
+      ],
+      "labels": {
+        "pt-br": "Todos (sem filtro) limpa a seleção e deixa o termo sem restrição de curso.",
+        "pt-pt": "Todos (sem filtro) limpa a seleção de cursos.",
+        "en": "All (no filter) clears course selections.",
+        "es": "Todos (sin filtro) borra las selecciones de cursos.",
+        "fr": "Tous (sans filtre) efface les sélections de cours."
+      }
+    },
+    "9": {
+      "file": "terms-form-preview-pt-br.jpg",
+      "width": 1180,
+      "height": 285,
+      "sha256": "f690ccb97e7bcd605d41cff79ce620929a2f4d0077d3ddd8e39da1a9acb1fde2",
+      "reviewed": true,
+      "demo": true,
+      "procedure": true,
+      "step": 24,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 700,
+        "height": 285
+      },
+      "highlights": [
+        {
+          "x": 23,
+          "y": 84,
+          "width": 300,
+          "height": 38
+        }
+      ],
+      "labels": {
+        "pt-br": "A prévia avisa que as respostas de simulação não são gravadas.",
+        "pt-pt": "A pré-visualização não grava as respostas de simulação.",
+        "en": "The form preview states that simulated answers are not saved.",
+        "es": "La vista previa avisa que las respuestas simuladas no se guardan.",
+        "fr": "L’aperçu indique que les réponses simulées ne sont pas enregistrées."
+      }
+    },
+    "10": {
+      "file": "terms-a4-preview-pt-br.jpg",
+      "width": 1185,
+      "height": 555,
+      "sha256": "973981c67697f9da8e82a0ce4fb37819e7d8b5b8edb1d9576625d116509047b3",
+      "reviewed": true,
+      "demo": true,
+      "procedure": true,
+      "step": 25,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 700,
+        "height": 175
+      },
+      "highlights": [
+        {
+          "x": 7,
+          "y": 66,
+          "width": 370,
+          "height": 35
+        },
+        {
+          "x": 7,
+          "y": 109,
+          "width": 215,
+          "height": 42
+        }
+      ],
+      "labels": {
+        "pt-br": "A prévia A4 tem zoom e não é o PDF final.",
+        "pt-pt": "A pré-visualização A4 tem zoom e não é o PDF final.",
+        "en": "The A4 preview has zoom controls and is not the final PDF.",
+        "es": "La vista A4 tiene zoom y no es el PDF final.",
+        "fr": "L’aperçu A4 propose un zoom et n’est pas le PDF final."
+      }
+    },
+    "11": {
+      "file": "terms-a4-preview-pt-br.jpg",
+      "width": 1185,
+      "height": 555,
+      "sha256": "973981c67697f9da8e82a0ce4fb37819e7d8b5b8edb1d9576625d116509047b3",
+      "reviewed": true,
+      "demo": true,
+      "procedure": true,
+      "step": 25,
+      "crop": {
+        "x": 230,
+        "y": 320,
+        "width": 700,
+        "height": 235
+      },
+      "highlights": [
+        {
+          "x": 240,
+          "y": 320,
+          "width": 680,
+          "height": 184
+        },
+        {
+          "x": 385,
+          "y": 504,
+          "width": 408,
+          "height": 36
+        }
+      ],
+      "labels": {
+        "pt-br": "Exemplo fictício: as perguntas e a assinatura simulada aparecem na página.",
+        "pt-pt": "Exemplo fictício: perguntas e assinatura simulada na página.",
+        "en": "Fictional example: questions and a simulated signature appear on the page.",
+        "es": "Ejemplo ficticio: preguntas y firma simulada en la página.",
+        "fr": "Exemple fictif : questions et signature simulée dans la page."
+      }
+    },
+    "12": {
+      "file": "terms-actions-pt-br.jpg",
+      "width": 1019,
+      "height": 56,
+      "sha256": "5f62d6804fcd4dfb64c5c140a6836710758b9454fc8dc2dc6c35a0ce205437c2",
+      "reviewed": true,
+      "demo": true,
+      "procedure": true,
+      "step": 26,
+      "crop": {
+        "x": 420,
+        "y": 0,
+        "width": 599,
+        "height": 56
+      },
+      "highlights": [
+        {
+          "x": 426,
+          "y": 6,
+          "width": 156,
+          "height": 43
+        }
+      ],
+      "labels": {
+        "pt-br": "Salvar rascunho guarda o trabalho sem publicar a versão.",
+        "pt-pt": "Guardar rascunho conserva o trabalho sem publicar a versão.",
+        "en": "Save draft stores the work without publishing the version.",
+        "es": "Guardar borrador conserva el trabajo sin publicar la versión.",
+        "fr": "Enregistrer le brouillon conserve le travail sans publier."
+      }
+    },
+    "13": {
+      "file": "terms-actions-pt-br.jpg",
+      "width": 1019,
+      "height": 56,
+      "sha256": "5f62d6804fcd4dfb64c5c140a6836710758b9454fc8dc2dc6c35a0ce205437c2",
+      "reviewed": true,
+      "demo": true,
+      "procedure": true,
+      "step": 27,
+      "crop": {
+        "x": 420,
+        "y": 0,
+        "width": 599,
+        "height": 56
+      },
+      "highlights": [
+        {
+          "x": 590,
+          "y": 6,
+          "width": 154,
+          "height": 43
+        }
+      ],
+      "labels": {
+        "pt-br": "Publicar versão fica indisponível enquanto não houver uma versão salva e pronta.",
+        "pt-pt": "Publicar versão requer uma versão guardada e pronta.",
+        "en": "Publish version requires a saved version ready for publication.",
+        "es": "Publicar versión requiere una versión guardada y preparada.",
+        "fr": "Publier la version exige une version enregistrée et prête."
+      }
+    },
+    "14": {
+      "file": "terms-actions-pt-br.jpg",
+      "width": 1019,
+      "height": 56,
+      "sha256": "5f62d6804fcd4dfb64c5c140a6836710758b9454fc8dc2dc6c35a0ce205437c2",
+      "reviewed": true,
+      "demo": true,
+      "procedure": true,
+      "step": 29,
+      "crop": {
+        "x": 420,
+        "y": 0,
+        "width": 599,
+        "height": 56
+      },
+      "highlights": [
+        {
+          "x": 752,
+          "y": 6,
+          "width": 154,
+          "height": 43
+        }
+      ],
+      "labels": {
+        "pt-br": "Desativar termo altera a situação; não apaga o histórico.",
+        "pt-pt": "Desativar termo muda o estado sem apagar o histórico.",
+        "en": "Deactivate term changes its status without deleting history.",
+        "es": "Desactivar término cambia su estado sin borrar el historial.",
+        "fr": "Désactiver change le statut sans supprimer l’historique."
+      }
+    },
+    "15": {
+      "file": "terms-actions-pt-br.jpg",
+      "width": 1019,
+      "height": 56,
+      "sha256": "5f62d6804fcd4dfb64c5c140a6836710758b9454fc8dc2dc6c35a0ce205437c2",
+      "reviewed": true,
+      "demo": true,
+      "procedure": true,
+      "step": 30,
+      "crop": {
+        "x": 420,
+        "y": 0,
+        "width": 599,
+        "height": 56
+      },
+      "highlights": [
+        {
+          "x": 913,
+          "y": 6,
+          "width": 92,
+          "height": 43
+        }
+      ],
+      "labels": {
+        "pt-br": "Fechar sai do formulário; alterações não salvas podem ser descartadas.",
+        "pt-pt": "Fechar sai do formulário; alterações não guardadas podem perder-se.",
+        "en": "Close exits the form; unsaved changes may be discarded.",
+        "es": "Cerrar sale del formulario; los cambios sin guardar pueden descartarse.",
+        "fr": "Fermer quitte le formulaire ; les changements non enregistrés peuvent être abandonnés."
+      }
+    }
+  }
+}

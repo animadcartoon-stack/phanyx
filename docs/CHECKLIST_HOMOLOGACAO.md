@@ -74,3 +74,17 @@ Esta publicação não conclui a cobertura de todos os procedimentos e não incl
 - [x] Responsável autorizou a publicação desta etapa em 02/12/2026.
 - [ ] CI externo aprovado; envio da branch depende do Git autenticado da responsável (conector sem escrita e Git local sem credenciais).
 - [ ] Merge e deployment Production Ready confirmados; a autorização não substitui a conferência do CI/Preview.
+
+## Central de Ajuda — Termos e autorizações (02/12/2026)
+
+- [x] Branch baseada na main cef8ecc; mudanças restritas à ajuda, assets, testes e documentação.
+- [x] Teste reproduziu a ausência do guia antes da inclusão; 26 testes da ajuda aprovados após a inclusão.
+- [x] Guia nos cinco idiomas, 33 passos por idioma e referência dos nove tipos de pergunta.
+- [x] Dez recortes revisados, 16 associações com retângulos, limites de 700 px por recorte e zoom preservado.
+- [x] Nomes e texto institucional substituídos nas figuras; sem credenciais, fotos, dados pessoais ou identificações reais nas novas imagens.
+- [x] Suíte geral: 1.117 aprovados, zero falhas e um ignorado (1.118 testes).
+- [x] Lint aprovado com avisos existentes; tsc --noEmit aprovado com heap local de 5.120 MB.
+- [x] Acesso administrativo e controles inspecionados; exemplo preenchido apenas no navegador e descartado sem salvar. Configuração e registro original conferidos após recarregar.
+- [ ] Conferência visual de Preview externo em desktop e celular; CI remoto e publicação.
+
+A captura automática do navegador retornou imagens incorretas e não foi usada. As figuras vêm dos prints enviados pela responsável, recortados e revisados. Há instruções para todas as funções da página; capturas próprias dos blocos de pergunta preenchida, polos/vigência, histórico e confirmação de publicação/desativação permanecem pendentes. Não foram criados termos ou cursos nem alterado o fluxo de matrícula para obter imagens.
