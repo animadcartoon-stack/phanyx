@@ -1,3 +1,4 @@
+import { filtrarVinculosAcademicosAluno } from "@/lib/academico/escopo-aluno";
 import { calcularIdadeContrato } from "@/lib/contratos/contrato-matricula";
 import { lerCamposEscolha } from "@/lib/documentos/campos-interativos";
 import { prisma } from "@/lib/prisma";
@@ -16,7 +17,7 @@ export async function GET() {
     }
 
     const aluno = await prisma.aluno.findFirst({
-      where: { userId: user.id },
+      where: { userId: user.id, instituicaoId: user.instituicaoId },
     });
 
     if (!aluno) {
@@ -104,7 +105,58 @@ if (contratoPendente) {
   },
 });
 
-    return NextResponse.json(matriculas);
+    const itensOriginais = matriculas.flatMap(
+      m => m.itens
+    );
+
+    const itensPermitidos =
+      await filtrarVinculosAcademicosAluno<
+        (typeof matriculas)[number]["itens"][number]
+      >(
+        prisma,
+        user.instituicaoId,
+        itensOriginais
+      );
+
+    const idsPermitidos = new Set(
+      itensPermitidos.map(item => item.id)
+    );
+
+    const paresPermitidos = new Set(
+      itensPermitidos.map(item =>
+        `${item.turmaId}:${item.disciplinaId}`
+      )
+    );
+
+    const matriculasProtegidas = matriculas.map(m => ({
+      ...m,
+      itens: m.itens
+        .filter(item => idsPermitidos.has(item.id))
+        .map(item => ({
+          ...item,
+          turma: {
+            ...item.turma,
+            disciplinas: item.turma.disciplinas.filter(d =>
+              d.instituicaoId === user.instituicaoId &&
+              paresPermitidos.has(
+                `${item.turmaId}:${d.disciplinaId}`
+              )
+            ),
+            aulas: item.turma.aulas.filter(a =>
+              a.instituicaoId === user.instituicaoId &&
+              a.publicada &&
+              (
+                a.disciplinaId === null ||
+                paresPermitidos.has(
+                  `${item.turmaId}:${a.disciplinaId}`
+                )
+              )
+            ),
+          },
+        })),
+    }));
+
+    return NextResponse.json(matriculasProtegidas);
   } catch (error: any) {
     console.error("Erro ao buscar disciplinas do aluno:", error);
 

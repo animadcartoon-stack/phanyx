@@ -1,3 +1,4 @@
+import { filtrarVinculosAcademicosAluno } from "@/lib/academico/escopo-aluno";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getUserFromToken } from "@/lib/server-auth";
@@ -108,6 +109,25 @@ export async function GET(
           turmaId: true,
         },
       });
+
+    if (vinculoOperacional && disciplinaId !== null) {
+      const vinculosPermitidos =
+        await filtrarVinculosAcademicosAluno(
+          prisma,
+          user.instituicaoId,
+          [{
+            turmaId: vinculoOperacional.turmaId,
+            disciplinaId: disciplinaId,
+          }]
+        );
+
+      if (!vinculosPermitidos.length) {
+        return NextResponse.json(
+          { error: "Oferta academica indisponivel" },
+          { status: 403 }
+        );
+      }
+    }
 
     if (!vinculoOperacional) {
       return NextResponse.json(

@@ -1,3 +1,4 @@
+import { filtrarVinculosAcademicosAluno } from "@/lib/academico/escopo-aluno";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getAuth, assertAluno } from "@/lib/auth/getAuth";
@@ -53,6 +54,7 @@ export async function GET(
     itens: {
       where: {
         disciplinaId,
+        instituicaoId: auth.instituicaoId,
         status: {
           in: ["A_CURSAR", "EM_CURSO"] as any,
         },
@@ -82,6 +84,20 @@ const itemMatricula = matricula?.itens?.[0];
       );
     }
 
+    const vinculosPermitidos =
+      await filtrarVinculosAcademicosAluno(
+        prisma,
+        auth.instituicaoId,
+        [itemMatricula]
+      );
+
+    if (!vinculosPermitidos.length) {
+      return NextResponse.json(
+        { error: "Oferta academica indisponivel" },
+        { status: 403 }
+      );
+    }
+
     const disciplina = await prisma.disciplina.findFirst({
       where: {
         id: disciplinaId,
@@ -91,6 +107,7 @@ const itemMatricula = matricula?.itens?.[0];
   aulas: {
     where: {
       turmaId: turmaIdDaMatricula,
+      instituicaoId: auth.instituicaoId,
       publicada: true,
     },
     orderBy: [
@@ -123,6 +140,8 @@ const itemMatricula = matricula?.itens?.[0];
         instituicaoId: auth.instituicaoId,
         aula: {
           disciplinaId,
+          turmaId: turmaIdDaMatricula,
+          instituicaoId: auth.instituicaoId,
         },
       },
       select: {

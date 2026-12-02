@@ -1,4 +1,5 @@
 "use client";
+import { disciplinasPendentesDaEtapa, adicionarPendenciasGrade } from "@/lib/academico/pendencias-grade";
 import OptativasCursoAvulso from "@/components/admin/OptativasCursoAvulso";
 import CamposCursosAdicionais from "@/components/admin/CamposCursosAdicionais";
 import CamposPlanosPagamento, { planosParaFormulario, type PlanoPagamentoFormulario } from "@/components/admin/CamposPlanosPagamento";
@@ -21,6 +22,9 @@ import { useParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 
 type Disciplina = {
+  cursoId?: number | null;
+  semestre?: number | null;
+  ativo?: boolean;
   id: number;
   nome: string;
   codigo?: string | null;
@@ -147,6 +151,7 @@ export default function CursoDetalhePage() {
   const to = useTranslations("CourseOrganizationChange");
   const ta = useTranslations("AcademicStructure");
   const t = useTranslations("AdminCourses");
+  const tg = useTranslations("CurriculumRepair");
   const tc = useTranslations("EnrollmentCombos");
   const tl = useTranslations("CoursePeriods");
   const td = useTranslations("CourseMonthlyDiscount");
@@ -1157,6 +1162,12 @@ export default function CursoDetalhePage() {
       ) : (
         semestresOrdenados.map((semestre) => {
           const idsSelecionados = selecionadas[semestre.id] || [];
+          const pendentes = curso?.organizacaoCurricular === "SEMESTRAL" &&
+            !curso.matriculaDiretaTurma
+            ? disciplinasPendentesDaEtapa(
+                disciplinas, semestres, curso.id, semestre.id
+              )
+            : [];
 
           return (
             <div
@@ -1301,6 +1312,39 @@ export default function CursoDetalhePage() {
                       </div>
                     )}
                   </div>
+
+                  {!cursoRecebidoDaRede && pendentes.length > 0 && (
+                    <div className="mb-5 rounded-xl border border-amber-300 bg-amber-50 p-4 text-amber-950 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-100">
+                      <h4 className="font-semibold">
+                        {tg("title")}
+                      </h4>
+                      <p className="mt-2 text-sm">
+                        {tg("description", { count: pendentes.length })}
+                      </p>
+                      <ul className="my-3 list-disc space-y-1 pl-5 text-sm">
+                        {pendentes.map(d => (
+                          <li key={d.id}>{d.nome}</li>
+                        ))}
+                      </ul>
+                      <button
+                        type="button"
+                        disabled={salvandoSemestreId !== null || excluindoSemestreId !== null}
+                        onClick={() => setSelecionadas(prev => ({
+                          ...prev,
+                          [semestre.id]: adicionarPendenciasGrade(
+                            prev[semestre.id] || [],
+                            pendentes.map(d => d.id)
+                          ),
+                        }))}
+                        className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+                      >
+                        {tg("select")}
+                      </button>
+                      <p className="mt-3 text-xs">
+                        {tg("review")}
+                      </p>
+                    </div>
+                  )}
 
                   {disciplinas.length === 0 ? (
                     <p className="text-gray-500 dark:text-slate-400">{t("detail.subjects.noneRegistered")}</p>

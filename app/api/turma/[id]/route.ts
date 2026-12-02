@@ -150,6 +150,21 @@ const horariosPorDisciplina =
 const turmaAtualizada =
   await prisma.$transaction(
     async (tx) => {
+      const etapasProtegidas =
+        await tx.turmaSemestre.count({
+          where: {
+            turmaId,
+            instituicaoId: user.instituicaoId,
+            organizacaoCurricular: "SEMESTRAL"
+          }
+        });
+
+      if (etapasProtegidas > 1) {
+        throw new Error(
+          "TURMA_COM_PROGRESSAO_PROTEGIDA"
+        );
+      }
+
       await tx.$queryRaw`SELECT "id" FROM "Turma" WHERE "id"=${turmaId} AND "instituicaoId"=${user.instituicaoId} FOR UPDATE`;
       const atual = await tx.turma.findFirst({ where: { id: turmaId, instituicaoId: user.instituicaoId },
         include: { curso: { select: { matriculaDiretaTurma: true } }, horariosAvulsos: { where: { instituicaoId: user.instituicaoId, ativo: true } } } });
@@ -659,6 +674,19 @@ return NextResponse.json({
     null,
 });
   } catch (error) {
+    if (
+      error instanceof Error &&
+      error.message === "TURMA_COM_PROGRESSAO_PROTEGIDA"
+    ) {
+      return NextResponse.json(
+        {
+          error: "Esta turma possui etapas curriculares protegidas.",
+          codigo: "TURMA_COM_PROGRESSAO_PROTEGIDA"
+        },
+        { status: 409 }
+      );
+    }
+
     if (error instanceof ErroCadastroTurmaAvulsa) return NextResponse.json({ codigo: error.codigo, error: error.message }, { status: 400 });
     const erroAcademico = respostaErroAcademico(error);
     if (erroAcademico) return erroAcademico;

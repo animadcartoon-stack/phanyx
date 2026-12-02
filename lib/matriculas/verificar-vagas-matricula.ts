@@ -1,3 +1,6 @@
+import { consultarOcupacaoComReservas } from "@/lib/academico/ocupacao-servidor";
+import { chaveOcupacaoAcademica, calcularVagasAcademicas } from "@/lib/academico/ocupacao-por-etapa";
+import { ofertaCorrespondeEtapa } from "@/lib/academico/oferta-por-etapa";
 import { Prisma } from "@prisma/client";
 import { ErroModalidades } from "./combos";
 import { origemOfertaVinculada } from "./vagas-ofertas-compartilhadas";
@@ -90,6 +93,106 @@ export async function verificarVagasMatricula(
       falhaVagas(item.turmaId, item.disciplinaId, "CAPACIDADE_NAO_CONFIGURADA");
     if (vinculadasAtivas.some(t => !Number.isInteger(t.capacidadeMaxima) || Number(t.capacidadeMaxima) <= 0))
       falhaVagas(item.turmaId, item.disciplinaId, "CAPACIDADE_NAO_CONFIGURADA");
+
+    // Turmas curriculares com progressao possuem ocupacao por etapa.
+    if (vinculadasAtivas.length === 0 && !ehVinculada) {
+      const contexto = await db.turma.findFirst({
+        where: {
+          id: selecionada.id,
+          instituicaoId,
+          organizacaoCurricular: "SEMESTRAL",
+        },
+        select: {
+          semestres: {
+            where: { instituicaoId },
+            select: { numero: true },
+          },
+        },
+      });
+
+      if (contexto && contexto.semestres.length > 1) {
+        const oferta = await db.turmaDisciplina.findFirst({
+          where: {
+            instituicaoId,
+            turmaId: item.turmaId,
+            disciplinaId: item.disciplinaId,
+          },
+          select: {
+            instituicaoId: true,
+            turmaId: true,
+            disciplinaId: true,
+            turmaSemestreId: true,
+            turma: {
+              select: {
+                id: true,
+                instituicaoId: true,
+                organizacaoCurricular: true,
+                etapaNumero: true,
+                semestre: true,
+              },
+            },
+            turmaSemestre: {
+              select: {
+                id: true,
+                instituicaoId: true,
+                turmaId: true,
+                numero: true,
+                organizacaoCurricular: true,
+              },
+            },
+          },
+        });
+
+        if (!oferta || !oferta.turmaSemestre) {
+          throw new ErroModalidades(
+            "TURMA_INDISPONIVEL", 409
+          );
+        }
+
+        const etapa = oferta.turmaSemestre.numero;
+
+        if (!ofertaCorrespondeEtapa(
+          oferta, instituicaoId, etapa
+        )) {
+          throw new ErroModalidades(
+            "TURMA_INDISPONIVEL", 409
+          );
+        }
+
+        const ocupacoesPorEtapa =
+          await consultarOcupacaoComReservas(
+            db,
+            instituicaoId,
+            [item.turmaId],
+            matriculaIdIgnorada
+          );
+
+        const alunos = ocupacoesPorEtapa.get(
+          chaveOcupacaoAcademica(item.turmaId, etapa)
+        ) ?? new Set<number>();
+
+        const vagas = calcularVagasAcademicas(
+          raiz.capacidadeMaxima,
+          alunos,
+          alunoId
+        );
+
+        if (
+          vagas !== null &&
+          vagas <= 0 &&
+          !alunos.has(alunoId)
+        ) {
+          falhaVagas(
+            item.turmaId,
+            item.disciplinaId,
+            "TURMA_LOTADA",
+            0
+          );
+        }
+
+        continue;
+      }
+    }
 
     if (vinculadasAtivas.length === 0 && !ehVinculada) {
       // Mantem a regra legada: turma comum tem um teto global de alunos.

@@ -1,3 +1,6 @@
+import { consultarOcupacaoComReservas } from "@/lib/academico/ocupacao-servidor";
+import { chaveOcupacaoAcademica, calcularVagasAcademicas } from "@/lib/academico/ocupacao-por-etapa";
+import { ofertaCorrespondeEtapa } from "@/lib/academico/oferta-por-etapa";
 import { etapaDaOferta } from "@/lib/academico/organizacao";
 import { cookies } from "next/headers";
 import jwt from "jsonwebtoken";
@@ -823,7 +826,10 @@ export async function GET() {
             },
             select: {
               id: true,
-              disciplinaId: true,
+              instituicaoId: true,
+               turmaId: true,
+               turmaSemestreId: true,
+               disciplinaId: true,
               dataInicio: true,
               dataFim: true,
               status: true,
@@ -836,7 +842,10 @@ export async function GET() {
               turmaSemestre: {
                 select: {
                   id: true,
-                  numero: true,
+                  instituicaoId: true,
+                   turmaId: true,
+                   organizacaoCurricular: true,
+                   numero: true,
                   dataInicio: true,
                   dataFim: true,
                   status: true,
@@ -847,7 +856,11 @@ export async function GET() {
                   id: true,
                   nome: true,
                   codigo: true,
-                  periodoLetivo: true,
+                  instituicaoId: true,
+                   organizacaoCurricular: true,
+                   etapaNumero: true,
+                   semestre: true,
+                   periodoLetivo: true,
                   predio: true,
                   ala: true,
                   andar: true,
@@ -883,51 +896,19 @@ export async function GET() {
         : [[], []];
 
     const turmaIds = Array.from(
-      new Set(
+      new Set<number>(
         ofertas.map(
           (oferta) => oferta.turma.id,
         ),
       ),
     );
 
-    const ocupacoes =
-      turmaIds.length > 0
-        ? await prisma.itemMatricula.findMany({
-          where: {
-            instituicaoId:
-              aluno.instituicaoId,
-            turmaId: {
-              in: turmaIds,
-            },
-            status: {
-              in: [
-                "A_CURSAR",
-                "EM_CURSO",
-              ],
-            },
-          },
-          select: {
-            turmaId: true,
-            matriculaId: true,
-          },
-          distinct: [
-            "turmaId",
-            "matriculaId",
-          ],
-        })
-        : [];
-
-    const ocupacaoPorTurma =
-      new Map<number, number>();
-
-    for (const ocupacao of ocupacoes) {
-      ocupacaoPorTurma.set(
-        ocupacao.turmaId,
-        (ocupacaoPorTurma.get(
-          ocupacao.turmaId,
-        ) ?? 0) + 1,
+    const ocupacoesPorEtapa =
+      await consultarOcupacaoComReservas(
+        prisma,
+        aluno.instituicaoId,
+        turmaIds
       );
-    }
 
     const preRequisitosPorDisciplina =
       new Map<
@@ -999,22 +980,37 @@ export async function GET() {
           ofertasPorDisciplina.get(
             candidato.disciplinaId,
           ) ?? []
+        ).filter((oferta) =>
+          candidato.tipo !== "PROXIMO_SEMESTRE" ||
+          ofertaCorrespondeEtapa(
+            oferta,
+            aluno.instituicaoId,
+            proximoSemestreNumero
+          )
         ).map((oferta) => {
-          const ocupacao =
-            ocupacaoPorTurma.get(
-              oferta.turma.id,
-            ) ?? 0;
+          const etapaOcupacao =
+            oferta.turmaSemestre?.numero ??
+            etapaDaOferta(oferta.turma);
+
+          const ocupantes =
+            ocupacoesPorEtapa.get(
+              chaveOcupacaoAcademica(
+                oferta.turma.id,
+                etapaOcupacao
+              )
+            ) ?? new Set<number>();
+
+          const ocupacao = ocupantes.size;
 
           const capacidade =
             oferta.turma.capacidadeMaxima;
 
           const vagasDisponiveis =
-            capacidade === null
-              ? null
-              : Math.max(
-                capacidade - ocupacao,
-                0,
-              );
+            calcularVagasAcademicas(
+              capacidade,
+              ocupantes,
+              aluno.id
+            );
 
           return {
             turmaDisciplinaId: oferta.id,
@@ -1996,6 +1992,15 @@ export async function POST(
               },
             },
             include: {
+              turmaSemestre: {
+                select: {
+                  id: true,
+                  instituicaoId: true,
+                  turmaId: true,
+                  numero: true,
+                  organizacaoCurricular: true,
+                },
+              },
               disciplina: {
                 select: {
                   id: true,
@@ -2007,7 +2012,11 @@ export async function POST(
                   id: true,
                   nome: true,
                   ativa: true,
-                  periodoLetivo: true,
+                  instituicaoId: true,
+                   organizacaoCurricular: true,
+                   etapaNumero: true,
+                   semestre: true,
+                   periodoLetivo: true,
                   poloId: true,
                   capacidadeMaxima:
                     true,
@@ -2153,6 +2162,29 @@ export async function POST(
         );
 
       if (destino) {
+        const ofertaSelecionada = ofertas.find(
+          oferta =>
+            oferta.id === item.turmaDisciplinaId &&
+            oferta.disciplinaId === item.disciplinaId
+        );
+
+        if (
+          !ofertaSelecionada ||
+          !ofertaCorrespondeEtapa(
+            ofertaSelecionada,
+            aluno.instituicaoId,
+            cursoSemestreDestino.numero
+          )
+        ) {
+          return NextResponse.json(
+            {
+              error:
+                "Oferta incompativel com a etapa curricular de destino.",
+            },
+            { status: 409 }
+          );
+        }
+
         if (!destino.disciplina.ativo) {
           return NextResponse.json(
             {
@@ -2406,7 +2438,7 @@ export async function POST(
 
     const turmaIdsSelecionados =
       Array.from(
-        new Set(
+        new Set<number>(
           ofertas.map(
             (oferta) =>
               oferta.turma.id,
@@ -2414,82 +2446,91 @@ export async function POST(
         ),
       );
 
-    const ocupacoesSelecionadas =
-      turmaIdsSelecionados.length > 0
-        ? await prisma.itemMatricula.findMany(
-          {
-            where: {
-              instituicaoId:
-                aluno.instituicaoId,
 
-              turmaId: {
-                in:
-                  turmaIdsSelecionados,
-              },
-
-              status: {
-                in: [
-                  "A_CURSAR",
-                  "EM_CURSO",
-                ],
-              },
-            },
-
-            select: {
-              turmaId: true,
-              matriculaId: true,
-            },
-
-            distinct: [
-              "turmaId",
-              "matriculaId",
-            ],
-          },
-        )
-        : [];
-
-    const ocupacaoPorTurmaSelecionada =
-      new Map<number, number>();
-
-    for (
-      const ocupacao of
-      ocupacoesSelecionadas
+    async function travarTurmasRematricula(
+      tx: import("@prisma/client").Prisma.TransactionClient
     ) {
-      ocupacaoPorTurmaSelecionada.set(
-        ocupacao.turmaId,
+      const ids = [...new Set<number>(
+        turmaIdsSelecionados
+      )].sort((a,b) => a-b);
 
-        (
-          ocupacaoPorTurmaSelecionada.get(
-            ocupacao.turmaId,
-          ) ?? 0
-        ) + 1,
+      if (!ids.length) return;
+
+      for (const turmaId of ids) {
+        const registros = await tx.$queryRaw<Array<{
+          id: number;
+        }>>`
+          SELECT "id"
+          FROM "Turma"
+          WHERE "instituicaoId" = ${aluno.instituicaoId}
+            AND "id" = ${turmaId}
+          FOR UPDATE
+        `;
+
+        if (registros.length !== 1) {
+          throw new Error(
+            "VAGAS_ACADEMICAS_INDISPONIVEIS"
+          );
+        }
+      }
+    }
+
+    async function verificarCapacidade(
+      db: Parameters<typeof consultarOcupacaoComReservas>[0] &
+        Pick<import("@prisma/client").Prisma.TransactionClient, "turma">
+    ) {
+      const ocupacoes = await consultarOcupacaoComReservas(
+        db,
+        aluno.instituicaoId,
+        turmaIdsSelecionados
       );
-    }
 
-    for (const oferta of ofertas) {
-      const capacidade =
-        oferta.turma.capacidadeMaxima;
+      for (const oferta of ofertas) {
+        const etapaOcupacao =
+          oferta.turmaSemestre?.numero ??
+          etapaDaOferta(oferta.turma);
 
-      if (capacidade === null) {
-        continue;
-      }
+        const ocupantes = ocupacoes.get(
+          chaveOcupacaoAcademica(
+            oferta.turma.id,
+            etapaOcupacao
+          )
+        ) ?? new Set<number>();
 
-      const ocupacao =
-        ocupacaoPorTurmaSelecionada.get(
-          oferta.turma.id,
-        ) ?? 0;
-
-      if (ocupacao >= capacidade) {
-        return NextResponse.json(
-          {
-            error: `A turma ${oferta.turma.nome} não possui mais vagas disponíveis.`,
+        const turmaAtualizada = await db.turma.findFirst({
+          where: {
+            id: oferta.turma.id,
+            instituicaoId: aluno.instituicaoId,
+            ativa: true,
+            statusTurma: {
+              in: ["AGUARDANDO", "A_INICIAR", "ATIVA"]
+            }
           },
-          {
-            status: 409,
-          },
+          select: {
+            capacidadeMaxima: true
+          }
+        });
+
+        if (!turmaAtualizada) {
+          throw new Error(
+            "VAGAS_ACADEMICAS_INDISPONIVEIS"
+          );
+        }
+
+        const vagas = calcularVagasAcademicas(
+          turmaAtualizada.capacidadeMaxima,
+          ocupantes,
+          aluno.id
         );
+
+        if (vagas !== null && vagas <= 0 &&
+            !ocupantes.has(aluno.id)) {
+          throw new Error("VAGAS_ACADEMICAS_INDISPONIVEIS");
+        }
       }
     }
+
+    await verificarCapacidade(prisma);
 
     for (
       let indiceA = 0;
@@ -2617,6 +2658,9 @@ export async function POST(
     const rematriculaSalva =
       await prisma.$transaction(
         async (tx) => {
+          await travarTurmasRematricula(tx);
+          await verificarCapacidade(tx);
+
           let rematriculaId:
             number;
 
@@ -2781,6 +2825,7 @@ export async function POST(
             },
           );
         },
+      { isolationLevel: "Serializable" },
       );
 
     if (acao === "ENVIAR") {
@@ -2842,8 +2887,37 @@ export async function POST(
         rematriculaSalva,
     });
   } catch (error) {
+    if (
+      error instanceof Error &&
+      [
+        "VAGAS_ACADEMICAS_INDISPONIVEIS",
+        "OCUPACAO_ACADEMICA_INCONSISTENTE",
+        "RESERVA_ACADEMICA_INCONSISTENTE",
+        "ETAPA_DA_RESERVA_INCONSISTENTE"
+      ].includes(error.message)
+    ) {
+      return NextResponse.json(
+        { error: error.message },
+        { status: 409 }
+      );
+    }
+
+    if (
+      typeof error === "object" &&
+      error !== null &&
+      "code" in error &&
+      error.code === "P2034"
+    ) {
+      return NextResponse.json(
+        {
+          error: "As vagas foram atualizadas. Tente novamente."
+        },
+        { status: 409 }
+      );
+    }
+
     console.error(
-      "Erro ao salvar rematrícula:",
+      "Erro ao salvar rematr?cula:",
       error,
     );
 

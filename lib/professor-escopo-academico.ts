@@ -1,6 +1,8 @@
 import type { Prisma } from "@prisma/client";
 
 import { prisma } from "@/lib/prisma";
+import { etapaDaOferta } from "@/lib/academico/organizacao";
+import { ofertaDisponivelParaConsulta } from "@/lib/academico/escopo-etapas-turma";
 
 export type ParTurmaDisciplinaProfessor = {
   turmaId: number;
@@ -133,15 +135,63 @@ export async function obterParesTurmaDisciplinaProfessor(
     select: {
       turmaId: true,
       disciplinaId: true,
+      turmaSemestreId: true,
+      turma: {
+        select: {
+          instituicaoId: true,
+          organizacaoCurricular: true,
+          etapaNumero: true,
+          semestre: true,
+        },
+      },
+      turmaSemestre: {
+        select: {
+          instituicaoId: true,
+          turmaId: true,
+          numero: true,
+          organizacaoCurricular: true,
+        },
+      },
     },
   });
 
   const pares = new Map<string, ParTurmaDisciplinaProfessor>();
 
   for (const item of itens) {
+    if (item.turma.instituicaoId !== parametros.instituicaoId) {
+      continue;
+    }
+
+    const etapaAtual = etapaDaOferta(item.turma);
+    const etapaVinculada = item.turmaSemestre;
+
+    if (item.turmaSemestreId != null) {
+      if (
+        !etapaVinculada ||
+        etapaVinculada.instituicaoId !== parametros.instituicaoId ||
+        etapaVinculada.turmaId !== item.turmaId ||
+        etapaVinculada.organizacaoCurricular !== item.turma.organizacaoCurricular ||
+        etapaAtual === null ||
+        !Number.isSafeInteger(etapaVinculada.numero) ||
+        etapaVinculada.numero <= 0
+      ) {
+        continue;
+      }
+    }
+
+    if (!ofertaDisponivelParaConsulta(
+      etapaAtual,
+      etapaVinculada?.numero
+    )) {
+      continue;
+    }
+
     pares.set(
       `${item.turmaId}:${item.disciplinaId}`,
-      item
+      {
+        turmaId: item.turmaId,
+        disciplinaId: item.disciplinaId,
+      }
     );
   }
 
@@ -155,4 +205,30 @@ export function criarFiltroParesTurmaDisciplina(
     turmaId: par.turmaId,
     disciplinaId: par.disciplinaId,
   }));
+}
+
+export async function montarFiltroEscopoDocenteProtegido(
+  parametros: ParametrosEscopoProfessor
+): Promise<Prisma.TurmaDisciplinaWhereInput> {
+  const pares = await obterParesTurmaDisciplinaProfessor(
+    parametros
+  );
+
+  if (pares.length === 0) {
+    return {
+      instituicaoId: parametros.instituicaoId,
+      id: { in: [] },
+    };
+  }
+
+  return {
+    instituicaoId: parametros.instituicaoId,
+    turma: {
+      instituicaoId: parametros.instituicaoId,
+    },
+    disciplina: {
+      instituicaoId: parametros.instituicaoId,
+    },
+    OR: criarFiltroParesTurmaDisciplina(pares),
+  };
 }

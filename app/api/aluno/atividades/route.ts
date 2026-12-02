@@ -1,3 +1,4 @@
+import { filtrarVinculosAcademicosAluno } from "@/lib/academico/escopo-aluno";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getAuth, assertAluno } from "@/lib/auth/getAuth";
@@ -35,18 +36,43 @@ export async function GET(_req: NextRequest) {
         },
       select: {
         itens: {
+          where: {
+            instituicaoId: auth.instituicaoId,
+          },
           select: {
             turmaId: true,
+            disciplinaId: true,
           },
         },
       },
     });
 
-    const turmaIds = matriculas.flatMap((m) => m.itens.map((i) => i.turmaId));
+    const vinculosAutorizados =
+      await filtrarVinculosAcademicosAluno(
+        prisma,
+        auth.instituicaoId,
+        matriculas.flatMap(m => m.itens)
+      );
+
+    const turmaIds = Array.from(new Set(
+      vinculosAutorizados.map(item => item.turmaId)
+    ));
+
+    const filtroAtividades = [
+      ...vinculosAutorizados.map(item => ({
+        turmaId: item.turmaId,
+        disciplinaId: item.disciplinaId,
+      })),
+      {
+        turmaId: { in: turmaIds },
+        disciplinaId: null,
+      },
+    ];
 
     const atividades = await prisma.atividade.findMany({
       where: {
         instituicaoId: auth.instituicaoId,
+        OR: filtroAtividades,
         turmaId: { in: turmaIds },
       },
       include: {

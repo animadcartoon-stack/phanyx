@@ -8,6 +8,8 @@ import { useTranslations } from "next-intl";
 
 interface Curso {
   organizacaoCurricular?: string;
+  matriculaDiretaTurma?: boolean;
+  quantidadeSemestres?: number | null;
   id: number;
   nome: string;
 }
@@ -44,6 +46,7 @@ function AdminDisciplinasPage() {
   const searchParams = useSearchParams();
   const ta = useTranslations("AcademicStructure");
   const t = useTranslations("AdminSubjects");
+  const tg = useTranslations("CurriculumLink");
 
   const [disciplinas, setDisciplinas] = useState<Disciplina[]>([]);
   const [cursos, setCursos] = useState<Curso[]>([]);
@@ -51,6 +54,8 @@ function AdminDisciplinasPage() {
   const [mostrarForm, setMostrarForm] = useState(false);
   const [nome, setNome] = useState("");
   const [cursoId, setCursoId] = useState<string>("");
+  const [semestre, setSemestre] = useState("");
+  const [vincularGrade, setVincularGrade] = useState(true);
   const [professorId, setProfessorId] = useState<string>("");
   const [busca, setBusca] = useState("");
   const [cursosAbertos, setCursosAbertos] = useState<Record<string, boolean>>({});
@@ -105,6 +110,21 @@ function AdminDisciplinasPage() {
     }
   }
 
+
+  const cursoGrade = cursos.find(c => c.id === Number(cursoId));
+  const cursoSemestral = Boolean(
+    cursoGrade &&
+    cursoGrade.organizacaoCurricular === "SEMESTRAL" &&
+    !cursoGrade.matriculaDiretaTurma
+  );
+  const etapaValida = Boolean(
+    cursoSemestral &&
+    Number.isInteger(Number(semestre)) &&
+    Number(semestre) > 0 &&
+    (!cursoGrade?.quantidadeSemestres ||
+      Number(semestre) <= cursoGrade.quantidadeSemestres)
+  );
+
   async function handleCriarDisciplina(e: React.FormEvent) {
     e.preventDefault();
 
@@ -118,6 +138,8 @@ function AdminDisciplinasPage() {
         body: JSON.stringify({
           nome,
           cursoId: cursoId ? Number(cursoId) : null,
+          semestre: cursoSemestral && semestre ? Number(semestre) : null,
+          vincularGrade: etapaValida && vincularGrade,
           professorId: professorId ? Number(professorId) : null,
         }),
       });
@@ -131,6 +153,8 @@ function AdminDisciplinasPage() {
 
       setNome("");
       setCursoId("");
+      setSemestre("");
+      setVincularGrade(true);
       setProfessorId("");
       setMostrarForm(false);
       await carregarDados();
@@ -276,7 +300,11 @@ function AdminDisciplinasPage() {
 
             <select
               value={cursoId}
-              onChange={(e) => setCursoId(e.target.value)}
+              onChange={(e) => {
+                setCursoId(e.target.value);
+                setSemestre("");
+                setVincularGrade(true);
+              }}
               className="w-full rounded border p-2"
             >
               <option value="">{t("common.noCourse")}</option>
@@ -286,6 +314,46 @@ function AdminDisciplinasPage() {
                 </option>
               ))}
             </select>
+
+
+            {cursoSemestral && (
+              <div>
+                <label className="mb-1 block text-sm font-medium">
+                  {tg("semester")}
+                </label>
+                <input
+                  type="number"
+                  min="1"
+                  step="1"
+                  max={cursoGrade?.quantidadeSemestres || undefined}
+                  value={semestre}
+                  onChange={e => setSemestre(e.target.value)}
+                  className="w-full rounded border p-2"
+                />
+              </div>
+            )}
+
+            {etapaValida && (
+              <div className="rounded-xl border border-slate-300 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-900">
+                <label className="flex cursor-pointer items-start gap-3">
+                  <input
+                    type="checkbox"
+                    checked={vincularGrade}
+                    onChange={e => setVincularGrade(e.target.checked)}
+                    className="mt-1"
+                  />
+                  <span className="font-medium">
+                    {tg("label")}
+                  </span>
+                </label>
+                <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
+                  {tg("description")}
+                </p>
+                <p className="mt-2 text-xs text-slate-600 dark:text-slate-400">
+                  {tg("preservation")}
+                </p>
+              </div>
+            )}
 
             <select
               value={professorId}

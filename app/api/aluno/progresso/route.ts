@@ -1,3 +1,4 @@
+import { filtrarVinculosAcademicosAluno } from "@/lib/academico/escopo-aluno";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getAuth, assertAluno } from "@/lib/auth/getAuth";
@@ -227,8 +228,19 @@ export async function GET(req: NextRequest) {
       });
     }
 
+    const vinculosVisiveis =
+      await filtrarVinculosAcademicosAluno(
+        prisma,
+        auth.instituicaoId,
+        vinculosOperacionais
+      );
+
+    if (vinculosVisiveis.length === 0) {
+      return NextResponse.json({ progresso: [] });
+    }
+
     const paresVinculo =
-      vinculosOperacionais.map(
+      vinculosVisiveis.map(
         (item) => ({
           turmaId:
             item.turmaId,

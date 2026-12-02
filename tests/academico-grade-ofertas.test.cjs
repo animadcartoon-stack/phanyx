@@ -271,3 +271,453 @@ test('snapshot de contrato e oferta derivada protegem retirada da última discip
 test('horário geral inalterado permite renomear turma com histórico sem regravar horários',async()=>{reset();tables.offers=[];tables.hours=[];tables.ownHours=geral().map(h=>({...h,turmaId:31,instituicaoId:10,ativo:true}));tables.history=[{model:'matricula',instituicaoId:10,turmaId:31}];const res=await classDetail.PUT(req({nome:'Novo nome',disciplinaIds:[],horariosTurma:geral()}),ctx(31));assert.equal(res.status,200);assert.equal(calls.some(c=>c[0].startsWith('own.')),false);});
 test('alterar horário geral com matrícula anterior é bloqueado atomicamente',async()=>{reset();tables.offers=[];tables.hours=[];tables.ownHours=geral().map(h=>({...h,turmaId:31,instituicaoId:10,ativo:true}));tables.history=[{model:'matricula',instituicaoId:10,turmaId:31}];const before=structuredClone(tables);await expectCode(classDetail.PUT(req({nome:'Não salvar',disciplinaIds:[],horariosTurma:geral('10:00','11:40')}),ctx(31)),'OFERTA_COM_HISTORICO',409);assert.deepEqual(tables,before);});
 test('edição não atravessa instituição nem usa a rota legada para contornar edição de avulso',async()=>{reset();const before=structuredClone(tables);assert.equal((await classDetail.PUT(req({disciplinaIds:[],horariosTurma:geral()}),ctx(39))).status,404);assert.deepEqual(tables,before);tables.courses[0].matriculaDiretaTurma=true;await expectCode(classDetail.PUT(req({disciplinaIds:[],horariosTurma:geral()}),ctx(31)),'VINCULO_INVALIDO');assert.equal(tables.ownHours.length,0);});
+
+test("turma curricular sem professor geral aceita professores individuais por disciplina", async () => {
+  reset();
+
+  const res = await classApi.POST(req(newClass({
+    professorId: null,
+    disciplinaIds: [11, 12],
+    professoresPorDisciplina: {
+      11: 41,
+      12: 42
+    }
+  })));
+
+  assert.equal(
+    res.status,
+    200,
+    JSON.stringify(await res.clone().json())
+  );
+
+  const turma = tables.classes.find(
+    t => t.nome === "Nova turma"
+  );
+
+  assert.ok(turma);
+  assert.equal(turma.professorId, null);
+
+  const ofertas = tables.offers.filter(
+    o => o.turmaId === turma.id
+  );
+
+  assert.equal(ofertas.length, 2);
+
+  assert.equal(
+    ofertas.find(o => o.disciplinaId === 11).professorId,
+    41
+  );
+
+  assert.equal(
+    ofertas.find(o => o.disciplinaId === 12).professorId,
+    42
+  );
+
+  assert.ok(ofertas[0].turmaSemestreId);
+  assert.equal(
+    ofertas[0].turmaSemestreId,
+    ofertas[1].turmaSemestreId
+  );
+});
+
+
+const progressao = require("../lib/academico/progressao-turma.ts");
+
+function fixtureProgressao() {
+  reset();
+
+  const curso = tables.courses.find(c => c.id === 1);
+
+  Object.assign(curso, {
+    ativo: true,
+    excluidoEm: null,
+    organizacaoCurricular: "SEMESTRAL",
+    quantidadeSemestres: 6,
+    quantidadeEtapas: 6,
+    matriculaDiretaTurma: false
+  });
+
+  curso.semestres = [
+    {
+      numero: 1,
+      organizacaoCurricular: "SEMESTRAL",
+      disciplinas: [{disciplinaId: 11}]
+    },
+    {
+      numero: 2,
+      organizacaoCurricular: "SEMESTRAL",
+      disciplinas: [
+        {disciplinaId: 12},
+        {disciplinaId: 13}
+      ]
+    }
+  ];
+
+  const turma = tables.classes.find(t => t.id === 31);
+
+  Object.assign(turma, {
+    ativa: true,
+    organizacaoCurricular: "SEMESTRAL",
+    etapaNumero: 1,
+    semestre: "1"
+  });
+
+  tables.stages[0].organizacaoCurricular = "SEMESTRAL";
+
+  tables.curriculum = [{
+    id: 102,
+    cursoId: 1,
+    instituicaoId: 10,
+    numero: 2,
+    organizacaoCurricular: "SEMESTRAL",
+    disciplinas: [
+      {disciplinaId: 12},
+      {disciplinaId: 13}
+    ]
+  }];
+
+  tables.history = [
+    {
+      model: "aula",
+      instituicaoId: 10,
+      turmaId: 31,
+      disciplinaId: 11
+    },
+    {
+      model: "nota",
+      instituicaoId: 10,
+      turmaId: 31,
+      disciplinaId: 11
+    }
+  ];
+
+  const tx = {
+    ...db,
+    turma: {
+      ...db.turma,
+      findFirst: async ({where}) => {
+        const row = tables.classes.find(
+          t => match(t, where)
+        );
+
+        if (!row) return null;
+
+        return {
+          ...row,
+          curso: tables.courses.find(
+            c => c.id === row.cursoId
+          ),
+          semestres: tables.stages.filter(
+            s => s.turmaId === row.id &&
+              s.instituicaoId === row.instituicaoId
+          ),
+          disciplinas: tables.offers.filter(
+            o => o.turmaId === row.id &&
+              o.instituicaoId === row.instituicaoId
+          )
+        };
+      }
+    },
+    cursoSemestre: model("curriculum")
+  };
+
+  return tx;
+}
+
+const prepararEtapaTeste = tx =>
+  progressao.prepararProximaEtapa(
+    tx, 10, 31, {
+      disciplinaIds: [12, 13],
+      professoresPorDisciplina: {
+        12: 41,
+        13: 42
+      }
+    }
+  );
+
+test("progressao preserva turma e historico anterior", async () => {
+  const tx = fixtureProgressao();
+
+  const antes = structuredClone({
+    turma: tables.classes[0],
+    oferta: tables.offers[0],
+    horarios: tables.hours,
+    historico: tables.history,
+    etapa: tables.stages[0]
+  });
+
+  const resultado = await prepararEtapaTeste(tx);
+
+  assert.equal(resultado.turmaId, 31);
+  assert.equal(resultado.etapaAnterior, 1);
+  assert.equal(resultado.etapaPreparada, 2);
+  assert.equal(resultado.disciplinasCriadas, 2);
+
+  assert.deepEqual(tables.classes[0], antes.turma);
+  assert.deepEqual(tables.offers[0], antes.oferta);
+  assert.deepEqual(tables.hours, antes.horarios);
+  assert.deepEqual(tables.history, antes.historico);
+  assert.deepEqual(tables.stages[0], antes.etapa);
+
+  assert.equal(tables.classes.length, 3);
+  assert.equal(tables.stages.length, 2);
+  assert.equal(tables.offers.length, 3);
+});
+
+test("progressao cria professores individuais na nova etapa", async () => {
+  const tx = fixtureProgressao();
+  const resultado = await prepararEtapaTeste(tx);
+
+  const novas = tables.offers.filter(
+    o => o.turmaSemestreId === resultado.turmaSemestreId
+  );
+
+  assert.equal(novas.length, 2);
+
+  assert.equal(
+    novas.find(o => o.disciplinaId === 12).professorId,
+    41
+  );
+
+  assert.equal(
+    novas.find(o => o.disciplinaId === 13).professorId,
+    42
+  );
+
+  assert.ok(novas.every(o => o.status === "A_INICIAR"));
+});
+
+test("progressao nao duplica etapa preparada", async () => {
+  const tx = fixtureProgressao();
+
+  await prepararEtapaTeste(tx);
+
+  const antes = structuredClone(tables);
+
+  await assert.rejects(
+    prepararEtapaTeste(tx),
+    {codigo: "DADOS_ALTERADOS"}
+  );
+
+  assert.deepEqual(tables, antes);
+});
+
+test("progressao rejeita turma de outra instituicao", async () => {
+  const tx = fixtureProgressao();
+
+  await assert.rejects(
+    progressao.prepararProximaEtapa(
+      tx, 20, 31, {disciplinaIds: [12]}
+    ),
+    {codigo: "TURMA_INVALIDA"}
+  );
+});
+
+test("progressao rejeita disciplina fora da grade", async () => {
+  const tx = fixtureProgressao();
+
+  await assert.rejects(
+    progressao.prepararProximaEtapa(
+      tx, 10, 31, {disciplinaIds: [91]}
+    ),
+    {codigo: "DISCIPLINAS_INVALIDAS"}
+  );
+
+  assert.equal(tables.stages.length, 1);
+});
+
+test("progressao rejeita professor de outra instituicao", async () => {
+  const tx = fixtureProgressao();
+
+  await assert.rejects(
+    progressao.prepararProximaEtapa(
+      tx, 10, 31, {
+        disciplinaIds: [12],
+        professoresPorDisciplina: {12: 49}
+      }
+    ),
+    {codigo: "PROFESSOR_INVALIDO"}
+  );
+
+  assert.equal(tables.stages.length, 1);
+});
+
+test("progressao rejeita repeticao de oferta anterior", async () => {
+  const tx = fixtureProgressao();
+
+  await assert.rejects(
+    progressao.prepararProximaEtapa(
+      tx, 10, 31, {disciplinaIds: [11]}
+    ),
+    {codigo: "GRADE_INCOMPATIVEL"}
+  );
+
+  assert.equal(tables.offers.length, 1);
+});
+
+test("progressao rejeita curso avulso", async () => {
+  const tx = fixtureProgressao();
+
+  tables.courses[0].matriculaDiretaTurma = true;
+
+  await assert.rejects(
+    prepararEtapaTeste(tx),
+    {codigo: "GRADE_INCOMPATIVEL"}
+  );
+});
+
+test("progressao rejeita etapa sem grade curricular", async () => {
+  const tx = fixtureProgressao();
+
+  tables.curriculum[0].disciplinas = [];
+
+  await assert.rejects(
+    prepararEtapaTeste(tx),
+    {codigo: "GRADE_INCOMPATIVEL"}
+  );
+
+  assert.equal(tables.stages.length, 1);
+});
+
+
+test("progressao grava datas e horarios sem alterar ofertas anteriores", async () => {
+  const tx = fixtureProgressao();
+  const ofertaAnterior = structuredClone(tables.offers[0]);
+  const horarioAnterior = structuredClone(tables.hours[0]);
+
+  const resultado = await progressao.prepararProximaEtapa(
+    tx, 10, 31, {
+      disciplinaIds: [12, 13],
+      professoresPorDisciplina: {12: 41, 13: 42},
+      dataInicio: "2027-07-01",
+      dataFim: "2027-12-15",
+      horariosPorDisciplina: {
+        12: [{
+          diaSemana: 1,
+          horaInicio: "19:00",
+          horaFim: "20:30"
+        }],
+        13: [{
+          diaSemana: 1,
+          horaInicio: "20:30",
+          horaFim: "22:00"
+        }]
+      }
+    }
+  );
+
+  const etapa = tables.stages.find(
+    s => s.id === resultado.turmaSemestreId
+  );
+
+  assert.equal(
+    etapa.dataInicio.toISOString(),
+    "2027-07-01T00:00:00.000Z"
+  );
+
+  assert.equal(
+    etapa.dataFim.toISOString(),
+    "2027-12-15T00:00:00.000Z"
+  );
+
+  assert.deepEqual(tables.offers[0], ofertaAnterior);
+  assert.deepEqual(tables.hours[0], horarioAnterior);
+
+  const novas = tables.offers.filter(
+    o => o.turmaSemestreId === etapa.id
+  );
+
+  assert.equal(novas.length, 2);
+
+  for (const oferta of novas) {
+    assert.equal(
+      tables.hours.filter(
+        h => h.turmaDisciplinaId === oferta.id
+      ).length,
+      1
+    );
+  }
+});
+
+test("progressao rejeita datas invertidas sem gravar", async () => {
+  const tx = fixtureProgressao();
+  const antes = structuredClone(tables);
+
+  await assert.rejects(
+    progressao.prepararProximaEtapa(
+      tx, 10, 31, {
+        disciplinaIds: [12, 13],
+        dataInicio: "2027-12-15",
+        dataFim: "2027-07-01"
+      }
+    ),
+    {codigo: "VINCULO_INVALIDO"}
+  );
+
+  assert.deepEqual(tables, antes);
+});
+
+test("progressao rejeita datas inexistentes", () => {
+  for (const data of [
+    "2027-02-30",
+    "2027-13-01",
+    "01/07/2027",
+    "invalida"
+  ]) {
+    assert.throws(
+      () => progressao.dataProgressao(data),
+      {codigo: "VINCULO_INVALIDO"}
+    );
+  }
+});
+
+test("progressao rejeita sobreposicao entre disciplinas", async () => {
+  const tx = fixtureProgressao();
+  const antes = structuredClone(tables);
+
+  await assert.rejects(
+    progressao.prepararProximaEtapa(
+      tx, 10, 31, {
+        disciplinaIds: [12, 13],
+        horariosPorDisciplina: {
+          12: [{
+            diaSemana: 1,
+            horaInicio: "19:00",
+            horaFim: "20:30"
+          }],
+          13: [{
+            diaSemana: 1,
+            horaInicio: "20:00",
+            horaFim: "21:30"
+          }]
+        }
+      }
+    ),
+    {codigo: "VINCULO_INVALIDO"}
+  );
+
+  assert.deepEqual(tables, antes);
+});
+
+test("progressao rejeita horario invertido", async () => {
+  const tx = fixtureProgressao();
+  const antes = structuredClone(tables);
+
+  await assert.rejects(
+    progressao.prepararProximaEtapa(
+      tx, 10, 31, {
+        disciplinaIds: [12],
+        horariosPorDisciplina: {
+          12: [{
+            diaSemana: 1,
+            horaInicio: "20:30",
+            horaFim: "19:00"
+          }]
+        }
+      }
+    ),
+    {codigo: "VINCULO_INVALIDO"}
+  );
+
+  assert.deepEqual(tables, antes);
+});
