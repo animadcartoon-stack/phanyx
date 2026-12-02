@@ -1,7 +1,16 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
+
+type Opcao = { id: number; nome: string };
+type OpcaoTurmaDisciplina = { turma: Opcao; disciplina: Opcao | null };
+type OpcoesAulas = {
+  comAulas: OpcaoTurmaDisciplina[];
+  ofertas: OpcaoTurmaDisciplina[];
+};
 
 type AulaProfessor = {
   id: number;
@@ -53,49 +62,125 @@ type VisualizacaoAulas = "cards" | "lista";
 
 export default function ProfessorAulasPage() {
   const t = useTranslations("ProfessorLessons");
-  const locale = useLocale();
 
-  const [aulas, setAulas] = useState<AulaProfessor[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [erro, setErro] = useState("");
+  return (
+    <Suspense fallback={<p role="status" className="p-5">{t("loading")}</p>}>
+      <ListaAulasProfessor />
+    </Suspense>
+  );
+}
+
+function ListaAulasProfessor() {
+  const t = useTranslations("ProfessorLessons");
+  const locale = useLocale();
+  const router = useRouter();
+  const searchParams = useSearchParams();
+
+  const [opcoes, setOpcoes] = useState<OpcoesAulas | null>(null);
+  const [erroOpcoes, setErroOpcoes] = useState("");
+  const [resultado, setResultado] = useState<{
+    filtro: string;
+    aulas: AulaProfessor[];
+    erro?: string;
+  }>();
 
   const [ordenacao, setOrdenacao] =
 
     useState<OrdenacaoAulas>("ordemAsc");
   const [visualizacao, setVisualizacao] =
     useState<VisualizacaoAulas>("cards");
-  useEffect(() => {
-    async function carregar() {
-      try {
-        setLoading(true);
-        setErro("");
 
-        const res = await fetch("/api/professor/aulas", {
+  useEffect(() => {
+    const controller = new AbortController();
+
+    async function carregarOpcoes() {
+      try {
+        const res = await fetch("/api/professor/aulas?opcoes=1", {
           credentials: "include",
           cache: "no-store",
+          signal: controller.signal,
         });
-
-        const json = await res.json();
-
-        if (!res.ok) {
-          throw new Error(json?.error || t("errorLoad"));
+        if (!res.ok) throw new Error();
+        const dados: OpcoesAulas = await res.json();
+        if (!controller.signal.aborted) {
+          setOpcoes(dados);
+          setErroOpcoes("");
         }
-
-        const lista = Array.isArray(json)
-          ? json
-          : json.aulas || json.items || [];
-
-        setAulas(lista);
-      } catch (e: any) {
-        setErro(e?.message || t("errorLoad"));
-        setAulas([]);
-      } finally {
-        setLoading(false);
+      } catch {
+        if (!controller.signal.aborted) setErroOpcoes(t("errorLoad"));
       }
     }
 
-    carregar();
+    void carregarOpcoes();
+    return () => controller.abort();
   }, [t]);
+
+  const ordenarOpcoes = (itens: Opcao[]) =>
+    Array.from(new Map(itens.map((item) => [item.id, item])).values())
+      .sort((a, b) => a.nome.localeCompare(b.nome, locale, { numeric: true }));
+
+  const pares = opcoes ? [...opcoes.ofertas, ...opcoes.comAulas] : [];
+  const disciplinas = ordenarOpcoes(pares.flatMap(({ disciplina }) => disciplina ? [disciplina] : []));
+  const disciplinaParam = searchParams.get("disciplinaId");
+  const disciplinaId = disciplinas.find(({ id }) => String(id) === disciplinaParam)?.id;
+  const turmas = ordenarOpcoes(pares.filter(({ disciplina }) => disciplina?.id === disciplinaId)
+    .map(({ turma }) => turma));
+  const turmaParam = searchParams.get("turmaId");
+  const turmaId = turmas.find(({ id }) => String(id) === turmaParam)?.id;
+  const turmasParaCriar = ordenarOpcoes((opcoes?.ofertas ?? [])
+    .filter(({ disciplina }) => disciplina?.id === disciplinaId)
+    .map(({ turma }) => turma));
+  const turmaParaCriar = turmaId
+    ? turmasParaCriar.find(({ id }) => id === turmaId)
+    : turmasParaCriar.length === 1 ? turmasParaCriar[0] : undefined;
+  const filtro = disciplinaId
+    ? `disciplinaId=${disciplinaId}${turmaId ? `&turmaId=${turmaId}` : ""}`
+    : "";
+  const contextoInvalido = Boolean(opcoes && (
+    (disciplinaParam !== null && !disciplinaId) ||
+    (turmaParam !== null && !turmaId)
+  ));
+
+  useEffect(() => {
+    if (!filtro || contextoInvalido) return;
+
+    const controller = new AbortController();
+
+    async function carregarAulas() {
+      try {
+        const res = await fetch(`/api/professor/aulas?${filtro}`, {
+          credentials: "include",
+          cache: "no-store",
+          signal: controller.signal,
+        });
+        if (!res.ok) throw new Error();
+        const dados: { aulas: AulaProfessor[] } = await res.json();
+        if (!controller.signal.aborted) setResultado({ filtro, aulas: dados.aulas });
+      } catch {
+        if (!controller.signal.aborted) setResultado({ filtro, aulas: [], erro: t("errorLoad") });
+      }
+    }
+
+    void carregarAulas();
+    return () => controller.abort();
+  }, [contextoInvalido, filtro, t]);
+
+  const resultadoAtual = !contextoInvalido && resultado?.filtro === filtro ? resultado : undefined;
+  const aulas = resultadoAtual?.aulas ?? [];
+  const loading = (!opcoes && !erroOpcoes) || Boolean(filtro && !contextoInvalido && !resultadoAtual);
+  const erro = erroOpcoes || resultadoAtual?.erro;
+  const rotuloNovaAula = t("newLesson");
+  const classeAcaoNovaAula =
+    "inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl px-4 py-2.5 text-sm font-bold";
+  const classeFiltro =
+    "min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 disabled:opacity-60 dark:border-slate-600 dark:bg-slate-900 dark:text-white";
+
+  function selecionar(disciplina: string, turma = "") {
+    const params = new URLSearchParams();
+    if (disciplina) params.set("disciplinaId", disciplina);
+    if (turma) params.set("turmaId", turma);
+    router.replace(params.size ? `/professor/aulas?${params}` : "/professor/aulas", { scroll: false });
+  }
 
   const aulasOrdenadas = [...aulas].sort((a, b) => {
     const tituloA = (a.titulo || a.nome || "").trim();
@@ -215,35 +300,90 @@ export default function ProfessorAulasPage() {
 
   return (
     <main className="space-y-5 px-1 py-2 text-slate-900 sm:px-0">
-      <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-        <p className="text-xs font-bold uppercase tracking-[0.18em] text-blue-700">
+      <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-900 sm:p-6">
+        <p className="text-xs font-bold uppercase tracking-[0.18em] text-blue-700 dark:text-blue-400">
           {t("eyebrow")}
         </p>
 
-        <h1 className="mt-2 text-2xl font-black text-slate-900">
+        <h1 className="mt-2 text-2xl font-black text-slate-900 dark:text-white">
           {t("title")}
         </h1>
 
-        <p className="mt-2 text-sm leading-6 text-slate-500">
+        <p className="mt-2 text-sm leading-6 text-slate-500 dark:text-slate-400">
           {t("description")}
         </p>
+
+        <div className="mt-5 flex flex-col gap-3 md:flex-row md:items-end">
+          <label className="min-w-0 flex-1 space-y-1 text-sm font-semibold dark:text-slate-200">
+            <span>{t("subject")}</span>
+            <select
+              value={disciplinaId ?? ""}
+              onChange={(event) => selecionar(event.target.value)}
+              disabled={disciplinas.length === 0}
+              className={classeFiltro}
+            >
+              <option value="">{t("selectSubject")}</option>
+              {disciplinas.map(({ id, nome }) => <option key={id} value={id}>{nome}</option>)}
+            </select>
+          </label>
+
+          <label className="min-w-0 flex-1 space-y-1 text-sm font-semibold dark:text-slate-200">
+            <span>{t("class")}</span>
+            <select
+              value={turmaId ?? ""}
+              onChange={(event) => selecionar(String(disciplinaId), event.target.value)}
+              disabled={!disciplinaId}
+              className={classeFiltro}
+            >
+              <option value="">{t("allClasses")}</option>
+              {turmas.map(({ id, nome }) => <option key={id} value={id}>{nome}</option>)}
+            </select>
+          </label>
+
+          {disciplinaId && turmaParaCriar && !contextoInvalido ? (
+            <Link
+              href={`/professor/turmas/${turmaParaCriar.id}/aulas?disciplinaId=${disciplinaId}&origem=materiais#nova-aula`}
+              className={`${classeAcaoNovaAula} bg-blue-600 text-white hover:bg-blue-700`}
+            >
+              {rotuloNovaAula}
+            </Link>
+          ) : (
+            <button
+              type="button"
+              disabled
+              className={`${classeAcaoNovaAula} bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400`}
+            >
+              {rotuloNovaAula}
+            </button>
+          )}
+        </div>
+        {contextoInvalido && (
+          <p role="status" className="mt-3 text-sm text-slate-600 dark:text-slate-300">
+            {t("contextUnavailable")}
+          </p>
+        )}
+        {disciplinaId && !turmaParaCriar && !contextoInvalido && (
+          <p className="mt-3 text-sm text-slate-600 dark:text-slate-300">
+            {t(!turmaId && turmasParaCriar.length > 1 ? "selectClassToCreate" : "classUnavailableToCreate")}
+          </p>
+        )}
       </section>
 
       {loading && (
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 text-sm text-slate-500 shadow-sm">
+        <div role="status" className="rounded-2xl border border-slate-200 bg-white p-5 text-sm text-slate-500 shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300">
           {t("loading")}
         </div>
       )}
 
       {!loading && erro && (
-        <div className="rounded-2xl border border-red-200 bg-red-50 p-5 text-sm text-red-700 shadow-sm">
+        <div role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-5 text-sm text-red-700 shadow-sm dark:border-red-800 dark:bg-red-950/30 dark:text-red-300">
           {erro}
         </div>
       )}
 
-      {!loading && !erro && aulas.length === 0 && (
-        <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-6 text-sm text-slate-500 shadow-sm">
-          {t("empty")}
+      {!loading && !erro && !contextoInvalido && aulas.length === 0 && (
+        <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-6 text-sm text-slate-500 shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300">
+          {t(disciplinaId ? "emptySubject" : disciplinas.length ? "chooseSubject" : "empty")}
         </div>
       )}
 
@@ -435,38 +575,25 @@ export default function ProfessorAulasPage() {
                   </p>
                 </div>
 
-                <a
+                <Link
                   href={`/professor/aulas/${aula.id}/materiais/novo`}
-                  className="inline-flex shrink-0 items-center justify-center rounded-lg bg-blue-600 px-3 py-2 text-xs font-bold text-white transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500/30"
+                  prefetch={false}
+                  aria-label={t("manageLessonMaterials", { title: aula.titulo || aula.nome || t("untitled") })}
+                  className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg px-2 py-2 text-xs font-bold text-blue-700 hover:underline focus:ring-2 focus:ring-blue-500/50 dark:text-blue-300"
                 >
-                  <span className="hidden sm:inline">
-                    {aula.substituicaoAtiva
-                      ? t("addMaterialAsSubstitute")
-                      : t("addMaterial")}
-                  </span>
-
-                  <span
-                    className="text-base sm:hidden"
-                    aria-hidden="true"
-                  >
-                    +
-                  </span>
-                </a>
+                  {t("materials")}
+                </Link>
               </article>
             ) : (
             <article
               key={aula.id}
-              className={
-                visualizacao === "cards"
-                  ? "rounded-3xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md dark:border-slate-700 dark:bg-slate-900"
-                  : "rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-slate-300 hover:shadow-md dark:border-slate-700 dark:bg-slate-900 dark:hover:border-slate-600"
-              }
+              className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md dark:border-slate-700 dark:bg-slate-900"
             >
               <p className="text-xs font-bold uppercase tracking-[0.16em] text-slate-400">
                 {t("lesson")}
               </p>
 
-              <h2 className="mt-2 text-lg font-black text-slate-900">
+              <h2 className="mt-2 text-lg font-black text-slate-900 dark:text-white">
                 {aula.titulo || aula.nome || t("untitled")}
               </h2>
 
@@ -500,30 +627,30 @@ export default function ProfessorAulasPage() {
                 </div>
               )}
 
-              <div className="mt-4 space-y-2 text-sm leading-6 text-slate-600">
+              <div className="mt-4 space-y-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
                 <p>
-                  <strong className="font-semibold text-slate-800">
+                  <strong className="font-semibold text-slate-800 dark:text-slate-200">
                     {t("subject")}:
                   </strong>{" "}
                   {aula.disciplina?.nome || "-"}
                 </p>
 
                 <p>
-                  <strong className="font-semibold text-slate-800">
+                  <strong className="font-semibold text-slate-800 dark:text-slate-200">
                     {t("class")}:
                   </strong>{" "}
                   {aula.turma?.nome || "-"}
                 </p>
               </div>
 
-              <a
+              <Link
                 href={`/professor/aulas/${aula.id}/materiais/novo`}
-                className="mt-5 inline-flex w-full items-center justify-center rounded-2xl bg-blue-600 px-4 py-3 text-sm font-bold text-white transition hover:bg-blue-700"
+                prefetch={false}
+                aria-label={t("manageLessonMaterials", { title: aula.titulo || aula.nome || t("untitled") })}
+                className="mt-3 inline-flex min-h-11 items-center rounded-lg py-2 text-sm font-bold text-blue-700 hover:underline focus:ring-2 focus:ring-blue-500/50 dark:text-blue-300"
               >
-                {aula.substituicaoAtiva
-                  ? t("addMaterialAsSubstitute")
-                  : t("addMaterial")}
-              </a>
+                {t("materials")}
+              </Link>
             </article>
             )
           )}

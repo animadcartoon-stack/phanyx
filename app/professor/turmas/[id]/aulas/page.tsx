@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import {
   type FormEvent,
   useCallback,
@@ -379,6 +380,8 @@ export default function AulasDaTurmaPage() {
     "ProfessorClassLessons"
   );
   const ta = useTranslations("ProfessorMeetingAttendance");
+  const tm = useTranslations("ProfessorLessons");
+  const veioDosMateriais = searchParams.get("origem") === "materiais";
 
   const turmaIdTexto =
     String(
@@ -1252,6 +1255,12 @@ export default function AulasDaTurmaPage() {
         );
       }
 
+      const novaAulaId = isRecord(data) ? numeroPositivo(data.id) : null;
+      if (veioDosMateriais && novaAulaId) {
+        router.replace(`/professor/aulas/${novaAulaId}/materiais/novo#adicionar-material`);
+        return;
+      }
+
       setTitulo("");
       setDescricao("");
       setDuracaoMin("");
@@ -1310,6 +1319,12 @@ export default function AulasDaTurmaPage() {
             disciplinaId
         )
       : undefined;
+
+  useEffect(() => {
+    if (veioDosMateriais && !loading && disciplinaAtual) {
+      document.getElementById("nova-aula-titulo")?.focus();
+    }
+  }, [disciplinaAtual, loading, veioDosMateriais]);
 
   if (loading) {
     return (
@@ -1427,6 +1442,14 @@ export default function AulasDaTurmaPage() {
             >
               {ta("entry")}
             </button>
+            {disciplinaAtual && (
+              <Link
+                href={`/professor/aulas?disciplinaId=${disciplinaId}&turmaId=${turmaId}`}
+                className="mt-4 inline-flex rounded-xl px-4 py-2.5 text-sm font-bold text-blue-700 hover:underline dark:text-blue-300"
+              >
+                {tm("subjectMaterials")}
+              </Link>
+            )}
             <div className="mt-4 flex flex-wrap gap-3 text-sm">
               <div className="rounded-xl bg-slate-50 px-4 py-2 dark:bg-slate-950">
                 <span className="font-semibold text-slate-500 dark:text-slate-400">
@@ -1525,6 +1548,7 @@ export default function AulasDaTurmaPage() {
           ) : (
             <>
               <form
+                id="nova-aula"
                 onSubmit={
                   handleCriarAula
                 }

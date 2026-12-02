@@ -28,6 +28,7 @@ async function professorPodeAcessarTurmaDisciplina({
       instituicaoId,
       OR: [
         { professorId },
+        { professorId: null, turma: { professorId } },
         { disciplina: { professorId } },
         {
           disciplina: {
