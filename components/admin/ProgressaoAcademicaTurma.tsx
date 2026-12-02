@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useRef } from "react";
-import { useConfirmDialog } from "@/components/providers/ConfirmDialogProvider";
-import { useToast } from "@/components/providers/ToastProvider";
+import { ConfirmDialogProvider, useConfirmDialog } from "@/components/providers/ConfirmDialogProvider";
+import { ToastProvider, useToast } from "@/components/providers/ToastProvider";
 import HorariosDisciplinaTurma from "@/components/admin/HorariosDisciplinaTurma";
 
 type Professor = {
@@ -41,7 +41,17 @@ type Props = {
 const campo =
   "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 dark:border-slate-600 dark:bg-slate-950 dark:text-slate-100";
 
-export default function ProgressaoAcademicaTurma({
+export default function ProgressaoAcademicaTurma(props: Props) {
+  return (
+    <ConfirmDialogProvider>
+      <ToastProvider>
+        <ProgressaoAcademicaTurmaConteudo {...props} />
+      </ToastProvider>
+    </ConfirmDialogProvider>
+  );
+}
+
+function ProgressaoAcademicaTurmaConteudo({
   turmaId,
   etapaPreparada,
   etapas,
