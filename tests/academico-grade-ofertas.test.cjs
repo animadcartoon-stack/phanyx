@@ -721,4 +721,3 @@ test("progressao rejeita horario invertido", async () => {
 
   assert.deepEqual(tables, antes);
 });
-

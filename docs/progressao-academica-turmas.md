@@ -37,3 +37,16 @@ convencional da turma.
 Nao remover ofertas anteriores durante a progressao.
 
 Nao alterar o banco de producao antes da homologacao.
+
+## Condicoes obrigatorias para liberacao
+
+- Manter PHANYX_PROGRESSAO_ACADEMICA desabilitada.
+- Validar o encerramento efetivo das ofertas anteriores.
+- Validar concorrencia real no PostgreSQL de teste.
+- Validar reservas e ofertas compartilhadas.
+- Revisar a protecao de exclusao e edicao de turmas.
+- Validar compatibilidade dos portais existentes.
+- Completar a internacionalizacao dos erros.
+- Homologar em turma dedicada antes da liberacao geral.
+- Nao executar migracoes destrutivas.
+- Nao realizar merge sem validar o isolamento das alteracoes.
