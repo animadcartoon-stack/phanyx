@@ -84,7 +84,8 @@ export async function POST(
         tx,
         user.instituicaoId,
         turmaId,
-        etapa
+        etapa,
+        body.encerrarOfertasAtuais === true
       ),
       {
         isolationLevel: "Serializable"
@@ -130,12 +131,10 @@ export async function POST(
       );
     }
 
-    if (
-      typeof error === "object" &&
-      error !== null &&
-      "code" in error &&
-      error.code === "P2034"
-    ) {
+    const erroBanco = error as { code?: string; meta?: { code?: string } } | null;
+    // O PostgreSQL pode sinalizar a concorrência no SELECT FOR UPDATE.
+    if (erroBanco?.code === "P2034" ||
+        (erroBanco?.code === "P2010" && erroBanco.meta?.code === "40001")) {
       return NextResponse.json(
         { codigo: "PROGRESSAO_CONCORRENTE" },
         { status: 409 }

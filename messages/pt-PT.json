@@ -1,5 +1,8 @@
 {
   "AcademicProgression": {
+    "closeCurrentSubjects": "Concluir também as unidades curriculares em aberto do semestre atual",
+    "confirmActivationClosing": "Confirma a conclusão das unidades curriculares em aberto do semestre atual e a ativação do semestre {number}? Os registos académicos serão preservados.",
+    "currentSubjectsStillOpen": "Há unidades curriculares em aberto no semestre atual. Confirme a sua conclusão antes de ativar o próximo semestre.",
     "title": "Progressão académica",
     "open": "Preparar próxima etapa curricular",
     "close": "Fechar progressão",
