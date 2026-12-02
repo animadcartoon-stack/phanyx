@@ -63,12 +63,14 @@ Esta publicação não conclui a cobertura de todos os procedimentos e não incl
 
 ## Manual prático — aulas, provas e certificados (02/12/2026)
 
-- [x] Main 01592b9 incorporada; alterações restritas ao manual, imagens, documentação e testes.
+- [x] Main d9cbcfe incorporada (PR #271); alterações restritas ao manual, imagens, documentação e testes.
 - [x] 27 guias, 226 passos por idioma, cinco idiomas; URLs anteriores preservadas.
 - [x] 23 testes da ajuda; 30 capturas revisadas, 104 recortes, coordenadas, hash, rotas e sitemap.
 - [x] Lint aprovado; 23 testes da ajuda aprovados na base atual.
-- [x] Typecheck da base 01592b9 concluído com o mesmo tsc --noEmit e heap de 5.120 MB, após falhas de memória nas tentativas anteriores.
-- [ ] Suíte geral integralmente verde: 1.093 aprovados, quatro falhas preexistentes reproduzidas na main e um ignorado. Detalhes em central-ajuda-tutoriais-redacao.md.
+- [x] Typecheck da base d9cbcfe concluído com o mesmo tsc --noEmit e heap de 5.120 MB.
+- [x] Suíte geral: 1.100 aprovados, zero falhas e um ignorado (1.101 testes). O ajuste do carregador de disciplinas veio da main no PR #271; nenhuma asserção foi removida.
 - [ ] Capturas das ações de publicação/encerramento da prova, liberação da nota com data e casos adicionais avançados. Formulários de prova, questões e campos de correção já ilustrados. Não considerar concluída a cobertura visual de todos os procedimentos.
 - [ ] Build/Preview externo e revisão visual em computador/celular dos novos capítulos.
-- [ ] CI aprovado e autorização para merge/publicação desta etapa.
+- [x] Responsável autorizou a publicação desta etapa em 02/12/2026.
+- [ ] CI externo aprovado; envio da branch depende do Git autenticado da responsável (conector sem escrita e Git local sem credenciais).
+- [ ] Merge e deployment Production Ready confirmados; a autorização não substitui a conferência do CI/Preview.

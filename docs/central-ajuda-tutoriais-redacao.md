@@ -1,6 +1,6 @@
 # Manual prático — aulas, provas e certificados
 
-Atualização: 02/12/2026. Integrado à versão de trabalho; **não publicado**.
+Atualização: 02/12/2026. Publicação autorizada; pacote integrado à main `d9cbcfe`, **ainda sem envio/merge em produção**.
 
 ## Conteúdo integrado
 
@@ -23,13 +23,13 @@ Não substituir essas capturas por uma imagem genérica de outro fluxo. Capturas
 
 ## Verificação em 02/12/2026
 
-Base incorporada: `origin/main` em `01592b9` (PR #270). Mudanças do produto entre 25/11 e essa base preservadas.
+Base incorporada: `origin/main` em `d9cbcfe` (PR #271). Mudanças do produto entre 25/11 e essa base preservadas, incluindo a progressão acadêmica e o zoom do editor. O diff desta etapa não altera esses fluxos.
 
 - 23 testes da Central de Ajuda aprovados. A ausência dos capítulos e a orientação incorreta de Nova prova foram reproduzidas antes da correção.
 - 30 arquivos de imagem com hash e dimensões conferidos; retângulos e recortes validados; passos, traduções, rotas e sitemap verificados.
 - A cobertura anterior de 830 versões com prints de navegação foi preservada. As 21 páginas novas acrescentam 105 versões com esse recurso.
-- Lint aprovado com avisos preexistentes. Typecheck aprovado na base final 01592b9: node --max-old-space-size=5120 node_modules/typescript/bin/tsc --noEmit, código zero. As tentativas anteriores com heaps de 6.144/4.096 MB terminaram por memória; o ajuste de heap não altera as verificações do compilador.
-- Suíte geral: 1.093 aprovações, quatro falhas e um teste ignorado (1.098 testes). As quatro falhas reproduzem-se numa worktree limpa de `01592b9`, em `tests/disciplinas-cursos-ativos.test.cjs`: o carregador de teste não resolve `@/lib/academico/vincular-disciplina-grade`. Nenhuma asserção foi removida ou afrouxada.
+- Lint aprovado com avisos preexistentes. Typecheck aprovado na base final d9cbcfe: node --max-old-space-size=5120 node_modules/typescript/bin/tsc --noEmit, código zero. O ajuste de heap não altera as verificações do compilador.
+- Suíte geral final: 1.100 aprovações, zero falhas e um teste ignorado (1.101 testes), com CI=1 e CHROME_EXECUTABLE_PATH apontando para o Chromium de testes local. As quatro falhas antes reproduzidas na base 01592b9 eram do carregador que não resolvia o helper real de grade. A correção entrou pela main no PR #271 e foi preservada; o diff desta etapa não modifica esse teste nem remove asserções.
 - Dependências ausentes no ambiente e executável Chromium foram ajustados somente na instalação local de testes; `package.json` e lock não alterados.
 - Build/Preview externo e conferência visual desta integração ainda pendentes. Não declarar homologação visual por testes de HTML ou coordenadas.
 - Novo acesso administrativo seguro confirmado. Quinze novas capturas feitas com exemplos fictícios e sem salvar, publicar ou emitir. Ao final, o editor foi recarregado: confirmados os quatro campos originais e o rascunho original. Os exemplos temporários foram descartados. Acesso docente confirmado. Seis capturas revisadas mostram formulários de prova/questões e campos fictícios de correção. Nenhuma prova ou questão criada; estado/quantidade original e nota/comentário originais conferidos depois de descartar os exemplos. Candidatos com perfil ou respostas não foram incluídos.
@@ -40,4 +40,6 @@ O menu Baixar do editor de certificados ainda retorna aviso de desenvolvimento n
 
 O ZIP de revisão tem 135 páginas (27 guias × cinco idiomas), os assets necessários e um índice local. Não precisa de login. Os links dos novos capítulos e a troca de idioma abrem arquivos da prévia; outros links e a busca usam o site publicado. Integridade do ZIP e existência dos arquivos/links locais verificadas; isso não substitui o Preview externo.
 
-Envio automático ao GitHub não concluído: Git local sem autenticação e conector com resposta 403, “Resource not accessible by integration”, ao criar a branch. A entrega inclui bundle para envio pelo fluxo PowerShell já utilizado pela responsável.
+Envio automático ao GitHub não concluído: Git local sem autenticação (inclusive no push --dry-run) e conector com resposta 403, “Resource not accessible by integration”, ao criar a branch. A entrega de publicação inclui bundle e script para envio pelo Git autenticado da responsável. Branch: release/manual-pratico-20261202. Não há force push, reset, migração nem gravação de registros de exemplo.
+
+Publicação autorizada pela responsável em 02/12/2026. Depois do envio, conferir o CI externo, o Preview dos novos capítulos em computador e celular e, somente então, mesclar. Confirmar Production Ready e os artigos no domínio oficial antes de declarar a publicação concluída. Reversão por revert do merge desta etapa, sem reversão de banco.
