@@ -1,6 +1,6 @@
 # Revisão didática: aulas, provas e editor de certificados
 
-Base inicial: main 51cb9d9, de 25/11/2026. Em 02/12/2026, incorporada a main f9e2148 e reconferidas as regras abaixo. Trabalho em revisão; não publicado.
+Base inicial: main 51cb9d9, de 25/11/2026. Em 02/12/2026, incorporada a main 01592b9 e reconferidas as regras abaixo. Trabalho em revisão; não publicado.
 
 ## Regras confirmadas no código
 
@@ -29,7 +29,7 @@ Certificados: índice de capítulos; modelos/limites; abrir/criar/renomear/arqui
 
 - Redação integrada: 27 guias, 226 passos por idioma, cinco idiomas.
 - 30 capturas com hash e dimensões; 104 recortes em 26 guias, além da imagem existente de materiais com retângulos e legendas. Capturas adicionais ainda necessárias, conforme `central-ajuda-tutoriais-redacao.md`.
-- Links, rotas, idiomas e 23 testes da ajuda aprovados; lint e typecheck aprovados. Quatro falhas gerais preexistentes reproduzidas na main; detalhes no relatório de redação.
+- Links, rotas, idiomas e 23 testes da ajuda aprovados; lint aprovado. Typecheck da base final pendente por limite de memória local. Quatro falhas gerais preexistentes reproduzidas na main; detalhes no relatório de redação.
 - Prévia revisada antes de publicação.
 
 Conferência administrativa de 02/12: Exibição do texto, Configurar → Quantidade de disciplinas → Aplicar, Pontos → Array e Opções do campo → Sombra projetada observados na interface e explicitados nos cinco idiomas. Editor recarregado após os exemplos; quatro campos originais restaurados, sem salvamento.

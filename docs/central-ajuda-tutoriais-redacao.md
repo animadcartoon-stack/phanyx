@@ -23,13 +23,13 @@ Não substituir essas capturas por uma imagem genérica de outro fluxo. Capturas
 
 ## Verificação em 02/12/2026
 
-Base incorporada: `origin/main` em `f9e2148` (PR #268). Mudanças do produto entre 25/11 e essa base preservadas.
+Base incorporada: `origin/main` em `01592b9` (PR #270). Mudanças do produto entre 25/11 e essa base preservadas.
 
 - 23 testes da Central de Ajuda aprovados. A ausência dos capítulos e a orientação incorreta de Nova prova foram reproduzidas antes da correção.
 - 30 arquivos de imagem com hash e dimensões conferidos; retângulos e recortes validados; passos, traduções, rotas e sitemap verificados.
 - A cobertura anterior de 830 versões com prints de navegação foi preservada. As 21 páginas novas acrescentam 105 versões com esse recurso.
-- Lint aprovado com avisos preexistentes; typecheck aprovado.
-- Suíte geral: 1.085 aprovações, quatro falhas e um teste ignorado (1.090 testes). As quatro falhas reproduzem-se numa worktree limpa de `f9e2148`, em `tests/disciplinas-cursos-ativos.test.cjs`: o carregador de teste não resolve `@/lib/academico/vincular-disciplina-grade`. Nenhuma asserção foi removida ou afrouxada.
+- Lint aprovado com avisos preexistentes. Typecheck passou na integração anterior de f9e2148; na base final 01592b9, atingiu o limite de memória local (códigos 137 e 134). Não certificado na base final até conclusão do CI ou de uma execução com mais memória.
+- Suíte geral: 1.093 aprovações, quatro falhas e um teste ignorado (1.098 testes). As quatro falhas reproduzem-se numa worktree limpa de `01592b9`, em `tests/disciplinas-cursos-ativos.test.cjs`: o carregador de teste não resolve `@/lib/academico/vincular-disciplina-grade`. Nenhuma asserção foi removida ou afrouxada.
 - Dependências ausentes no ambiente e executável Chromium foram ajustados somente na instalação local de testes; `package.json` e lock não alterados.
 - Build/Preview externo e conferência visual desta integração ainda pendentes. Não declarar homologação visual por testes de HTML ou coordenadas.
 - Novo acesso administrativo seguro confirmado. Quinze novas capturas feitas com exemplos fictícios e sem salvar, publicar ou emitir. Ao final, o editor foi recarregado: confirmados os quatro campos originais e o rascunho original. Os exemplos temporários foram descartados. Acesso docente confirmado. Seis capturas revisadas mostram formulários de prova/questões e campos fictícios de correção. Nenhuma prova ou questão criada; estado/quantidade original e nota/comentário originais conferidos depois de descartar os exemplos. Candidatos com perfil ou respostas não foram incluídos.
