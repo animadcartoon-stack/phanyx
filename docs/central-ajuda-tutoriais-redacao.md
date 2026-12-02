@@ -28,7 +28,7 @@ Base incorporada: `origin/main` em `01592b9` (PR #270). Mudanças do produto ent
 - 23 testes da Central de Ajuda aprovados. A ausência dos capítulos e a orientação incorreta de Nova prova foram reproduzidas antes da correção.
 - 30 arquivos de imagem com hash e dimensões conferidos; retângulos e recortes validados; passos, traduções, rotas e sitemap verificados.
 - A cobertura anterior de 830 versões com prints de navegação foi preservada. As 21 páginas novas acrescentam 105 versões com esse recurso.
-- Lint aprovado com avisos preexistentes. Typecheck passou na integração anterior de f9e2148; na base final 01592b9, atingiu o limite de memória local (códigos 137 e 134). Não certificado na base final até conclusão do CI ou de uma execução com mais memória.
+- Lint aprovado com avisos preexistentes. Typecheck aprovado na base final 01592b9: node --max-old-space-size=5120 node_modules/typescript/bin/tsc --noEmit, código zero. As tentativas anteriores com heaps de 6.144/4.096 MB terminaram por memória; o ajuste de heap não altera as verificações do compilador.
 - Suíte geral: 1.093 aprovações, quatro falhas e um teste ignorado (1.098 testes). As quatro falhas reproduzem-se numa worktree limpa de `01592b9`, em `tests/disciplinas-cursos-ativos.test.cjs`: o carregador de teste não resolve `@/lib/academico/vincular-disciplina-grade`. Nenhuma asserção foi removida ou afrouxada.
 - Dependências ausentes no ambiente e executável Chromium foram ajustados somente na instalação local de testes; `package.json` e lock não alterados.
 - Build/Preview externo e conferência visual desta integração ainda pendentes. Não declarar homologação visual por testes de HTML ou coordenadas.
