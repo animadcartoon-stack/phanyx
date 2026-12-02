@@ -1,5 +1,8 @@
 {
   "AcademicProgression": {
+    "closeCurrentSubjects": "Clôturer également les matières ouvertes du semestre en cours",
+    "confirmActivationClosing": "Confirmer la clôture des matières ouvertes du semestre en cours et l’activation du semestre {number} ? Les dossiers académiques seront conservés.",
+    "currentSubjectsStillOpen": "Le semestre en cours comporte des matières ouvertes. Confirmez leur clôture avant d’activer le semestre suivant.",
     "title": "Progression académique",
     "open": "Préparer la prochaine étape du cursus",
     "close": "Fermer la progression",

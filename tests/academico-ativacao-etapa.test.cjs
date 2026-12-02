@@ -215,6 +215,62 @@ test("rejeita semestre anterior nao encerrado", async () => {
   );
 });
 
+test("encerra somente as ofertas abertas da etapa atual quando o administrador confirma", async () => {
+  const f = cenario();
+  f.turma.disciplinas[0].status = "EM_CURSO";
+  const ofertaConcluida = { ...f.turma.disciplinas[0], id: 202, status: "CONCLUIDA" };
+  f.turma.disciplinas.push(ofertaConcluida);
+
+  await ativar(f.db, 10, 31, 4, true);
+
+  const ofertasAlteradas = f.gravacoes.filter(g => g.modelo === "oferta");
+  assert.equal(ofertasAlteradas.length, 2);
+  const encerramento = ofertasAlteradas[0];
+  assert.equal(encerramento.where.instituicaoId, 10);
+  assert.equal(encerramento.where.turmaId, 31);
+  assert.equal(encerramento.where.turmaSemestreId, 103);
+  assert.deepEqual(Array.from(encerramento.where.id.in), [200]);
+  assert.equal(encerramento.data.status, "CONCLUIDA");
+  assert.equal(ofertasAlteradas[1].where.turmaSemestreId, 104);
+  assert.equal(ofertasAlteradas[1].data.status, "EM_CURSO");
+});
+
+test("valida a etapa de destino antes de encerrar as ofertas atuais", async () => {
+  const f = cenario();
+  f.turma.disciplinas[0].status = "EM_CURSO";
+  f.turma.disciplinas[1].professorId = null;
+
+  await assert.rejects(ativar(f.db, 10, 31, 4, true), /OFERTA_SEM_PROFESSOR/);
+  assert.equal(f.gravacoes.length, 0);
+});
+
+test("a rota devolve conflito quando o bloqueio SQL detecta uma ativacao concorrente", async () => {
+  const arquivo = "app/api/turma/[id]/progressao/ativar/route.ts";
+  const codigo = ts.transpileModule(fs.readFileSync(arquivo, "utf8"), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 }
+  }).outputText;
+  const exports = {};
+  const dependencias = {
+    "next/server": { NextResponse: Response },
+    "@/lib/prisma": { prisma: { $transaction: async () => {
+      throw { code: "P2010", meta: { code: "40001" } };
+    } } },
+    "@/lib/academico/integridade-ofertas": { respostaErroAcademico: () => null },
+    "@/lib/server-auth": { getUserFromToken: async () => ({ instituicaoId: 10 }), isAdminLike: () => true },
+    "@/lib/academico/ativar-etapa-turma": { ativarProximaEtapaTurma: ativar }
+  };
+  vm.runInNewContext(codigo, {
+    exports,
+    process: { env: { PHANYX_PROGRESSAO_ACADEMICA: "true" } },
+    console: { error: () => {} },
+    require: nome => dependencias[nome]
+  });
+
+  const resposta = await exports.POST({ json: async () => ({ etapaNumero: 4, confirmar: true }) }, { params: { id: "31" } });
+  assert.equal(resposta.status, 409);
+  assert.deepEqual(await resposta.json(), { codigo: "PROGRESSAO_CONCORRENTE" });
+});
+
 test("rejeita oferta antiga sem etapa vinculada", async () => {
   await rejeitar(
     f => { f.turma.disciplinas[0].turmaSemestreId = null; },

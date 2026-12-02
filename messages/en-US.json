@@ -1,5 +1,8 @@
 {
   "AcademicProgression": {
+    "closeCurrentSubjects": "Also close open subjects in the current semester",
+    "confirmActivationClosing": "Close the open subjects in the current semester and activate semester {number}? Academic records will be preserved.",
+    "currentSubjectsStillOpen": "The current semester still has open subjects. Confirm their closure before activating the next semester.",
     "title": "Academic progression",
     "open": "Prepare next curricular stage",
     "close": "Close progression",

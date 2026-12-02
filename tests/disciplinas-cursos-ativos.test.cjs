@@ -18,7 +18,16 @@ function load(file, extraMocks = {}) {
     '@/lib/publicacao-cursos-rede': { sincronizarPublicacoesAtivasDoCurso: async () => [] },
     '@/lib/academico/integridade-ofertas': { idsOferta: values => values ?? [], ErroIntegridadeAcademica: class extends Error {}, respostaErroAcademico: () => null, protegerHistoricoDasOfertas: async () => {}, sincronizarTurmasDaDisciplina: async () => {} },
   };
-  mod.require = id => Object.hasOwn(extraMocks, id) ? extraMocks[id] : Object.hasOwn(standardMocks, id) ? standardMocks[id] : Module.prototype.require.call(mod, id);
+  const mocks = { ...standardMocks, ...extraMocks };
+  mod.require = id => {
+    if (Object.hasOwn(mocks, id)) return mocks[id];
+    if (id === '@/lib/academico/vincular-disciplina-grade') {
+      return load('lib/academico/vincular-disciplina-grade.ts', {
+        './integridade-ofertas': mocks['@/lib/academico/integridade-ofertas'],
+      });
+    }
+    return Module.prototype.require.call(mod, id);
+  };
   mod._compile(ts.transpileModule(source(file), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true } }).outputText, filename);
   return mod.exports;
 }
