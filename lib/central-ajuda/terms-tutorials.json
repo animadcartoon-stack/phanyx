@@ -1,0 +1,451 @@
+[
+  {
+    "id": "guide-admin-termos-autorizacoes",
+    "route": "/admin/configuracoes/matriculas/termos-autorizacoes",
+    "role": "admin",
+    "group": "setup",
+    "detail": true,
+    "translations": {
+      "pt-br": {
+        "title": "Termos e autorizações",
+        "intro": "Crie termos com perguntas, defina a aplicabilidade e aprenda a revisar, guardar rascunhos e publicar versões.",
+        "before": "Use uma conta administrativa da instituição. Prepare o texto aprovado e os cursos e polos que serão usados. As figuras usam dados fictícios e alguns nomes foram substituídos para preservar a instituição. A configuração desta etapa ainda não altera o fluxo de matrícula.",
+        "steps": [
+          "No **menu lateral esquerdo**, coloque o ponteiro sobre a lista de páginas e gire a roda do mouse até o final. Clique uma vez em **Configurações** e, nas opções abertas, em **Termos e autorizações**. A página aparece à direita do menu.",
+          "Na parte superior, encontre **Configuração institucional**. **Habilitar módulo** é uma caixa de seleção: clique para marcar ou desmarcar. **Salvar configuração** grava apenas essa escolha; fica desabilitado quando nada mudou. Essa ação não salva o conteúdo de um termo.",
+          "Leia o aviso **“Nesta etapa, a configuração ainda não altera o fluxo de matrícula”**. Preparar ou publicar um termo nesta página não comprova que ele será exigido automaticamente no cadastro ou na rematrícula. Não anuncie essa integração como disponível apenas por marcar a caixa.",
+          "Em **Termos cadastrados**, confira o nome e a linha de situação. **Ativo/Inativo** informa a situação do termo; **Versão** identifica a revisão mais recente; **Rascunho/Publicado** informa se essa versão foi publicada. Um termo ativo pode ter a versão mais recente em rascunho.",
+          "Para começar, clique em **Novo termo**, à direita de Termos cadastrados. Para continuar um cadastro, clique em **Editar** na linha correspondente. Enquanto um formulário está aberto, Novo termo e os botões Editar ficam desabilitados; use **Fechar** antes de trocar de termo.",
+          "No campo **Nome**, clique no espaço e escreva um título fácil de reconhecer, por exemplo, “Autorização de atividades acadêmicas — Universidade Horizonte”. Esse é um exemplo fictício. O limite é 200 caracteres. Depois de criado, o nome do termo existente fica fixo; editar o conteúdo não o renomeia.",
+          "Logo abaixo, encontre **Conteúdo do termo**. Clique na área branca de escrita, abaixo da régua e da reserva de cabeçalho, e digite o texto. Não escreva na faixa “Área reservada para cabeçalho e logo”. Para colar um texto, copie a origem com **Ctrl+C**, clique na área de escrita e pressione **Ctrl+V**; revise a formatação depois.",
+          "Para formatar uma palavra, arraste o mouse sobre ela para selecioná-la. Na barra **Ferramentas de edição**, escolha **Fonte** e **Tamanho** ou clique em **Negrito**, **Itálico** e **Sublinhado**. Para alinhar um parágrafo, clique nele e escolha **Esquerda**, **Centro**, **Direita** ou **Justificar**. Título e Subtítulo formatam o parágrafo selecionado.",
+          "Em **Espaçamento**, escolha a distância entre as linhas. **Lista** abre marcadores e numeração; os botões de recuo ajustam a lista quando a seleção permitir. **Desfazer/Refazer** ajudam a corrigir uma edição. **Copiar formatação/Aplicar formatação** transferem o estilo entre trechos; **Limpar formatação** remove o estilo do texto selecionado.",
+          "Em **Cor do texto**, escolha uma cor; o campo HEX permite conferir ou copiar o código. **Marca-texto** destaca o trecho selecionado e **Remover destaque** retira esse fundo. **Tabela** abre as ferramentas de tabela. **Parágrafo** e os marcadores da régua ajustam recuos do parágrafo. **Limpar linhas vazias do fim** retira linhas vazias finais; confira o resultado e use Desfazer se necessário.",
+          "Na barra inferior do papel, **−**, **+** e o controle **Zoom do papel** mudam apenas a ampliação. **Largura**, **Página**, **Centralizar** e **100%** ajudam a enquadrar o A4. **Mão** permite navegar pela área do papel. Nesta página, o editor oferece texto, formatação e tabelas; imagens e blocos interativos de contratos não estão disponíveis. As perguntas são criadas fora do editor, na seção seguinte.",
+          "Role a página até **Perguntas** e clique em **Adicionar pergunta**. Surge o bloco **Pergunta 1**. Clique no campo e escreva exatamente o que a pessoa deverá responder, por exemplo, “Autoriza a participação na visita acadêmica descrita neste termo?”. A pergunta aceita até 2.000 caracteres; o formulário permite até 100 perguntas.",
+          "No seletor **Tipo**, clique na seta e escolha a forma da resposta. **Autorizo / Não autorizo**, **Sim / Não**, **Ciência** e **Concordo / Não concordo** apresentam alternativas padronizadas. A opção Ciência mostra “Estou ciente”. Escolher Resposta obrigatória exige uma resposta, não significa obrigar a pessoa a autorizar ou concordar.",
+          "Para definir alternativas próprias, escolha **Escolha única** ou **Escolha múltipla**. Aparece **Opções (uma por linha)**: escreva a primeira alternativa, pressione Enter e escreva a próxima. Use de 2 a 50 opções diferentes, sem linhas vazias; cada uma aceita até 300 caracteres. Escolha única permite uma alternativa; múltipla permite várias.",
+          "Para uma resposta escrita, escolha **Texto curto** ou **Texto longo**. Para uma data, escolha **Data**. Esses tipos não usam uma lista de alternativas. **Anexo** e **Assinatura** não são oferecidos neste seletor; a linha de assinatura da prévia A4 é uma simulação visual, não uma assinatura coletada.",
+          "Marque **Resposta obrigatória** quando a pessoa precisar responder à pergunta; desmarque para torná-la opcional. Na prévia, confira a indicação de obrigatoriedade. O fato de uma pergunta ser obrigatória não transforma uma resposta negativa em resposta inválida nem registra consentimento automaticamente.",
+          "Para outra pergunta, clique novamente em **Adicionar pergunta**. Use **Subir** e **Descer** no bloco para mudar a ordem; os botões dos extremos ficam desabilitados quando não há posição anterior ou seguinte. **Remover** retira a pergunta do formulário em edição; confira antes de salvar.",
+          "Depois das perguntas, encontre **Aplicabilidade**. Esse conjunto registra a abrangência planejada do termo. Revise todas as escolhas juntas: público, matrícula/rematrícula, cursos, polos, período e vigência. Esses filtros não substituem o aviso de que o fluxo de matrícula ainda não foi alterado nesta etapa.",
+          "Em **Público**, clique na seta. Escolha **Todos**, **Menores de idade** ou **Maiores de idade**, conforme a finalidade do termo. Essa seleção define o público configurado; não cria uma conta de responsável nem coleta uma autorização por si só.",
+          "Marque **Matrícula** para incluir esse contexto na configuração e **Rematrícula** para incluir a renovação. Você pode marcar as duas. Pelo menos uma precisa continuar marcada para o cadastro ser aceito.",
+          "No quadro **Cursos**, digite parte do nome em **Pesquisar Cursos** e marque a caixa do curso desejado. Exemplos de nomes usados nas ilustrações são Administração e Direito; use os cursos reais da sua instituição. A busca só filtra a lista visível: digitar não seleciona nem cria um curso.",
+          "**Todos (sem filtro)** significa que nenhum curso foi restringido. Para limitar a cursos específicos, marque-os e confira a quantidade em **Selecionados**. O botão **Todos (sem filtro)** limpa as marcações; não marca todas as caixas. Selecione por nome: não é necessário descobrir ou digitar IDs.",
+          "No quadro **Polos**, use **Pesquisar Polos** e marque as unidades desejadas. Sem seleção, não há restrição por polo. Se aparecer **Nenhum polo ativo disponível**, confira o cadastro em Configurações → Polos e unidades antes de exigir um polo específico. **Seleção anterior indisponível** indica um vínculo que já não está disponível no catálogo; revise-o antes de salvar.",
+          "Em **Período letivo**, escolha uma sugestão ou escreva o período usado pela instituição, por exemplo, “2027.1”. Vazio significa que não foi configurada uma restrição por período. Em **Início da vigência** e **Fim da vigência**, escolha as datas quando houver limite; o fim não pode ser anterior ao início. Deixe em branco o limite que não se aplica.",
+          "Clique em **Prévia do formulário** na parte inferior. Na janela, leia o texto e teste as respostas para conferir os tipos, as alternativas e a indicação de obrigatoriedade. A mensagem **“Simulação: respostas não são gravadas”** é essencial: testar a prévia não registra uma resposta nem um consentimento. Use **Tela cheia** para ampliar e **Fechar** para voltar à edição.",
+          "Clique em **Prévia do documento A4** para revisar a distribuição do texto e das perguntas no papel. Em **Zoom**, escolha **Ajustar à largura** ou uma porcentagem de 50% a 200%. Use **Tela cheia** e role dentro da janela para conferir as páginas. Essa é uma prévia visual, **não é o PDF final**; a reserva de logo/rodapé e a assinatura simulada não comprovam emissão ou assinatura.",
+          "Para guardar o trabalho, clique em **Salvar rascunho** e aguarde **Operação concluída**. O nome, o conteúdo e os catálogos precisam estar disponíveis. Cada salvamento de um termo existente cria uma nova versão numerada, inclusive quando ainda é rascunho. Salvar não equivale a publicar.",
+          "Para publicar, primeiro salve as alterações e confira a versão. **Publicar versão** fica indisponível antes do primeiro salvamento, quando há alterações não salvas ou quando a última versão já está publicada. É necessário conteúdo e pelo menos uma pergunta para publicar. Clique no botão e revise a confirmação; **Confirmar** publica, **Cancelar** mantém a situação anterior.",
+          "Depois da confirmação, confira **Publicado** e o número da versão na lista. Publicar marca o termo como ativo, mas não elimina o aviso sobre o fluxo de matrícula. Se editar e salvar novamente, será criada outra versão em **Rascunho**; publique essa revisão somente depois de conferi-la.",
+          "Para retirar um termo ativo, abra-o e clique em **Desativar termo**. Se houver alterações não salvas, decida primeiro se deve salvá-las ou descartá-las. Leia a confirmação; **Confirmar** muda a situação para Inativo, **Cancelar** não desativa. Desativar não apaga o termo nem seu histórico.",
+          "Em **Histórico de versões**, clique no número desejado para ler o conteúdo e as perguntas daquela revisão. Essa consulta não restaura nem transforma a versão antiga na versão atual. Para voltar à lista ou abrir outro termo, use **Fechar**. Se houver edição não salva, confirme **Descartar alterações** somente se quiser perdê-la.",
+          "Se aparecer erro no carregamento de catálogos, use **Tentar novamente** e espere os cursos e polos voltarem antes de salvar. Se a mensagem indicar **VERSAO_DESATUALIZADA**, outra edição pode ter sido salva: anote o que precisa preservar, reabra o termo e compare a versão atual antes de refazer a alteração. Não repita Publicar ou Salvar sem conferir a situação.",
+          "Ao terminar, confira nome, perguntas, tipos, obrigatoriedade, filtros, vigência, número da versão e situação. Use o texto e as regras aprovados pela sua instituição. Universidade Horizonte e os exemplos de respostas deste guia são fictícios; não substituem os termos institucionais nem indicam que alguém já autorizou uma atividade."
+        ],
+        "check": "Ao terminar, confira nome, perguntas, tipos, obrigatoriedade, filtros, vigência, número da versão e situação. Use o texto e as regras aprovados pela sua instituição. Universidade Horizonte e os exemplos de respostas deste guia são fictícios; não substituem os termos institucionais nem indicam que alguém já autorizou uma atividade.",
+        "reference": [
+          {
+            "section": "Como escolher o tipo de pergunta",
+            "label": "Autorizo / Não autorizo",
+            "description": "Use para uma autorização com duas respostas opostas. Uma resposta negativa continua sendo uma resposta; não a substitua por autorização presumida."
+          },
+          {
+            "section": "Como escolher o tipo de pergunta",
+            "label": "Sim / Não",
+            "description": "Use para uma pergunta objetiva que recebe sim ou não."
+          },
+          {
+            "section": "Como escolher o tipo de pergunta",
+            "label": "Ciência",
+            "description": "Mostra “Estou ciente”, para registrar que a pessoa tomou conhecimento da informação."
+          },
+          {
+            "section": "Como escolher o tipo de pergunta",
+            "label": "Concordo / Não concordo",
+            "description": "Use para perguntar se a pessoa concorda ou não com o conteúdo apresentado."
+          },
+          {
+            "section": "Como escolher o tipo de pergunta",
+            "label": "Escolha única",
+            "description": "A pessoa escolhe somente uma das opções escritas por você, uma por linha."
+          },
+          {
+            "section": "Como escolher o tipo de pergunta",
+            "label": "Escolha múltipla",
+            "description": "A pessoa pode marcar mais de uma opção da lista escrita por você."
+          },
+          {
+            "section": "Como escolher o tipo de pergunta",
+            "label": "Texto curto",
+            "description": "Exibe um campo de resposta breve, como um nome ou uma informação curta."
+          },
+          {
+            "section": "Como escolher o tipo de pergunta",
+            "label": "Texto longo",
+            "description": "Exibe uma área maior para uma justificativa ou explicação escrita."
+          },
+          {
+            "section": "Como escolher o tipo de pergunta",
+            "label": "Data",
+            "description": "Exibe um campo para escolher ou escrever uma data."
+          }
+        ]
+      },
+      "pt-pt": {
+        "title": "Termos e autorizações",
+        "intro": "Crie termos com perguntas, defina a aplicabilidade e aprenda a rever, guardar rascunhos e publicar versões.",
+        "before": "Use uma conta administrativa da instituição. Prepare o texto aprovado e os cursos e polos. As figuras usam dados fictícios e nomes substituídos para preservar a instituição. Nesta etapa, a configuração ainda não altera o fluxo de inscrição.",
+        "steps": [
+          "No **menu lateral esquerdo**, coloque o ponteiro sobre a lista de páginas e gire a roda do rato até o final. Clique uma vez em **Configurações** e, nas opções abertas, em **Termos e autorizações**. A página aparece à direita do menu.",
+          "Na parte superior, encontre **Configuração institucional**. **Habilitar módulo** é uma caixa de seleção: clique para marcar ou desmarcar. **Guardar configuração** grava apenas essa escolha; fica desabilitado quando nada mudou. Essa ação não salva o conteúdo de um termo.",
+          "Leia o aviso **“Nesta etapa, a configuração ainda não altera o fluxo de matrícula”**. Preparar ou publicar um termo nesta página não comprova que ele será exigido automaticamente no registo ou na rematrícula. Não anuncie essa integração como disponível apenas por marcar a caixa.",
+          "Em **Termos registados**, confira o nome e a linha de situação. **Ativo/Inativo** informa a situação do termo; **Versão** identifica a revisão mais recente; **Rascunho/Publicado** informa se essa versão foi publicada. Um termo ativo pode ter a versão mais recente em rascunho.",
+          "Para começar, clique em **Novo termo**, à direita de Termos registados. Para continuar um registo, clique em **Editar** na linha correspondente. Enquanto um formulário está aberto, Novo termo e os botões Editar ficam desabilitados; use **Fechar** antes de trocar de termo.",
+          "No campo **Nome**, clique no espaço e escreva um título fácil de reconhecer, por exemplo, “Autorização de atividades acadêmicas — Universidade Horizonte”. Esse é um exemplo fictício. O limite é 200 caracteres. Depois de criado, o nome do termo existente fica fixo; editar o conteúdo não o renomeia.",
+          "Logo abaixo, encontre **Conteúdo do termo**. Clique na área branca de escrita, abaixo da régua e da reserva de cabeçalho, e escreva o texto. Não escreva na faixa “Área reservada para cabeçalho e logo”. Para colar um texto, copie a origem com **Ctrl+C**, clique na área de escrita e pressione **Ctrl+V**; revise a formatação depois.",
+          "Para formatar uma palavra, arraste o rato sobre ela para selecioná-la. Na barra **Ferramentas de edição**, escolha **Fonte** e **Tamanho** ou clique em **Negrito**, **Itálico** e **Sublinhado**. Para alinhar um parágrafo, clique nele e escolha **Esquerda**, **Centro**, **Direita** ou **Justificar**. Título e Subtítulo formatam o parágrafo selecionado.",
+          "Em **Espaçamento**, escolha a distância entre as linhas. **Lista** abre marcadores e numeração; os botões de recuo ajustam a lista quando a seleção permitir. **Desfazer/Refazer** ajudam a corrigir uma edição. **Copiar formatação/Aplicar formatação** transferem o estilo entre trechos; **Limpar formatação** remove o estilo do texto selecionado.",
+          "Em **Cor do texto**, escolha uma cor; o campo HEX permite conferir ou copiar o código. **Marca-texto** destaca o trecho selecionado e **Remover destaque** retira esse fundo. **Tabela** abre as ferramentas de tabela. **Parágrafo** e os marcadores da régua ajustam recuos do parágrafo. **Limpar linhas vazias do fim** retira linhas vazias finais; confira o resultado e use Desfazer se necessário.",
+          "Na barra inferior do papel, **−**, **+** e o controle **Zoom do papel** mudam apenas a ampliação. **Largura**, **Página**, **Centralizar** e **100%** ajudam a enquadrar o A4. **Mão** permite navegar pela área do papel. Nesta página, o editor oferece texto, formatação e tabelas; imagens e blocos interativos de contratos não estão disponíveis. As perguntas são criadas fora do editor, na seção seguinte.",
+          "Role a página até **Perguntas** e clique em **Adicionar pergunta**. Surge o bloco **Pergunta 1**. Clique no campo e escreva exatamente o que a pessoa deverá responder, por exemplo, “Autoriza a participação na visita acadêmica descrita neste termo?”. A pergunta aceita até 2.000 caracteres; o formulário permite até 100 perguntas.",
+          "No seletor **Tipo**, clique na seta e escolha a forma da resposta. **Autorizo / Não autorizo**, **Sim / Não**, **Ciência** e **Concordo / Não concordo** apresentam alternativas padronizadas. A opção Ciência mostra “Estou ciente”. Escolher Resposta obrigatória exige uma resposta, não significa obrigar a pessoa a autorizar ou concordar.",
+          "Para definir alternativas próprias, escolha **Escolha única** ou **Escolha múltipla**. Aparece **Opções (uma por linha)**: escreva a primeira alternativa, pressione Enter e escreva a próxima. Use de 2 a 50 opções diferentes, sem linhas vazias; cada uma aceita até 300 caracteres. Escolha única permite uma alternativa; múltipla permite várias.",
+          "Para uma resposta escrita, escolha **Texto curto** ou **Texto longo**. Para uma data, escolha **Data**. Esses tipos não usam uma lista de alternativas. **Anexo** e **Assinatura** não são oferecidos neste seletor; a linha de assinatura da prévia A4 é uma simulação visual, não uma assinatura coletada.",
+          "Marque **Resposta obrigatória** quando a pessoa precisar responder à pergunta; desmarque para torná-la opcional. Na prévia, confira a indicação de obrigatoriedade. O fato de uma pergunta ser obrigatória não transforma uma resposta negativa em resposta inválida nem registra consentimento automaticamente.",
+          "Para outra pergunta, clique novamente em **Adicionar pergunta**. Use **Subir** e **Descer** no bloco para mudar a ordem; os botões dos extremos ficam desabilitados quando não há posição anterior ou seguinte. **Remover** retira a pergunta do formulário em edição; confira antes de guardar.",
+          "Depois das perguntas, encontre **Aplicabilidade**. Esse conjunto registra a abrangência planejada do termo. Revise todas as escolhas juntas: público, matrícula/rematrícula, cursos, polos, período e vigência. Esses filtros não substituem o aviso de que o fluxo de matrícula ainda não foi alterado nesta etapa.",
+          "Em **Público**, clique na seta. Escolha **Todos**, **Menores de idade** ou **Maiores de idade**, conforme a finalidade do termo. Essa seleção define o público configurado; não cria uma conta de responsável nem coleta uma autorização por si só.",
+          "Marque **Inscrição** para incluir esse contexto na configuração e **Reinscrição** para incluir a renovação. Você pode marcar as duas. Pelo menos uma precisa continuar marcada para o registo ser aceito.",
+          "No quadro **Cursos**, escreva parte do nome em **Pesquisar Cursos** e marque a caixa do curso desejado. Exemplos de nomes usados nas ilustrações são Administração e Direito; use os cursos reais da sua instituição. A busca só filtra a lista visível: escrever não seleciona nem cria um curso.",
+          "**Todos (sem filtro)** significa que nenhum curso foi restringido. Para limitar a cursos específicos, marque-os e confira a quantidade em **Selecionados**. O botão **Todos (sem filtro)** limpa as marcações; não marca todas as caixas. Selecione por nome: não é necessário descobrir ou escrever IDs.",
+          "No quadro **Polos**, use **Pesquisar Polos** e marque as unidades desejadas. Sem seleção, não há restrição por polo. Se aparecer **Nenhum polo ativo disponível**, confira o registo em Configurações → Polos e unidades antes de exigir um polo específico. **Seleção anterior indisponível** indica um vínculo que já não está disponível no catálogo; revise-o antes de guardar.",
+          "Em **Período letivo**, escolha uma sugestão ou escreva o período usado pela instituição, por exemplo, “2027.1”. Vazio significa que não foi configurada uma restrição por período. Em **Início da vigência** e **Fim da vigência**, escolha as datas quando houver limite; o fim não pode ser anterior ao início. Deixe em branco o limite que não se aplica.",
+          "Clique em **Prévia do formulário** na parte inferior. Na janela, leia o texto e teste as respostas para conferir os tipos, as alternativas e a indicação de obrigatoriedade. A mensagem **“Simulação: respostas não são gravadas”** é essencial: testar a prévia não registra uma resposta nem um consentimento. Use **Tela cheia** para ampliar e **Fechar** para voltar à edição.",
+          "Clique em **Pré-visualização do documento A4** para revisar a distribuição do texto e das perguntas no papel. Em **Zoom**, escolha **Ajustar à largura** ou uma porcentagem de 50% a 200%. Use **Tela cheia** e role dentro da janela para conferir as páginas. Essa é uma prévia visual, **não é o PDF final**; a reserva de logo/rodapé e a assinatura simulada não comprovam emissão ou assinatura.",
+          "Para guardar o trabalho, clique em **Guardar rascunho** e aguarde **Operação concluída**. O nome, o conteúdo e os catálogos precisam estar disponíveis. Cada salvamento de um termo existente cria uma nova versão numerada, inclusive quando ainda é rascunho. Salvar não equivale a publicar.",
+          "Para publicar, primeiro guarde as alterações e confira a versão. **Publicar versão** fica indisponível antes do primeiro salvamento, quando há alterações não salvas ou quando a última versão já está publicada. É necessário conteúdo e pelo menos uma pergunta para publicar. Clique no botão e revise a confirmação; **Confirmar** publica, **Cancelar** mantém a situação anterior.",
+          "Depois da confirmação, confira **Publicado** e o número da versão na lista. Publicar marca o termo como ativo, mas não elimina o aviso sobre o fluxo de matrícula. Se editar e guardar novamente, será criada outra versão em **Rascunho**; publique essa revisão somente depois de conferi-la.",
+          "Para retirar um termo ativo, abra-o e clique em **Desativar termo**. Se houver alterações não salvas, decida primeiro se deve salvá-las ou descartá-las. Leia a confirmação; **Confirmar** muda a situação para Inativo, **Cancelar** não desativa. Desativar não apaga o termo nem seu histórico.",
+          "Em **Histórico de versões**, clique no número desejado para ler o conteúdo e as perguntas daquela revisão. Essa consulta não restaura nem transforma a versão antiga na versão atual. Para voltar à lista ou abrir outro termo, use **Fechar**. Se houver edição não salva, confirme **Descartar alterações** somente se quiser perdê-la.",
+          "Se aparecer erro no carregamento de catálogos, use **Tentar novamente** e espere os cursos e polos voltarem antes de guardar. Se a mensagem indicar **VERSAO_DESATUALIZADA**, outra edição pode ter sido salva: anote o que precisa preservar, reabra o termo e compare a versão atual antes de refazer a alteração. Não repita Publicar ou Salvar sem conferir a situação.",
+          "Ao terminar, confira nome, perguntas, tipos, obrigatoriedade, filtros, vigência, número da versão e situação. Use o texto e as regras aprovados pela sua instituição. Universidade Horizonte e os exemplos de respostas deste guia são fictícios; não substituem os termos institucionais nem indicam que alguém já autorizou uma atividade."
+        ],
+        "check": "Ao terminar, confira nome, perguntas, tipos, obrigatoriedade, filtros, vigência, número da versão e situação. Use o texto e as regras aprovados pela sua instituição. Universidade Horizonte e os exemplos de respostas deste guia são fictícios; não substituem os termos institucionais nem indicam que alguém já autorizou uma atividade.",
+        "reference": [
+          {
+            "section": "Como escolher o tipo de pergunta",
+            "label": "Autorizo / Não autorizo",
+            "description": "Use para uma autorização com duas respostas opostas. Uma resposta negativa continua sendo uma resposta; não a substitua por autorização presumida."
+          },
+          {
+            "section": "Como escolher o tipo de pergunta",
+            "label": "Sim / Não",
+            "description": "Use para uma pergunta objetiva que recebe sim ou não."
+          },
+          {
+            "section": "Como escolher o tipo de pergunta",
+            "label": "Ciência",
+            "description": "Mostra “Estou ciente”, para registrar que a pessoa tomou conhecimento da informação."
+          },
+          {
+            "section": "Como escolher o tipo de pergunta",
+            "label": "Concordo / Não concordo",
+            "description": "Use para perguntar se a pessoa concorda ou não com o conteúdo apresentado."
+          },
+          {
+            "section": "Como escolher o tipo de pergunta",
+            "label": "Escolha única",
+            "description": "A pessoa escolhe somente uma das opções escritas por você, uma por linha."
+          },
+          {
+            "section": "Como escolher o tipo de pergunta",
+            "label": "Escolha múltipla",
+            "description": "A pessoa pode marcar mais de uma opção da lista escrita por você."
+          },
+          {
+            "section": "Como escolher o tipo de pergunta",
+            "label": "Texto curto",
+            "description": "Exibe um campo de resposta breve, como um nome ou uma informação curta."
+          },
+          {
+            "section": "Como escolher o tipo de pergunta",
+            "label": "Texto longo",
+            "description": "Exibe uma área maior para uma justificativa ou explicação escrita."
+          },
+          {
+            "section": "Como escolher o tipo de pergunta",
+            "label": "Data",
+            "description": "Exibe um campo para escolher ou escrever uma data."
+          }
+        ]
+      },
+      "en": {
+        "title": "Terms and permissions",
+        "intro": "Create terms with questions, set their scope, review drafts and publish numbered versions.",
+        "before": "Use an institutional administrator account. Prepare approved wording and the course/campus records. Figures use fictional data and substituted names to protect the institution. At this stage, the setting does not change enrollment.",
+        "steps": [
+          "In the administration **left sidebar**, scroll down through the page list. Click **Settings**, then **Terms and permissions**. The page opens in the main area to the right of the menu.",
+          "At the top, find **Institution settings**. Click the **Enable module** checkbox to select or clear it. **Save settings** stores only this setting and is disabled when it has not changed. It does not save a term’s content.",
+          "Read **“At this stage, settings do not change enrollment.”** Preparing or publishing a term here does not prove that enrollment or re-enrollment will automatically require it. Selecting the checkbox alone does not provide that integration.",
+          "In **Registered terms**, read the name and status line. Active/Inactive is the term’s status; Version identifies the latest revision; Draft/Published describes that revision. An active term can have its latest version in draft.",
+          "Click **New term** beside Registered terms, or **Edit** beside an existing record. While an editing form is open, these buttons are disabled. Use **Close** before switching records.",
+          "In **Name**, enter a recognizable title, for example “Academic activities permission — Horizon University”, a fictional institution. The maximum is 200 characters. An existing term’s name is fixed; editing its content does not rename it.",
+          "Under **Term content**, click the white writing area below the ruler and header reservation. Type there, not in the reserved header area. To paste text, copy it with **Ctrl+C**, click the writing area and press **Ctrl+V**; check formatting afterwards.",
+          "Select a word by dragging over it. In the editing toolbar, choose **Font** and **Size**, or apply **Bold**, **Italic** and **Underline**. Click a paragraph and choose Left, Center, Right or Justify to align it. Heading and Subheading format the selected paragraph.",
+          "Use **Spacing** for line spacing and **List** for bullets or numbering. Indent buttons work when the selection supports them. Undo/Redo correct edits; Copy formatting/Apply formatting transfer styles; Clear formatting removes styling from selected text.",
+          "**Text color** selects a color; its HEX field lets you check or copy the code. Highlight colors selected text and Remove highlight clears it. **Table** opens table controls. Paragraph and the ruler markers adjust indents. Clear trailing empty lines removes empty lines at the end; review and undo if needed.",
+          "Below the paper, minus, plus and **Paper zoom** change magnification only. Fit width, Page, Center and 100% frame the A4 sheet. Hand pans the paper area. This page supports text, formatting and tables; images and interactive contract blocks are unavailable. Add questions outside the text editor.",
+          "Scroll to **Questions** and click **Add question**. In **Question 1**, type the exact question, for example “Do you authorize participation in the academic visit described in this term?”. Each question allows up to 2,000 characters; the form allows up to 100 questions.",
+          "Open **Type** and select a response format. Authorize/Decline, Yes/No, Acknowledgment and Agree/Disagree offer predefined answers. Acknowledgment displays “I acknowledge”. Required answer means an answer is required, not that authorization or agreement must be given.",
+          "For custom answers, select **Single choice** or **Multiple choice**. In **Options (one per line)**, type one alternative, press Enter, then type the next. Use 2–50 distinct nonempty options, each up to 300 characters. Single choice accepts one selection; multiple choice allows several.",
+          "Select **Short text**, **Long text** or **Date** for typed responses or a date; these do not use an option list. Attachment and Signature are not offered in this selector. The A4 preview’s signature line is a visual simulation, not a collected signature.",
+          "Select **Required answer** when answering is mandatory; clear it for an optional question. Check the indication in the preview. A required question does not automatically invalidate a negative answer or record consent.",
+          "Click **Add question** again for another block. **Move up** and **Move down** reorder questions and are disabled at the ends. **Remove** deletes that question from the form being edited; review before saving.",
+          "Below the questions, find **Applicability**. Review audience, enrollment/re-enrollment, courses, campuses, academic period and validity together. These record the intended scope; they do not override the notice that enrollment is unchanged at this stage.",
+          "In **Audience**, choose Everyone, Minors or Adults according to the term’s purpose. This sets the configured audience; it does not create a guardian account or collect permission by itself.",
+          "Select **Enrollment**, **Re-enrollment**, or both as appropriate. At least one must remain selected for the record to be accepted.",
+          "In **Courses**, type part of a name in **Search Courses** and check the intended course. The illustrations use degree names such as Business Administration and Law; use your institution’s actual records. Searching only filters the displayed list; it does not select or create a course.",
+          "**All (no filter)** means no course restriction. Select specific boxes and check the Selected count to restrict the scope. The **All (no filter)** button clears selections; it does not check every box. Select by name; you do not need to enter IDs.",
+          "In **Campuses**, search and check the units to include. No selection means no campus restriction. If No active campuses available appears, check Settings → Campuses before requiring a specific unit. Previous selection unavailable identifies a link no longer present in the catalog; review it before saving.",
+          "In **Academic period**, choose a suggestion or enter your institution’s period, such as 2027.1. Empty means no period restriction. Set **Valid from** and **Valid until** if needed; the end cannot precede the start. Leave an unused boundary empty.",
+          "Click **Form preview** below the form. Read the text and test answers to check types, options and required indicators. **Simulation: answers are not saved** means preview testing records neither an answer nor consent. Use Full screen to enlarge it and Close to return.",
+          "Click **A4 document preview** to inspect text and questions on paper. Under Zoom choose Fit width or 50%–200%. Full screen and the window’s scroll let you inspect the layout. It is a visual preview, **not the final PDF**; reserved logo/footer areas and the simulated signature are not evidence of issuance or signing.",
+          "Click **Save draft** and wait for Operation completed. Name, content and catalogs must be available. Every save of an existing term creates another numbered version, including draft saves. Saving is separate from publishing.",
+          "To publish, save and review first. **Publish version** is disabled before the first save, while edits are unsaved, or when the latest version is already published. Publishing requires content and at least one question. Read the confirmation: Confirm publishes; Cancel preserves the previous state.",
+          "After confirming, check Published and the version number in the list. Publishing activates the term but does not remove the enrollment limitation. Editing and saving again creates another Draft version; publish that revision only after reviewing it.",
+          "To withdraw an active term, open it and choose **Deactivate term**. Resolve unsaved edits first. Read the confirmation: Confirm changes the status to Inactive; Cancel does not deactivate. Deactivation does not delete the term or its history.",
+          "Under **Version history**, click a version number to read its content and questions. This does not restore it or make it current. Use Close to return to the list; confirm Discard changes only if you want to lose unsaved edits.",
+          "If catalogs fail to load, use **Retry** and wait for courses and campuses before saving. If VERSAO_DESATUALIZADA appears, another edit may have been saved: note what you need to preserve, reopen the term and compare the current version before reapplying changes. Do not repeat publishing or saving without checking status.",
+          "Finish by checking the name, questions, types, required flags, filters, dates, version and status. Use your institution’s approved wording and rules. Horizon University and the answers here are fictional examples, not institutional terms or proof that anyone authorized an activity."
+        ],
+        "check": "Finish by checking the name, questions, types, required flags, filters, dates, version and status. Use your institution’s approved wording and rules. Horizon University and the answers here are fictional examples, not institutional terms or proof that anyone authorized an activity.",
+        "reference": [
+          {
+            "section": "Choosing the question type",
+            "label": "Authorize / Decline",
+            "description": "Use for permission with two opposing answers. A negative answer is still an answer; do not replace it with assumed authorization."
+          },
+          {
+            "section": "Choosing the question type",
+            "label": "Yes / No",
+            "description": "Use for an objective yes-or-no question."
+          },
+          {
+            "section": "Choosing the question type",
+            "label": "Acknowledgment",
+            "description": "Displays “I acknowledge” for awareness of the information."
+          },
+          {
+            "section": "Choosing the question type",
+            "label": "Agree / Disagree",
+            "description": "Asks whether the person agrees with the presented wording."
+          },
+          {
+            "section": "Choosing the question type",
+            "label": "Single choice",
+            "description": "Allows one option from your list, entered one per line."
+          },
+          {
+            "section": "Choosing the question type",
+            "label": "Multiple choice",
+            "description": "Allows several options from your list."
+          },
+          {
+            "section": "Choosing the question type",
+            "label": "Short text",
+            "description": "A brief written response, such as a name or short information."
+          },
+          {
+            "section": "Choosing the question type",
+            "label": "Long text",
+            "description": "A larger area for a written explanation or justification."
+          },
+          {
+            "section": "Choosing the question type",
+            "label": "Date",
+            "description": "A field for selecting or entering a date."
+          }
+        ]
+      },
+      "es": {
+        "title": "Términos y autorizaciones",
+        "intro": "Cree términos con preguntas, defina su alcance, revise borradores y publique versiones numeradas.",
+        "before": "Use una cuenta administrativa. Prepare el texto aprobado y los cursos y sedes. Las figuras tienen datos ficticios y nombres sustituidos para preservar la institución. En esta etapa la configuración no modifica la matrícula.",
+        "steps": [
+          "En el **menú lateral izquierdo**, desplázate hasta el final de la lista de páginas. Haz clic en **Configuración** y después en **Términos y autorizaciones**. La pantalla se abre a la derecha del menú.",
+          "Arriba está **Configuración institucional**. Marca o desmarca **Habilitar módulo**. **Guardar configuración** guarda solo esa selección y se deshabilita si no cambió. No guarda el contenido del término.",
+          "Lee **“En esta etapa la configuración no modifica la matrícula”**. Preparar o publicar aquí no demuestra que la matrícula o renovación lo exigirán automáticamente. Marcar la casilla no activa esa integración por sí solo.",
+          "En **Términos registrados**, revisa nombre y estado. Activo/Inactivo corresponde al término; Versión identifica la revisión más reciente; Borrador/Publicado corresponde a esa revisión. Un término activo puede tener su última versión en borrador.",
+          "Haz clic en **Nuevo término**, o en **Editar** junto al registro existente. Mientras un formulario está abierto, estos botones están deshabilitados. Usa **Cerrar** antes de cambiar de registro.",
+          "En **Nombre**, escribe un título reconocible, por ejemplo “Autorización de actividades académicas — Universidad Horizonte”, una institución ficticia. Máximo 200 caracteres. El nombre de un término ya creado queda fijo; editar el contenido no lo cambia.",
+          "En **Contenido del término**, haz clic en el área blanca bajo la regla y la reserva de encabezado. Escribe allí, no en la reserva del logotipo. Para pegar, copia con **Ctrl+C**, haz clic en el área de escritura y pulsa **Ctrl+V**; revisa el formato después.",
+          "Selecciona una palabra arrastrando el ratón. En la barra de edición elige Fuente, Tamaño, Negrita, Cursiva o Subrayado. Para alinear, haz clic en el párrafo y elige Izquierda, Centro, Derecha o Justificar. Título y Subtítulo formatean el párrafo seleccionado.",
+          "Espaciado ajusta la distancia entre líneas; Lista abre viñetas y numeración. Los controles de sangría funcionan según la selección. Deshacer/Rehacer corrigen ediciones; Copiar/Aplicar formato transfieren estilos; Limpiar formato elimina el estilo seleccionado.",
+          "Color del texto elige el color y HEX permite comprobar o copiar el código. Resaltado colorea el fondo del texto; Quitar resaltado lo elimina. Tabla abre sus controles. Párrafo y la regla ajustan sangrías. Limpiar líneas vacías finales elimina líneas al final; revisa y deshaz si hace falta.",
+          "Debajo del papel, menos, más y Zoom solo cambian la ampliación. Ancho, Página, Centrar y 100% encuadran el A4; Mano desplaza el papel. Aquí se permiten texto, formato y tablas; imágenes y bloques interactivos de contratos no están disponibles. Las preguntas se añaden fuera del editor.",
+          "Baja hasta **Preguntas** y pulsa **Añadir pregunta**. En Pregunta 1 escribe lo que se debe responder, por ejemplo “¿Autoriza la participación en la visita académica descrita?”. Cada pregunta admite hasta 2.000 caracteres y el formulario hasta 100 preguntas.",
+          "En **Tipo**, elige el formato. Autorizo/No autorizo, Sí/No, Constancia y Acepto/No acepto ofrecen respuestas predefinidas. Constancia muestra “Estoy informado”. Respuesta obligatoria exige responder, no autorizar ni aceptar necesariamente.",
+          "Para alternativas propias, elige **Selección única** o **Selección múltiple**. En Opciones (una por línea), escribe una alternativa, pulsa Enter y escribe la siguiente. Usa de 2 a 50 opciones distintas, sin líneas vacías, de hasta 300 caracteres cada una. Única permite una selección; múltiple permite varias.",
+          "Elige **Texto corto**, **Texto largo** o **Fecha** para respuestas escritas o una fecha; no requieren alternativas. Adjunto y Firma no se ofrecen en este selector. La firma de la vista A4 es una simulación visual, no una firma recogida.",
+          "Marca **Respuesta obligatoria** si es necesario contestar; desmarca para hacerla opcional. Comprueba la indicación en la vista previa. Una pregunta obligatoria no invalida automáticamente una respuesta negativa ni registra consentimiento.",
+          "Pulsa **Añadir pregunta** para otro bloque. Subir y Bajar cambian el orden y se deshabilitan en los extremos. Eliminar quita esa pregunta del formulario en edición; revisa antes de guardar.",
+          "En **Aplicabilidad**, revisa juntos público, matrícula/renovación, cursos, sedes, período y vigencia. Registran el alcance previsto; no sustituyen el aviso de que la matrícula sigue sin modificarse en esta etapa.",
+          "En **Público**, elige Todos, Menores de edad o Mayores de edad según el objetivo. Configurar el público no crea una cuenta de responsable ni recoge una autorización por sí solo.",
+          "Marca **Matrícula**, **Renovación**, o ambas. Al menos una debe permanecer marcada para aceptar el registro.",
+          "En **Cursos**, escribe parte del nombre en Buscar Cursos y marca el curso deseado. Las figuras usan carreras como Administración y Derecho; selecciona los registros reales de tu institución. Buscar solo filtra la lista; no selecciona ni crea cursos.",
+          "**Todos (sin filtro)** significa que no se restringió por curso. Marca casillas específicas y comprueba Seleccionados para limitar el alcance. El botón Todos (sin filtro) borra las selecciones, no marca todas. Se elige por nombre, sin escribir IDs.",
+          "En **Sedes**, busca y marca las unidades. Sin selección no hay restricción por sede. Si no hay sedes activas, revisa Configuración → Sedes y unidades antes de exigir una. Selección anterior no disponible indica un vínculo que ya no aparece en el catálogo; revísalo antes de guardar.",
+          "En **Período lectivo**, elige una sugerencia o escribe el período, por ejemplo 2027.1. Vacío no restringe el período. Completa Inicio y Fin de vigencia si corresponde; el fin no puede ser anterior al inicio. Deja vacío el límite que no se aplique.",
+          "Pulsa **Vista previa** del formulario. Lee el texto y prueba respuestas para comprobar tipos, alternativas y obligatoriedad. **Simulación: las respuestas no se guardan** significa que no se registra respuesta ni consentimiento. Pantalla completa amplía; Cerrar vuelve a editar.",
+          "Abre **Vista previa del documento A4** para revisar la distribución del texto y las preguntas. Zoom ofrece Ajustar al ancho y 50%–200%. Usa Pantalla completa y desplázate dentro de la ventana. Es una vista visual, **no el PDF final**; reservas de logotipo/pie y firma simulada no demuestran emisión ni firma.",
+          "Pulsa **Guardar borrador** y espera Operación completada. Nombre, contenido y catálogos deben estar disponibles. Cada guardado de un término existente crea una nueva versión numerada, también si es borrador. Guardar no equivale a publicar.",
+          "Antes de publicar, guarda y revisa. **Publicar versión** se deshabilita antes del primer guardado, con cambios sin guardar o si la última versión ya está publicada. Se requiere contenido y al menos una pregunta. En la confirmación, Confirmar publica y Cancelar conserva el estado anterior.",
+          "Comprueba Publicado y el número en la lista. Publicar activa el término, pero no elimina la limitación de matrícula. Editar y guardar otra vez crea otra versión en Borrador; revisa esa versión antes de publicarla.",
+          "Para retirar un término activo, ábrelo y pulsa **Desactivar término**. Resuelve primero los cambios sin guardar. Confirmar cambia a Inactivo; Cancelar no lo desactiva. Desactivar no elimina el término ni su historial.",
+          "En **Historial de versiones**, pulsa un número para leer su contenido y preguntas. Consultar no restaura ni convierte esa versión en la actual. Usa Cerrar para volver a la lista; confirma Descartar cambios solo si deseas perder la edición no guardada.",
+          "Si fallan los catálogos, pulsa **Reintentar** y espera cursos y sedes antes de guardar. VERSAO_DESATUALIZADA puede indicar otra edición guardada: anota lo que necesitas preservar, reabre y compara la versión actual antes de repetir cambios. No repitas publicación o guardado sin revisar el estado.",
+          "Al terminar, revisa nombre, preguntas, tipos, obligatoriedad, filtros, fechas, versión y estado. Usa el texto y las reglas aprobados por tu institución. Universidad Horizonte y las respuestas son ejemplos ficticios, no términos institucionales ni prueba de autorización."
+        ],
+        "check": "Al terminar, revisa nombre, preguntas, tipos, obligatoriedad, filtros, fechas, versión y estado. Usa el texto y las reglas aprobados por tu institución. Universidad Horizonte y las respuestas son ejemplos ficticios, no términos institucionales ni prueba de autorización.",
+        "reference": [
+          {
+            "section": "Cómo elegir el tipo de pregunta",
+            "label": "Autorizo / No autorizo",
+            "description": "Para una autorización con dos respuestas opuestas. Una respuesta negativa sigue siendo una respuesta, no una autorización presumida."
+          },
+          {
+            "section": "Cómo elegir el tipo de pregunta",
+            "label": "Sí / No",
+            "description": "Para una pregunta objetiva de sí o no."
+          },
+          {
+            "section": "Cómo elegir el tipo de pregunta",
+            "label": "Constancia",
+            "description": "Muestra “Estoy informado” para indicar conocimiento de la información."
+          },
+          {
+            "section": "Cómo elegir el tipo de pregunta",
+            "label": "Acepto / No acepto",
+            "description": "Pregunta si la persona acepta el contenido presentado."
+          },
+          {
+            "section": "Cómo elegir el tipo de pregunta",
+            "label": "Selección única",
+            "description": "Permite una opción de su lista, escrita una por línea."
+          },
+          {
+            "section": "Cómo elegir el tipo de pregunta",
+            "label": "Selección múltiple",
+            "description": "Permite varias opciones de su lista."
+          },
+          {
+            "section": "Cómo elegir el tipo de pregunta",
+            "label": "Texto corto",
+            "description": "Respuesta breve, como un nombre o un dato corto."
+          },
+          {
+            "section": "Cómo elegir el tipo de pregunta",
+            "label": "Texto largo",
+            "description": "Área mayor para una explicación o justificación escrita."
+          },
+          {
+            "section": "Cómo elegir el tipo de pregunta",
+            "label": "Fecha",
+            "description": "Campo para elegir o escribir una fecha."
+          }
+        ]
+      },
+      "fr": {
+        "title": "Conditions et autorisations",
+        "intro": "Créez des conditions avec questions, définissez leur périmètre, vérifiez les brouillons et publiez des versions.",
+        "before": "Utilisez un compte administratif. Préparez le texte approuvé et les cours et sites. Les figures utilisent des données fictives et des noms remplacés pour préserver l’établissement. À ce stade, la configuration ne modifie pas l’inscription.",
+        "steps": [
+          "Dans le **menu latéral gauche**, faites défiler la liste des pages vers le bas. Cliquez sur **Configuration**, puis **Conditions et autorisations**. La page s’ouvre à droite du menu.",
+          "En haut, trouvez **Configuration institutionnelle**. Cochez ou décochez **Activer le module**. Enregistrer la configuration conserve uniquement ce choix et reste désactivé s’il n’a pas changé. Il n’enregistre pas le contenu d’une condition.",
+          "Lisez **« À ce stade, la configuration ne modifie pas les inscriptions »**. Préparer ou publier ici ne prouve pas que l’inscription ou la réinscription exigera automatiquement ce document. La case seule ne fournit pas cette intégration.",
+          "Dans **Conditions enregistrées**, vérifiez le nom et le statut. Actif/Inactif concerne le document ; Version identifie la dernière révision ; Brouillon/Publié concerne cette révision. Un document actif peut avoir sa dernière version en brouillon.",
+          "Cliquez sur **Nouvelle condition**, ou Modifier à côté d’un document existant. Ces boutons sont désactivés pendant l’ouverture d’un formulaire. Utilisez **Fermer** avant de changer de document.",
+          "Dans **Nom**, saisissez un titre reconnaissable, par exemple « Autorisation d’activités universitaires — Université Horizon », établissement fictif. Maximum 200 caractères. Le nom d’un document existant reste fixe ; modifier son contenu ne le renomme pas.",
+          "Sous **Contenu de la condition**, cliquez dans la zone blanche sous la règle et l’espace réservé à l’en-tête. Écrivez ici, pas dans la réserve du logo. Pour coller, copiez avec **Ctrl+C**, cliquez dans la zone et utilisez **Ctrl+V**, puis vérifiez la mise en forme.",
+          "Sélectionnez un mot en faisant glisser la souris. Dans la barre d’édition, choisissez Police, Taille, Gras, Italique ou Souligné. Pour aligner, cliquez dans un paragraphe puis choisissez Gauche, Centre, Droite ou Justifier. Titre et Sous-titre mettent en forme le paragraphe sélectionné.",
+          "Espacement règle l’interligne ; Liste ouvre les puces et la numérotation. Les retraits dépendent de la sélection. Annuler/Rétablir corrigent une édition ; Copier/Appliquer la mise en forme transfèrent les styles ; Effacer la mise en forme retire le style sélectionné.",
+          "Couleur du texte choisit la couleur ; HEX permet de vérifier ou copier son code. Surlignage colore le fond du texte et Supprimer le surlignage le retire. Tableau ouvre ses contrôles. Paragraphe et les marqueurs de règle règlent les retraits. Supprimer les lignes vides finales agit sur la fin ; vérifiez et annulez si nécessaire.",
+          "Sous la feuille, moins, plus et Zoom changent seulement le grossissement. Largeur, Page, Centrer et 100% cadrent l’A4 ; Main déplace la zone du papier. Ici, texte, mise en forme et tableaux sont disponibles ; images et blocs interactifs de contrats ne le sont pas. Ajoutez les questions hors de l’éditeur de texte.",
+          "Descendez jusqu’à **Questions** et cliquez sur **Ajouter une question**. Dans Question 1, écrivez la demande exacte, par exemple « Autorisez-vous la participation à la visite universitaire décrite ? ». Maximum 2 000 caractères par question et 100 questions par formulaire.",
+          "Dans **Type**, choisissez le format. Autoriser/Refuser, Oui/Non, Prise de connaissance et Accepter/Refuser proposent des réponses prédéfinies. Prise de connaissance affiche « J’ai pris connaissance ». Réponse obligatoire exige une réponse, pas nécessairement une autorisation ou un accord.",
+          "Pour vos propres réponses, choisissez **Choix unique** ou **Choix multiple**. Dans Options (une par ligne), écrivez une option, appuyez sur Entrée puis écrivez la suivante. Utilisez 2 à 50 options distinctes non vides, de 300 caractères maximum chacune. Le choix unique permet une sélection ; le multiple en permet plusieurs.",
+          "Choisissez **Texte court**, **Texte long** ou **Date** pour une réponse rédigée ou une date ; ces formats n’ont pas de liste d’options. Pièce jointe et Signature ne sont pas proposées ici. La signature dans l’aperçu A4 est une simulation visuelle, pas une signature recueillie.",
+          "Cochez **Réponse obligatoire** pour exiger une réponse ; décochez pour la rendre facultative. Vérifiez l’indication dans l’aperçu. Une question obligatoire ne rend pas automatiquement invalide un refus et n’enregistre pas un consentement.",
+          "Cliquez de nouveau sur Ajouter une question. Monter et Descendre changent l’ordre et se désactivent aux extrémités. Retirer supprime cette question du formulaire en cours ; vérifiez avant d’enregistrer.",
+          "Dans **Applicabilité**, vérifiez ensemble public, inscription/réinscription, cours, sites, période et validité. Ces champs enregistrent le périmètre prévu ; ils n’annulent pas l’avertissement sur l’inscription inchangée à ce stade.",
+          "Dans **Public**, choisissez Tous, Mineurs ou Majeurs selon la finalité. Cette configuration ne crée pas un compte de responsable et ne recueille pas une autorisation à elle seule.",
+          "Cochez **Inscription**, **Réinscription**, ou les deux. Au moins une doit rester cochée pour accepter le document.",
+          "Dans **Cours**, saisissez une partie du nom dans Rechercher Cours et cochez la formation voulue. Les figures utilisent des cursus comme Gestion et Droit ; choisissez les dossiers réels de votre établissement. La recherche filtre seulement la liste, sans sélectionner ni créer un cours.",
+          "**Tous (sans filtre)** signifie aucune restriction de cours. Cochez des formations et vérifiez le nombre Sélectionnés pour restreindre le périmètre. Le bouton Tous (sans filtre) efface les sélections ; il ne coche pas toutes les cases. Choisissez par nom, sans saisir d’ID.",
+          "Dans **Sites**, recherchez et cochez les unités souhaitées. Aucune sélection signifie aucune restriction de site. Si aucun site actif n’est disponible, vérifiez Configuration → Sites et unités avant d’en imposer un. Sélection précédente indisponible indique un lien absent du catalogue ; vérifiez-le avant d’enregistrer.",
+          "Dans **Période scolaire**, choisissez une suggestion ou saisissez la période, par exemple 2027.1. Vide signifie aucune restriction de période. Renseignez Début et Fin de validité si nécessaire ; la fin ne peut pas précéder le début. Laissez vide une limite sans objet.",
+          "Cliquez sur **Aperçu du formulaire**. Lisez et testez les réponses pour vérifier formats, options et obligation. **Simulation : les réponses ne sont pas enregistrées** signifie qu’aucune réponse ni autorisation n’est conservée. Plein écran agrandit ; Fermer revient à l’édition.",
+          "Ouvrez **Aperçu du document A4** pour vérifier texte et questions sur papier. Zoom propose Ajuster à la largeur et 50%–200%. Utilisez Plein écran et le défilement interne. C’est un aperçu visuel, **pas le PDF final** ; espaces réservés et signature simulée ne prouvent ni émission ni signature.",
+          "Cliquez sur **Enregistrer le brouillon** et attendez Opération terminée. Nom, contenu et catalogues doivent être disponibles. Chaque enregistrement d’un document existant crée une nouvelle version numérotée, même en brouillon. Enregistrer et publier sont distincts.",
+          "Avant de publier, enregistrez et vérifiez. **Publier la version** est désactivé avant le premier enregistrement, avec des modifications non enregistrées ou si la dernière version est publiée. Du contenu et au moins une question sont nécessaires. Confirmer publie ; Annuler préserve l’état antérieur.",
+          "Vérifiez Publié et le numéro dans la liste. Publier active le document, sans lever la limite concernant l’inscription. Modifier puis enregistrer crée une nouvelle version en Brouillon ; vérifiez-la avant publication.",
+          "Pour retirer un document actif, ouvrez-le puis choisissez **Désactiver**. Résolvez d’abord les modifications non enregistrées. Confirmer passe à Inactif ; Annuler ne désactive pas. La désactivation ne supprime ni le document ni son historique.",
+          "Dans **Historique des versions**, cliquez sur un numéro pour lire le contenu et les questions. Cette consultation ne restaure pas la version et ne la rend pas actuelle. Fermer revient à la liste ; confirmez Abandonner les modifications seulement pour perdre l’édition non enregistrée.",
+          "Si les catalogues échouent, cliquez sur **Réessayer** et attendez leur retour avant d’enregistrer. VERSAO_DESATUALIZADA peut signaler une autre édition enregistrée : notez ce qu’il faut conserver, rouvrez et comparez la version actuelle avant de refaire vos changements. Ne répétez pas une publication ou un enregistrement sans vérification.",
+          "Terminez en vérifiant nom, questions, types, obligation, filtres, dates, version et statut. Utilisez les textes et règles approuvés par votre établissement. Université Horizon et les réponses sont fictives ; elles ne remplacent pas les documents institutionnels et ne prouvent aucune autorisation."
+        ],
+        "check": "Terminez en vérifiant nom, questions, types, obligation, filtres, dates, version et statut. Utilisez les textes et règles approuvés par votre établissement. Université Horizon et les réponses sont fictives ; elles ne remplacent pas les documents institutionnels et ne prouvent aucune autorisation.",
+        "reference": [
+          {
+            "section": "Choisir le type de question",
+            "label": "Autoriser / Refuser",
+            "description": "Pour une autorisation avec deux réponses opposées. Un refus reste une réponse, pas une autorisation présumée."
+          },
+          {
+            "section": "Choisir le type de question",
+            "label": "Oui / Non",
+            "description": "Pour une question objective à réponse oui ou non."
+          },
+          {
+            "section": "Choisir le type de question",
+            "label": "Prise de connaissance",
+            "description": "Affiche « J’ai pris connaissance » pour indiquer la connaissance de l’information."
+          },
+          {
+            "section": "Choisir le type de question",
+            "label": "Accepter / Refuser",
+            "description": "Demande si la personne accepte le contenu présenté."
+          },
+          {
+            "section": "Choisir le type de question",
+            "label": "Choix unique",
+            "description": "Permet une option parmi celles saisies, une par ligne."
+          },
+          {
+            "section": "Choisir le type de question",
+            "label": "Choix multiple",
+            "description": "Permet plusieurs options de la liste."
+          },
+          {
+            "section": "Choisir le type de question",
+            "label": "Texte court",
+            "description": "Une réponse brève, comme un nom ou une courte information."
+          },
+          {
+            "section": "Choisir le type de question",
+            "label": "Texte long",
+            "description": "Une zone plus grande pour une explication ou justification."
+          },
+          {
+            "section": "Choisir le type de question",
+            "label": "Date",
+            "description": "Un champ pour choisir ou saisir une date."
+          }
+        ]
+      }
+    }
+  }
+]

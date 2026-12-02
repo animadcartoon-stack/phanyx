@@ -1,0 +1,92 @@
+[
+  {
+    "file": "terms-menu-pt-br.jpg",
+    "width": 243,
+    "height": 131,
+    "sha256": "b19a2348007485d20fd9fe4b8cb7c4bf73757d26f2a64be55c1562d84d50d328",
+    "reviewed": true,
+    "source": "captura enviada pela responsável: 161033",
+    "treatment": "recorte sem dados pessoais"
+  },
+  {
+    "file": "terms-configuration-pt-br.jpg",
+    "width": 700,
+    "height": 295,
+    "sha256": "e5b2d3b554616b2574a2a39b8c93e69212e0b6364e88b76b6014738cea3d7b73",
+    "reviewed": true,
+    "source": "captura enviada pela responsável: 161033",
+    "treatment": "recorte sem dados pessoais"
+  },
+  {
+    "file": "terms-name-pt-br.jpg",
+    "width": 700,
+    "height": 209,
+    "sha256": "07169d757118b1ae4339055fb06d1707c476595175b29395a157d8e94532340c",
+    "reviewed": true,
+    "source": "captura enviada pela responsável: 161044",
+    "treatment": "recorte sem dados pessoais"
+  },
+  {
+    "file": "terms-toolbar-pt-br.jpg",
+    "width": 920,
+    "height": 239,
+    "sha256": "07e2b7c7bd1b21fe7e49588ac0db993cba2c84b39b0f899dbc061b394433dce9",
+    "reviewed": true,
+    "source": "captura enviada pela responsável: 161044",
+    "treatment": "recorte sem dados pessoais"
+  },
+  {
+    "file": "terms-add-question-pt-br.jpg",
+    "width": 200,
+    "height": 89,
+    "sha256": "cb630f24d7e2901f2c2172dfec7aac35f37d52e9401756845c722e486985a96b",
+    "reviewed": true,
+    "source": "captura enviada pela responsável: 161203",
+    "treatment": "recorte sem dados pessoais"
+  },
+  {
+    "file": "terms-audience-pt-br.jpg",
+    "width": 700,
+    "height": 202,
+    "sha256": "9e9f1370bbcbefc4cf619aff57294c4f9e20e038ceab161efa2d17c4bcac3a31",
+    "reviewed": true,
+    "source": "captura enviada pela responsável: 161218",
+    "treatment": "recorte sem dados pessoais"
+  },
+  {
+    "file": "terms-courses-pt-br.jpg",
+    "width": 700,
+    "height": 231,
+    "sha256": "f212c583d6396d5a58885df6a6a9108ac49878be9c86ed9cd7eb56cc5b5fd6f1",
+    "reviewed": true,
+    "source": "captura enviada pela responsável: 161232",
+    "treatment": "nomes de cursos substituídos por Administração e Direito, exemplos didáticos; restante dos controles preservado"
+  },
+  {
+    "file": "terms-form-preview-pt-br.jpg",
+    "width": 1180,
+    "height": 285,
+    "sha256": "f690ccb97e7bcd605d41cff79ce620929a2f4d0077d3ddd8e39da1a9acb1fde2",
+    "reviewed": true,
+    "source": "captura enviada pela responsável: 161310",
+    "treatment": "parágrafo institucional substituído por texto de demonstração da Universidade Horizonte; sem texto real da instituição"
+  },
+  {
+    "file": "terms-a4-preview-pt-br.jpg",
+    "width": 1185,
+    "height": 555,
+    "sha256": "973981c67697f9da8e82a0ce4fb37819e7d8b5b8edb1d9576625d116509047b3",
+    "reviewed": true,
+    "source": "captura enviada pela responsável: 161321",
+    "treatment": "parágrafo institucional substituído por texto fictício; margens externas removidas"
+  },
+  {
+    "file": "terms-actions-pt-br.jpg",
+    "width": 1019,
+    "height": 56,
+    "sha256": "5f62d6804fcd4dfb64c5c140a6836710758b9454fc8dc2dc6c35a0ce205437c2",
+    "reviewed": true,
+    "source": "captura enviada pela responsável: 161505",
+    "treatment": "recorte sem dados pessoais"
+  }
+]
