@@ -60,3 +60,14 @@ Não considerar concluído o pedido de manual completo apenas porque 166 artigos
 - [ ] Merge e publicação em produção confirmados.
 
 Esta publicação não conclui a cobertura de todos os procedimentos e não inclui a proposta posterior de representação interativa da interface. Não executa migrações de banco.
+
+## Manual prático — aulas, provas e certificados (02/12/2026)
+
+- [x] Main f9e2148 incorporada; alterações restritas ao manual, imagens, documentação e testes.
+- [x] 27 guias, 226 passos por idioma, cinco idiomas; URLs anteriores preservadas.
+- [x] 23 testes da ajuda; 30 capturas revisadas, 104 recortes, coordenadas, hash, rotas e sitemap.
+- [x] Lint e typecheck aprovados.
+- [ ] Suíte geral integralmente verde: 1.085 aprovados, quatro falhas preexistentes reproduzidas na main e um ignorado. Detalhes em central-ajuda-tutoriais-redacao.md.
+- [ ] Capturas das ações de publicação/encerramento da prova, liberação da nota com data e casos adicionais avançados. Formulários de prova, questões e campos de correção já ilustrados. Não considerar concluída a cobertura visual de todos os procedimentos.
+- [ ] Build/Preview externo e revisão visual em computador/celular dos novos capítulos.
+- [ ] CI aprovado e autorização para merge/publicação desta etapa.

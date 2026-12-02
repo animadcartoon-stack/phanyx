@@ -1,0 +1,242 @@
+[
+  {
+    "file": "certificate-publish-confirmation-pt-br.jpg",
+    "width": 1363,
+    "height": 936,
+    "sha256": "766965c9982e112380d9bc2c117b1515db55771e20bfa7a7e877ea4d08267061",
+    "reviewed": true,
+    "source": "produção, formulário de demonstração sem salvar; exemplos fictícios ou controles sem identificação pessoal"
+  },
+  {
+    "file": "certificate-new-model-pt-br.jpg",
+    "width": 1363,
+    "height": 285,
+    "sha256": "b0945b53e4aeda4f3b26edf57b156268e9cb1e89c07cfeaf8eec182586d30776",
+    "reviewed": true,
+    "source": "produção, formulário de demonstração sem salvar; exemplos fictícios ou controles sem identificação pessoal"
+  },
+  {
+    "file": "teacher-lesson-duration-link-pt-br.jpg",
+    "width": 1363,
+    "height": 430,
+    "sha256": "dfd9c37ae12d7073bf619b90a89ca48400ecafb02b9c33e71f7a476bd3f1993b",
+    "reviewed": true,
+    "source": "produção, formulário de demonstração sem salvar; exemplos fictícios ou controles sem identificação pessoal"
+  },
+  {
+    "file": "teacher-lesson-fields-pt-br.jpg",
+    "width": 964,
+    "height": 300,
+    "sha256": "189050abf85bbf8fed1d4699c2bb6339cdbbd1ec178655cc8d1c0aeacc84a1c4",
+    "reviewed": true,
+    "source": "produção, formulário de demonstração sem salvar; exemplos fictícios ou controles sem identificação pessoal"
+  },
+  {
+    "file": "certificate-institution-data-pt-br.jpg",
+    "width": 1348,
+    "height": 926,
+    "sha256": "0dfe40c2083a65dbcc71aced95de8c44e32149b8e7fd7c8a4198dacaa4e7d1ad",
+    "reviewed": true,
+    "source": "produção, formulário de demonstração sem salvar; exemplos fictícios ou controles sem identificação pessoal"
+  },
+  {
+    "file": "certificate-text-tools-pt-br.jpg",
+    "width": 1363,
+    "height": 632,
+    "sha256": "204adef4f82a45d09792c73f91d9de51d21722c2279dcddcf5ef2d2963aa8892",
+    "reviewed": true,
+    "source": "produção, formulário de demonstração sem salvar; exemplos fictícios ou controles sem identificação pessoal"
+  },
+  {
+    "file": "certificate-editor-overview-pt-br.jpg",
+    "width": 1363,
+    "height": 936,
+    "sha256": "a595b2958cdc9893b9548035bdb73ead29971a78670da5f1a37292dfaa5468c8",
+    "reviewed": true,
+    "source": "produção, formulário de demonstração sem salvar; exemplos fictícios ou controles sem identificação pessoal"
+  },
+  {
+    "file": "certificate-shape-tools-pt-br.jpg",
+    "width": 1363,
+    "height": 936,
+    "sha256": "266109b087e0f24c3f611d8a2a923998271c6616884fc0ce253a5ddc00e70f80",
+    "reviewed": true,
+    "source": "produção, formulário de demonstração sem salvar; exemplos fictícios ou controles sem identificação pessoal"
+  },
+  {
+    "file": "certificate-download-options-pt-br.jpg",
+    "width": 1363,
+    "height": 936,
+    "sha256": "9d45d2bfc22b381eb8f0c071a80f5b89265560e34734d8407259423229c2308b",
+    "reviewed": true,
+    "source": "produção; aviso de exportação conferido; cena sem logo de cliente, sem nomes de pessoas e sem salvar alterações"
+  },
+  {
+    "file": "certificate-align-groups-pt-br.jpg",
+    "width": 1363,
+    "height": 936,
+    "sha256": "32f678677d6f6fa0864f1db80e8f9649b62afad91f3d38ea88d9eff65279fd83",
+    "reviewed": true,
+    "source": "02/12/2026, interface publicada; exemplos fictícios apenas na cena não salva; nenhuma emissão ou publicação realizada"
+  },
+  {
+    "file": "certificate-array-options-pt-br.jpg",
+    "width": 1363,
+    "height": 936,
+    "sha256": "cc4432cf8df71df56dd9abe31abe7177a36cf9992f9221db05189c3289d1e270",
+    "reviewed": true,
+    "source": "02/12/2026, interface publicada; exemplos fictícios apenas na cena não salva; nenhuma emissão ou publicação realizada"
+  },
+  {
+    "file": "certificate-course-modality-pt-br.jpg",
+    "width": 1348,
+    "height": 94,
+    "sha256": "08410bb9ff04efef1a049090304aa96edaa4e3969b3929b7f6817e60f0894ba0",
+    "reviewed": true,
+    "source": "02/12/2026, interface publicada; exemplos fictícios apenas na cena não salva; nenhuma emissão ou publicação realizada"
+  },
+  {
+    "file": "certificate-gradient-controls-pt-br.jpg",
+    "width": 1363,
+    "height": 936,
+    "sha256": "25c2ec5381b2441f5e19e5419c1c94848b97a07df18b23f25562fb80fb277828",
+    "reviewed": true,
+    "source": "02/12/2026, interface publicada; exemplos fictícios apenas na cena não salva; nenhuma emissão ou publicação realizada"
+  },
+  {
+    "file": "certificate-gradient-stop-pt-br.jpg",
+    "width": 1363,
+    "height": 936,
+    "sha256": "594522a51fb9b40d25c0c533761039ff22d7876db834f897c5741e12e7e299b2",
+    "reviewed": true,
+    "source": "02/12/2026, interface publicada; exemplos fictícios apenas na cena não salva; nenhuma emissão ou publicação realizada"
+  },
+  {
+    "file": "certificate-image-filters-pt-br.jpg",
+    "width": 1363,
+    "height": 936,
+    "sha256": "741729e22effb1bb53ce7e2b5c4c28eea2f5357ea81c31a0143e2faa9dc541c4",
+    "reviewed": true,
+    "source": "02/12/2026, interface publicada; exemplos fictícios apenas na cena não salva; nenhuma emissão ou publicação realizada"
+  },
+  {
+    "file": "certificate-image-fit-pt-br.jpg",
+    "width": 1363,
+    "height": 936,
+    "sha256": "8504aa8a11e0c7439ecef984c333e63e4158ec54eaec3d0f13b682976f7ad116",
+    "reviewed": true,
+    "source": "02/12/2026, interface publicada; exemplos fictícios apenas na cena não salva; nenhuma emissão ou publicação realizada"
+  },
+  {
+    "file": "certificate-image-options-pt-br.jpg",
+    "width": 1363,
+    "height": 936,
+    "sha256": "ccb951d315dc7c59153fad7267bfaadf9706e18b246fef909a7a9bc9571d82e6",
+    "reviewed": true,
+    "source": "02/12/2026, interface publicada; exemplos fictícios apenas na cena não salva; nenhuma emissão ou publicação realizada"
+  },
+  {
+    "file": "certificate-model-list-pt-br.jpg",
+    "width": 1363,
+    "height": 690,
+    "sha256": "857b777eab6a7188ef7766cb26c34a6aeb24c99b5f93aae840ff325c3efb96d9",
+    "reviewed": true,
+    "source": "02/12/2026, interface publicada; exemplos fictícios apenas na cena não salva; nenhuma emissão ou publicação realizada"
+  },
+  {
+    "file": "certificate-name-variable-pt-br.jpg",
+    "width": 1363,
+    "height": 936,
+    "sha256": "68f3428b8b751c1a42076044d042715f0eddf9f77f003055dc5c54066de9e96b",
+    "reviewed": true,
+    "source": "02/12/2026, interface publicada; exemplos fictícios apenas na cena não salva; nenhuma emissão ou publicação realizada"
+  },
+  {
+    "file": "certificate-point-menu-pt-br.jpg",
+    "width": 1363,
+    "height": 936,
+    "sha256": "f59a9ee58c088fbb98010374c45eaafeb971318432c695075760d7c95b5f25d5",
+    "reviewed": true,
+    "source": "02/12/2026, interface publicada; exemplos fictícios apenas na cena não salva; nenhuma emissão ou publicação realizada"
+  },
+  {
+    "file": "certificate-scene-layers-pt-br.jpg",
+    "width": 1363,
+    "height": 936,
+    "sha256": "92c849b9ac3ae658f6ec2cf7594d5284162eb5d49c4dcb94e5535f38340cee27",
+    "reviewed": true,
+    "source": "02/12/2026, interface publicada; exemplos fictícios apenas na cena não salva; nenhuma emissão ou publicação realizada"
+  },
+  {
+    "file": "certificate-shadow-options-pt-br.jpg",
+    "width": 1363,
+    "height": 936,
+    "sha256": "67578081d90f07ca7be60fb2241e01449f4a063cb08c463c60fc1aa2a6a96e6a",
+    "reviewed": true,
+    "source": "02/12/2026, interface publicada; exemplos fictícios apenas na cena não salva; nenhuma emissão ou publicação realizada"
+  },
+  {
+    "file": "certificate-subject-columns-pt-br.jpg",
+    "width": 1363,
+    "height": 936,
+    "sha256": "3e0edd13ee3d69951351ff4933da15c95717e895d10cbab08384d3a61f99a02d",
+    "reviewed": true,
+    "source": "02/12/2026, interface publicada; exemplos fictícios apenas na cena não salva; nenhuma emissão ou publicação realizada"
+  },
+  {
+    "file": "certificate-subject-spacing-pt-br.jpg",
+    "width": 1363,
+    "height": 936,
+    "sha256": "5f1db771331d5a5d47add8bfb626fa725af0822b2f1ef53a9aade4f7ba6c870b",
+    "reviewed": true,
+    "source": "02/12/2026, interface publicada; exemplos fictícios apenas na cena não salva; nenhuma emissão ou publicação realizada"
+  },
+  {
+    "file": "teacher-exam-fields-pt-br.jpg",
+    "width": 1363,
+    "height": 500,
+    "sha256": "0e745de68458d14c2abfe5bae6c5dd38de108f76eef565b166f0f67f5f2db5bb",
+    "reviewed": true,
+    "source": "02/12/2026, portal docente; campos preenchidos com exemplos fictícios sem criar prova, questão ou salvar correção; recorte exclui perfil, estudante e respostas"
+  },
+  {
+    "file": "teacher-exam-rules-pt-br.jpg",
+    "width": 1363,
+    "height": 490,
+    "sha256": "de31f892f2b27047840c9c6c3f62518256fad60ecebf1f897d6b39e05a8b5c1e",
+    "reviewed": true,
+    "source": "02/12/2026, portal docente; campos preenchidos com exemplos fictícios sem criar prova, questão ou salvar correção; recorte exclui perfil, estudante e respostas"
+  },
+  {
+    "file": "teacher-question-choice-pt-br.jpg",
+    "width": 1010,
+    "height": 480,
+    "sha256": "8c5d03a5ac72b1ca9d9e9d10588efe3ad143a3a072f176f33cbe69e89fb03765",
+    "reviewed": true,
+    "source": "02/12/2026, portal docente; campos preenchidos com exemplos fictícios sem criar prova, questão ou salvar correção; recorte exclui perfil, estudante e respostas"
+  },
+  {
+    "file": "teacher-question-alternatives-pt-br.jpg",
+    "width": 1363,
+    "height": 510,
+    "sha256": "29b4e83537d3ce6f61a8304e35f7a277ea486d992bed465bf82c5f123e2c8360",
+    "reviewed": true,
+    "source": "02/12/2026, portal docente; campos preenchidos com exemplos fictícios sem criar prova, questão ou salvar correção; recorte exclui perfil, estudante e respostas"
+  },
+  {
+    "file": "teacher-question-essay-pt-br.jpg",
+    "width": 1010,
+    "height": 480,
+    "sha256": "d5ccb52e58d4dacb45e9ca6369712694c33a1922ebf31b1a60ac2562658e0b17",
+    "reviewed": true,
+    "source": "02/12/2026, portal docente; campos preenchidos com exemplos fictícios sem criar prova, questão ou salvar correção; recorte exclui perfil, estudante e respostas"
+  },
+  {
+    "file": "teacher-essay-correction-fields-pt-br.jpg",
+    "width": 970,
+    "height": 155,
+    "sha256": "c159feb34afffb9afebcf0bbb08767a31aa9b5aa0537684d65f514a7b85547e1",
+    "reviewed": true,
+    "source": "02/12/2026, portal docente; campos preenchidos com exemplos fictícios sem criar prova, questão ou salvar correção; recorte exclui perfil, estudante e respostas"
+  }
+]

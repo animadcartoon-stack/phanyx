@@ -83,6 +83,8 @@ h1.page-title{font-size:clamp(32px,4.2vw,51px);line-height:1.09;letter-spacing:-
 .steps>li{counter-increment:steps;display:grid;grid-template-columns:31px minmax(0,1fr);gap:13px;margin:0 0 14px;align-items:start;color:var(--text)}
 .steps>li:before{content:counter(steps);display:grid;place-items:center;width:30px;height:30px;background:#e8edff;color:#233aa5;border-radius:50%;font-weight:750;font-size:13px}
 .steps p,.doc-section p{margin:2px 0 8px}
+.chapter-links{padding-left:25px}.chapter-links>li{padding:12px 0;border-bottom:1px solid var(--line)}
+.chapter-links a{font-weight:650}.chapter-links p{margin-top:6px;font-size:15px;line-height:1.6;color:var(--muted)}
 .figure{border:1px solid var(--line);border-radius:12px;background:#fff;margin:13px 0 5px;overflow:hidden}
 .figure button{display:block;width:100%;border:0;background:#e9effa;padding:0}
 .figure img{display:block;max-width:100%;height:auto;object-fit:contain;margin:auto}
