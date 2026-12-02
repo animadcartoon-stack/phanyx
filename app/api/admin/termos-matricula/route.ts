@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { getUserFromToken } from "@/lib/server-auth";
 import { normalizarNovoTermo } from "@/lib/termos-matricula/cadastro";
 import { normalizarAplicabilidade } from "@/lib/termos-matricula/aplicabilidade";
+import { validarPeriodoTermo } from "@/lib/termos-matricula/periodos-letivos";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -99,6 +100,7 @@ export async function POST(req: Request) {
         tx.polo.count({where:{instituicaoId,id:{in:aplicabilidade.poloIds},ativo:true}})
       ]);
       if(cursos!==aplicabilidade.cursoIds.length || polos!==aplicabilidade.poloIds.length) return null;
+      if (!await validarPeriodoTermo(tx,instituicaoId,aplicabilidade)) return null;
       const termo = await tx.termoMatricula.create({
         data: {
           instituicaoId,
