@@ -38,3 +38,7 @@ Preservar imagens de procedimentos existentes, os cinco idiomas, acesso em outra
 ## Central de Ajuda — aulas, provas e certificados (02/12/2026)
 
 Preservar as URLs anteriores e os 27 guias práticos nos cinco idiomas, com seus índices de capítulos, busca e sitemap. Novas figuras usam recortes próprios de procedimento e mantêm o zoom e os destaques existentes. Não associar uma captura a um controle que ela não mostra. Limites factuais: sair da aba pausa o acompanhamento da videoaula; não impede navegação externa. Discursivas exigem correção manual. Os limites de modelos são 1/20/ilimitados por plano e o menu de exportação do editor ainda informa desenvolvimento. Evidências e cobertura parcial: `central-ajuda-tutoriais-redacao.md`.
+
+## Termos e autorizações — períodos letivos (02/12/2026)
+
+Preservar a opção de todos os períodos (valor nulo), o isolamento institucional, o filtro combinado de cursos e polos e as versões já publicadas. Os períodos anuais e semestrais são obtidos dos cadastros de turmas e períodos de matrícula/rematrícula, não das matrículas individuais. Uma seleção antiga indisponível deve ficar visível, sem ampliar a abrangência automaticamente.

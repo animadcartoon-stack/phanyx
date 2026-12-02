@@ -74,3 +74,10 @@ Esta publicação não conclui a cobertura de todos os procedimentos e não incl
 - [x] Responsável autorizou a publicação desta etapa em 02/12/2026.
 - [ ] CI externo aprovado; envio da branch depende do Git autenticado da responsável (conector sem escrita e Git local sem credenciais).
 - [ ] Merge e deployment Production Ready confirmados; a autorização não substitui a conferência do CI/Preview.
+
+## Termos e autorizações — períodos letivos (02/12/2026)
+
+- [ ] Confirmar lista anual/semestral de turmas e períodos de matrícula/rematrícula, inclusive futuro sem matrículas, com dados fictícios.
+- [ ] Confirmar todos os períodos (nulo), filtros de curso/polo, ausência de duplicados e rejeição de período não disponível na API.
+- [ ] Reabrir termo com período antigo indisponível; conferir aviso e exigir escolha explícita antes de nova versão, sem modificar versões publicadas.
+- [ ] Conferir cinco idiomas, temas, celular, regressão completa, TypeScript, lint e Preview antes do merge.

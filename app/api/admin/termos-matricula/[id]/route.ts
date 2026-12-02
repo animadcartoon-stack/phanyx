@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma';
 import { getUserFromToken } from '@/lib/server-auth';
 import { normalizarNovoTermo } from '@/lib/termos-matricula/cadastro';
 import { normalizarAplicabilidade } from '@/lib/termos-matricula/aplicabilidade';
+import { validarPeriodoTermo } from '@/lib/termos-matricula/periodos-letivos';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -55,6 +56,12 @@ export async function PUT(req: Request, {params}: {params:{id:string}}) {
       if (body.acao === 'PUBLICAR') {
         if (ultima.publicadoEm) throw new ErroTermo('VERSAO_JA_PUBLICADA',409);
         if (ultima.aplicabilidades.length !== 1 || !ultima.campos.length || !ultima.conteudo.trim()) throw new ErroTermo('TERMO_INCOMPLETO',400);
+        const a = ultima.aplicabilidades[0];
+        let abrangencia: ReturnType<typeof normalizarAplicabilidade>;
+        try {
+          abrangencia = normalizarAplicabilidade({...a,cursoIds:a.cursoIds??[],poloIds:a.poloIds??[],vigenciaInicio:a.vigenciaInicio?.toISOString().slice(0,10),vigenciaFim:a.vigenciaFim?.toISOString().slice(0,10)});
+        } catch { throw new ErroTermo('ABRANGENCIA_INVALIDA',400); }
+        if (!await validarPeriodoTermo(tx,instituicaoId,abrangencia)) throw new ErroTermo('PERIODO_INVALIDO',400);
         if (ultima.campos.some(c=>['ANEXO','ASSINATURA'].includes(c.tipo))) throw new ErroTermo('CAMPO_AINDA_NAO_SUPORTADO',400);
         await tx.termoMatriculaVersao.update({where:{id:ultima.id},data:{publicadoEm:new Date()}});
         await tx.termoMatricula.update({where:{id:termo.id},data:{ativo:true}});
@@ -66,6 +73,7 @@ export async function PUT(req: Request, {params}: {params:{id:string}}) {
         tx.polo.count({where:{instituicaoId,id:{in:aplic.poloIds},ativo:true}})
       ]);
       if (cursos !== aplic.cursoIds.length || polos !== aplic.poloIds.length) throw new ErroTermo('ABRANGENCIA_INVALIDA',400);
+      if (!await validarPeriodoTermo(tx,instituicaoId,aplic)) throw new ErroTermo('PERIODO_INVALIDO',400);
       // Cada salvamento cria uma versao, inclusive rascunhos: evita sobrescrita concorrente.
       const versao = await tx.termoMatriculaVersao.create({data:{instituicaoId,termoId:termo.id,numero:ultima.numero+1,conteudo:dados.conteudo}});
       await tx.termoMatriculaCampo.createMany({data:dados.campos.map((c,ordem)=>({instituicaoId,versaoId:versao.id,chave:c.chave,tipo:c.tipo,pergunta:c.pergunta,obrigatorio:c.obrigatorio,ordem,...(c.opcoes?{opcoes:c.opcoes}:{})}))});
