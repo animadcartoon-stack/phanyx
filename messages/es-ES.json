@@ -3856,6 +3856,17 @@
     }
   },
   "ProfessorLessons": {
+    "selectSubject": "Seleccione la asignatura",
+    "allClasses": "Todos los grupos",
+    "chooseSubject": "Seleccione una asignatura para ver sus clases y materiales.",
+    "emptySubject": "No se encontraron clases para este filtro.",
+    "contextUnavailable": "La asignatura o el grupo de este enlace no está disponible. Elija una opción arriba.",
+    "newLesson": "Nueva clase",
+    "selectClassToCreate": "Seleccione el grupo para crear la clase.",
+    "classUnavailableToCreate": "La creación de clases no está disponible para esta selección.",
+    "materials": "Materiales",
+    "manageLessonMaterials": "Materiales de la clase {title}",
+    "subjectMaterials": "Materiales de la asignatura",
     "eyebrow": "Clases",
     "title": "Mis clases",
     "description": "Acceda a las clases vinculadas a sus grupos y gestione los materiales.",

@@ -3856,6 +3856,17 @@
     }
   },
   "ProfessorLessons": {
+    "selectSubject": "Sélectionnez une matière",
+    "allClasses": "Toutes les classes",
+    "chooseSubject": "Sélectionnez une matière pour voir ses cours et ses supports.",
+    "emptySubject": "Aucun cours ne correspond à ce filtre.",
+    "contextUnavailable": "La matière ou la classe de ce lien est indisponible. Choisissez une option ci-dessus.",
+    "newLesson": "Nouveau cours",
+    "selectClassToCreate": "Sélectionnez la classe pour créer le cours.",
+    "classUnavailableToCreate": "La création de cours est indisponible pour cette sélection.",
+    "materials": "Supports",
+    "manageLessonMaterials": "Supports du cours {title}",
+    "subjectMaterials": "Supports de la matière",
     "eyebrow": "Cours",
     "title": "Mes cours",
     "description": "Accédez aux cours associés à vos classes et gérez les supports pédagogiques.",

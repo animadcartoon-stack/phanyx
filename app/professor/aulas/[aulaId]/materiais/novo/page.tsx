@@ -996,6 +996,12 @@ export default function NovoMaterialAulaPage() {
               "description"
             )}
           </p>
+          <a
+            href="#adicionar-material"
+            className="mt-4 inline-flex min-h-11 items-center rounded-xl bg-blue-600 px-4 py-2 text-sm font-bold text-white hover:bg-blue-700"
+          >
+            {t("newMaterial.title")}
+          </a>
         </div>
 
         {mensagem && (
@@ -1180,10 +1186,11 @@ export default function NovoMaterialAulaPage() {
         </section>
 
         <form
+          id="adicionar-material"
           onSubmit={
             handleSalvarMaterial
           }
-          className="space-y-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-900"
+          className="scroll-mt-6 space-y-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-900"
         >
           <h2 className="text-lg font-bold text-slate-900 dark:text-white">
             {t(

@@ -3856,6 +3856,17 @@
     }
   },
   "ProfessorLessons": {
+    "selectSubject": "Select a subject",
+    "allClasses": "All classes",
+    "chooseSubject": "Select a subject to see its lessons and materials.",
+    "emptySubject": "No lessons match this filter.",
+    "contextUnavailable": "The subject or class in this link is unavailable. Choose an option above.",
+    "newLesson": "New lesson",
+    "selectClassToCreate": "Select a class to create the lesson.",
+    "classUnavailableToCreate": "Lesson creation is unavailable for this selection.",
+    "materials": "Materials",
+    "manageLessonMaterials": "Materials for {title}",
+    "subjectMaterials": "Subject materials",
     "eyebrow": "Lessons",
     "title": "My Lessons",
     "description": "Access the lessons linked to your classes and manage materials.",

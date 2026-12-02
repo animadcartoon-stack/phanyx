@@ -73,7 +73,23 @@ const substituicaoAtiva =
       })
     : null;
 
-if (!professorTitular && !professorHabilitado && !substituicaoAtiva) {
+const vinculoNaTurma =
+  !professorTitular && !professorHabilitado && !substituicaoAtiva && aula.disciplinaId
+    ? await prisma.turmaDisciplina.findFirst({
+        where: {
+          instituicaoId: user.instituicaoId,
+          turmaId: aula.turmaId,
+          disciplinaId: aula.disciplinaId,
+          OR: [
+            { professorId: professor.id },
+            { professorId: null, turma: { professorId: professor.id } },
+          ],
+        },
+        select: { id: true },
+      })
+    : null;
+
+if (!professorTitular && !professorHabilitado && !substituicaoAtiva && !vinculoNaTurma) {
   return { erro: "Aula não encontrada ou sem acesso", status: 404 as const };
 }
   return { user, professor, aula };
