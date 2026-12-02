@@ -44,6 +44,7 @@ import { TextStyle } from "@tiptap/extension-text-style";
 import Color from "@tiptap/extension-color";
 import FontFamily from "@tiptap/extension-font-family";
 import { Table,
+  createColGroup,
   TableRow,
   TableCell,
   TableHeader } from "@tiptap/extension-table";
@@ -246,6 +247,21 @@ const atributosCelulaTabelaPHANYX = {
 };
 
 const TablePHANYX = Table.extend({
+  renderHTML({ node, HTMLAttributes }) {
+    // O DOM de edicao usa a geometria do TableView; exportar a mesma
+    // geometria, sem width:100% e sem perder as colunas no modo livre.
+    const { colgroup, tableWidth, tableMinWidth } = createColGroup(node, this.options.cellMinWidth);
+    const table: import("@tiptap/pm/model").DOMOutputSpec = [
+      "table",
+      mergeAttributes(this.options.HTMLAttributes, HTMLAttributes, {
+        "data-phanyx-table-layout": "v2",
+        style: tableWidth ? `width:${tableWidth}` : tableMinWidth ? `width:auto;min-width:${tableMinWidth}` : "width:auto",
+      }),
+      ...(colgroup ? [colgroup] : []),
+      ["tbody", 0],
+    ];
+    return this.options.renderWrapper ? ["div", { class: "tableWrapper" }, table] : table;
+  },
   addProseMirrorPlugins() {
     return (this.parent?.() || []).map(plugin => adaptarColunasAoZoom(plugin, this.options.cellMinWidth, this.options.handleWidth, this.options.lastColumnResizable));
   },
@@ -305,7 +321,6 @@ const TablePHANYX = Table.extend({
                       `left:${x}px!important`,
                       `top:${y}px!important`,
                       "margin:0!important",
-                      "width:max-content!important",
                       "z-index:20",
                     ].join(";"),
                 }
@@ -389,7 +404,7 @@ const TablePHANYX = Table.extend({
   HTMLAttributes: {
     class: "phanyx-doc-table",
     style:
-      "border-collapse: collapse; table-layout: fixed; width: 100%; margin: 8px 0;",
+      "border-collapse: collapse; table-layout: auto; margin: 2px 0 6px;",
   },
 });
 
@@ -7518,10 +7533,11 @@ function EditorSecaoPHANYX({
           -webkit-text-fill-color: #475569 !important;
         }
 
-        .editor-template-phanyx table.phanyx-doc-table {
+        .editor-template-phanyx table {
           border-collapse: collapse;
-          table-layout: fixed;
-          width: 100%;
+          table-layout: auto;
+          width: auto;
+          margin: 0;
         }
 
         .editor-template-phanyx .tableWrapper {

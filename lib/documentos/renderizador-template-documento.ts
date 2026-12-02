@@ -1571,9 +1571,16 @@ function cssCompartilhado(
      * preservam a geometria salva no template.
      */
     .phanyx-conteudo
-      table:has(> tbody > tr.phanyx-doc-table-row) {
+      table:has(> tbody > tr.phanyx-doc-table-row):not([data-phanyx-table-layout="v2"]) {
       width: min-content !important;
       max-width: 100% !important;
+      table-layout: auto;
+    }
+
+    /* O HTML v2 ja contem as medidas efetivas exportadas do TableView.
+       Nao comprimir uma coluna que foi explicitamente redimensionada. */
+    .phanyx-conteudo table[data-phanyx-table-layout="v2"] {
+      width: auto;
       table-layout: auto;
     }
 
@@ -1609,9 +1616,12 @@ function cssCompartilhado(
         ) !important;
 
       margin: 0 !important;
+      table-layout: auto;
+    }
+
+    .phanyx-conteudo table[data-phanyx-table-mode="free"]:not([data-phanyx-table-layout="v2"]) {
       width: min-content !important;
       max-width: 100% !important;
-      table-layout: auto;
     }
 
     .phanyx-conteudo ul,
