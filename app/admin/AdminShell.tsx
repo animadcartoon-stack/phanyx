@@ -4,7 +4,8 @@ import styles from "./AdminShell.module.css";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { lerPreferenciasMenuAdmin, limitarLarguraMenuAdmin, MENU_ADMIN_COMPACTO, MENU_ADMIN_MIN, MENU_ADMIN_MAX } from "@/lib/admin/menu-lateral";
 import PortalNavigation from "@/components/layout/PortalNavigation";
 import PhanyxConfirmModal from "@/components/ui/PhanyxConfirmModal";
 import PhanyxThemeToggle from "@/components/theme/PhanyxThemeToggle";
@@ -77,6 +78,35 @@ export default function AdminShell({
     }
   }, []);
   const sidebarDesktopRef = useRef<HTMLElement | null>(null);
+  const chaveMenuAdmin = usuarioInicial?.id != null && !modoSuporte
+    ? `phanyx:admin:menu:v1:${usuarioInicial.id}:${usuarioInicial.instituicaoId ?? "global"}` : null;
+  const [preferenciasMenu, setPreferenciasMenu] = useState(() => lerPreferenciasMenuAdmin(null));
+  const [chaveMenuCarregada, setChaveMenuCarregada] = useState<string | null>(null);
+  const arrasteMenu = useRef<{ id: number; x: number; largura: number } | null>(null);
+  const larguraMenu = preferenciasMenu.recolhido ? MENU_ADMIN_COMPACTO : preferenciasMenu.largura;
+  const rotulosMenu = ({
+    "pt-BR": ["Recolher menu", "Expandir menu", "Redimensionar menu lateral"],
+    "pt-PT": ["Recolher menu", "Expandir menu", "Redimensionar menu lateral"],
+    "en-US": ["Collapse menu", "Expand menu", "Resize sidebar"],
+    "es-ES": ["Contraer menú", "Expandir menú", "Redimensionar menú lateral"],
+    "fr-FR": ["Réduire le menu", "Développer le menu", "Redimensionner le menu latéral"],
+  } as Record<string, string[]>)[localeTermos] ?? ["Collapse menu", "Expand menu", "Resize sidebar"];
+  useEffect(() => {
+    let salvo: string | null = null;
+    try { if (chaveMenuAdmin) salvo = localStorage.getItem(chaveMenuAdmin); } catch { /* armazenamento indisponível */ }
+    setPreferenciasMenu(lerPreferenciasMenuAdmin(salvo));
+    setChaveMenuCarregada(chaveMenuAdmin);
+  }, [chaveMenuAdmin]);
+  useEffect(() => {
+    if (!chaveMenuAdmin || chaveMenuCarregada !== chaveMenuAdmin) return;
+    try { localStorage.setItem(chaveMenuAdmin, JSON.stringify(preferenciasMenu)); } catch { /* armazenamento indisponível */ }
+  }, [chaveMenuAdmin, chaveMenuCarregada, preferenciasMenu]);
+  function alternarMenuCompacto() {
+    setPreferenciasMenu(p => ({ ...p, recolhido: !p.recolhido }));
+  }
+  function ajustarLarguraMenu(valor: number) {
+    setPreferenciasMenu({ largura: limitarLarguraMenuAdmin(valor), recolhido: false });
+  }
   const editorCertificadoAberto = pathname === "/admin/configuracoes/certificado" || pathname === "/admin/configuracoes/certificado/";
   const esconderSidebar = pathname?.includes(
     "/admin/configuracoes/certificado",
@@ -344,12 +374,14 @@ export default function AdminShell({
     }
 
     function abrirMenuConfiguracoes() {
+      setPreferenciasMenu(p => p.recolhido ? { ...p, recolhido: false } : p);
       setMenuAberto("configuracoes");
 
       rolarSidebarAteAlvo('[data-tour="menu-configuracoes"]');
     }
 
     function abrirMenuAcademico(evento: Event) {
+      setPreferenciasMenu(p => p.recolhido ? { ...p, recolhido: false } : p);
       setMenuAberto("academico");
 
       const detalhe = (evento as CustomEvent<{ seletor?: string }>).detail;
@@ -358,6 +390,7 @@ export default function AdminShell({
     }
 
     function abrirMenuPainel() {
+      setPreferenciasMenu(p => p.recolhido ? { ...p, recolhido: false } : p);
       setMenuAberto(null);
 
       window.setTimeout(() => {
@@ -588,6 +621,11 @@ export default function AdminShell({
   }
 
   function toggleMenu(menu: string) {
+    if (preferenciasMenu.recolhido && window.matchMedia("(min-width: 64rem)").matches) {
+      setPreferenciasMenu(p => ({ ...p, recolhido: false }));
+      setMenuAberto(menu);
+      return;
+    }
     setMenuAberto((atual) => (atual === menu ? null : menu));
   }
 
@@ -1039,13 +1077,26 @@ export default function AdminShell({
     <>
       {diagnosticoAtivo ? <DiagnosticoDesempenho /> : null}
 
-      <div className="flex min-h-screen flex-col bg-gray-100 dark:bg-slate-950 lg:flex-row">
+      <div className={`${styles.workspace} flex min-h-screen flex-col bg-gray-100 dark:bg-slate-950 lg:flex-row`}
+        style={{ "--phanyx-admin-menu-width": `${larguraMenu}px` } as CSSProperties}
+        data-admin-menu-compacto={preferenciasMenu.recolhido ? "true" : "false"}>
         {!esconderSidebar && (
           <PortalNavigation actions={recursosSecundariosAtivos ? <ChatGlobalWidget mobileInline /> : null}>
           <aside
             ref={sidebarDesktopRef}
             className="flex min-w-0 flex-col bg-white p-4 shadow-lg dark:bg-slate-950 max-lg:[&_nav_a]:min-h-11 max-lg:[&_nav_button]:min-h-11 lg:fixed lg:left-0 lg:top-0 lg:z-40 lg:h-screen lg:w-72 lg:overflow-y-auto lg:p-6"
+            data-admin-sidebar
+            id="phanyx-admin-sidebar"
           >
+            <div className={styles.menuControls}>
+              <button type="button" onClick={alternarMenuCompacto}
+                aria-label={preferenciasMenu.recolhido ? rotulosMenu[1] : rotulosMenu[0]}
+                title={preferenciasMenu.recolhido ? rotulosMenu[1] : rotulosMenu[0]}
+                aria-expanded={!preferenciasMenu.recolhido} aria-controls="phanyx-admin-sidebar"
+                className="rounded-lg border border-slate-300 px-2 py-1 text-sm font-semibold dark:border-slate-600">
+                <span aria-hidden="true">{preferenciasMenu.recolhido ? "»" : "«"}</span>
+              </button>
+            </div>
             <div>
               <div data-portal-preferences className="mb-4 lg:mb-8">
                 <h2 className="hidden text-xl font-semibold text-black lg:block">
@@ -1102,23 +1153,26 @@ export default function AdminShell({
               <nav data-portal-pages aria-label={tCommon("portalPages")} className="flex flex-col space-y-1.5 lg:space-y-2">
                 <Link
                   href="/admin"
+                  title={tNav("dashboard")}
                   className={getLinkClass("/admin")}
                   data-tour="menu-painel"
                 >
-                  📊 {tNav("dashboard")}
+                  <span aria-hidden="true" data-admin-menu-icon>📊</span><span data-admin-menu-label>{tNav("dashboard")}</span>
                 </Link>
                 <Link
                   href="/admin/perfil"
+                  title={tNav("myProfile")}
                   className={getLinkClass("/admin/perfil")}
                 >
-                  👤 {tNav("myProfile")}
+                  <span aria-hidden="true" data-admin-menu-icon>👤</span><span data-admin-menu-label>{tNav("myProfile")}</span>
                 </Link>
                 {podeVerAssinaturaPhanyx && (
                   <Link
                     href="/admin/assinatura"
+                    title={tNav("subscription")}
                     className={getLinkClass("/admin/assinatura")}
                   >
-                    💳 {tNav("subscription")}
+                    <span aria-hidden="true" data-admin-menu-icon>💳</span><span data-admin-menu-label>{tNav("subscription")}</span>
                   </Link>
                 )}
                 {podeVerPainelMaster && (
@@ -1127,15 +1181,16 @@ export default function AdminShell({
                       type="button"
                       onClick={() => toggleMenu("master")}
                       className={buttonClass}
+                      title={tNav("master")}
                     >
-                      <span className={sectionTitleClass}>
-                        🔥 {tNav("master")}{" "}
+                      <span className={sectionTitleClass} data-admin-menu-group>
+                        <span aria-hidden="true" data-admin-menu-icon>🔥</span><span data-admin-menu-label>{tNav("master")}</span>
                       </span>
                       <span>{menuAberto === "master" ? "▾" : "▸"}</span>
                     </button>
 
                     {menuAberto === "master" && (
-                      <div className="ml-3 mt-2 flex flex-col space-y-1">
+                      <div data-admin-submenu className="ml-3 mt-2 flex flex-col space-y-1">
                         <Link
                           href="/master"
                           target="_blank"
@@ -1189,15 +1244,16 @@ export default function AdminShell({
                     type="button"
                     onClick={() => toggleMenu("acesso")}
                     className={buttonClass}
+                      title={tNav("accessControl")}
                   >
-                    <span className={sectionTitleClass}>
-                      🚪 {tNav("accessControl")}{" "}
-                    </span>
+                    <span className={sectionTitleClass} data-admin-menu-group>
+                        <span aria-hidden="true" data-admin-menu-icon>🚪</span><span data-admin-menu-label>{tNav("accessControl")}</span>
+                      </span>
                     <span>{menuAberto === "acesso" ? "▾" : "▸"}</span>
                   </button>
 
                   {menuAberto === "acesso" && (
-                    <div className="ml-3 mt-2 flex flex-col space-y-1">
+                    <div data-admin-submenu className="ml-3 mt-2 flex flex-col space-y-1">
                       <Link
                         href="/admin/visitantes"
                         className={getLinkClass("/admin/visitantes")}
@@ -1220,9 +1276,10 @@ export default function AdminShell({
                       type="button"
                       onClick={() => toggleMenu("comercial-phanyx")}
                       className={buttonClass}
+                      title={tNav("commercialPhanyx")}
                     >
-                      <span className={sectionTitleClass}>
-                        💼 {tNav("commercialPhanyx")}
+                      <span className={sectionTitleClass} data-admin-menu-group>
+                        <span aria-hidden="true" data-admin-menu-icon>💼</span><span data-admin-menu-label>{tNav("commercialPhanyx")}</span>
                       </span>
                       <span>
                         {menuAberto === "comercial-phanyx" ? "▾" : "▸"}
@@ -1230,7 +1287,7 @@ export default function AdminShell({
                     </button>
 
                     {menuAberto === "comercial-phanyx" && (
-                      <div className="ml-3 mt-2 flex flex-col space-y-1">
+                      <div data-admin-submenu className="ml-3 mt-2 flex flex-col space-y-1">
                         <Link
                           href="/admin/leads"
                           className={getLinkClass("/admin/leads")}
@@ -1248,16 +1305,17 @@ export default function AdminShell({
                       type="button"
                       onClick={() => toggleMenu("comercial")}
                       className={buttonClass}
+                      title={tNav("commercial")}
                     >
-                      <span className={sectionTitleClass}>
-                        📈 {tNav("commercial")}
+                      <span className={sectionTitleClass} data-admin-menu-group>
+                        <span aria-hidden="true" data-admin-menu-icon>📈</span><span data-admin-menu-label>{tNav("commercial")}</span>
                       </span>
 
                       <span>{menuAberto === "comercial" ? "▾" : "▸"}</span>
                     </button>
 
                     {menuAberto === "comercial" && (
-                      <div className="ml-3 mt-2 flex flex-col space-y-1">
+                      <div data-admin-submenu className="ml-3 mt-2 flex flex-col space-y-1">
                         {podeVerVisaoGeralComercial && (
                           <Link
                             href="/admin/comercial"
@@ -1365,15 +1423,16 @@ export default function AdminShell({
                     type="button"
                     onClick={() => toggleMenu("academico")}
                     className={buttonClass}
+                      title={tNav("academic")}
                   >
-                    <span className={sectionTitleClass}>
-                      🎓 {tNav("academic")}
-                    </span>
+                    <span className={sectionTitleClass} data-admin-menu-group>
+                        <span aria-hidden="true" data-admin-menu-icon>🎓</span><span data-admin-menu-label>{tNav("academic")}</span>
+                      </span>
                     <span>{menuAberto === "academico" ? "▾" : "▸"}</span>
                   </button>
 
                   {menuAberto === "academico" && (
-                    <div className="ml-3 mt-2 flex flex-col space-y-1">
+                    <div data-admin-submenu className="ml-3 mt-2 flex flex-col space-y-1">
                       <Link
                         href="/admin/alunos"
                         className={getLinkClass("/admin/alunos")}
@@ -1502,16 +1561,17 @@ export default function AdminShell({
                       type="button"
                       onClick={() => toggleMenu("mobilidade")}
                       className={buttonClass}
+                      title={tNav("internationalMobility")}
                     >
-                      <span className={sectionTitleClass}>
-                        🌍 {tNav("internationalMobility")}
+                      <span className={sectionTitleClass} data-admin-menu-group>
+                        <span aria-hidden="true" data-admin-menu-icon>🌍</span><span data-admin-menu-label>{tNav("internationalMobility")}</span>
                       </span>
 
                       <span>{menuAberto === "mobilidade" ? "▾" : "▸"}</span>
                     </button>
 
                     {menuAberto === "mobilidade" && (
-                      <div className="ml-3 mt-2 flex flex-col space-y-1">
+                      <div data-admin-submenu className="ml-3 mt-2 flex flex-col space-y-1">
                         <Link
                           href="/admin/mobilidade"
                           className={getLinkClass("/admin/mobilidade")}
@@ -1582,16 +1642,17 @@ export default function AdminShell({
                       type="button"
                       onClick={() => toggleMenu("biblioteca")}
                       className={buttonClass}
+                      title={tNav("virtualLibrary")}
                     >
-                      <span className={sectionTitleClass}>
-                        📚 {tNav("virtualLibrary")}
+                      <span className={sectionTitleClass} data-admin-menu-group>
+                        <span aria-hidden="true" data-admin-menu-icon>📚</span><span data-admin-menu-label>{tNav("virtualLibrary")}</span>
                       </span>
 
                       <span>{menuAberto === "biblioteca" ? "▾" : "▸"}</span>
                     </button>
 
                     {menuAberto === "biblioteca" && (
-                      <div className="ml-3 mt-2 flex flex-col space-y-1">
+                      <div data-admin-submenu className="ml-3 mt-2 flex flex-col space-y-1">
                         <Link
                           href="/admin/biblioteca"
                           className={getLinkClass("/admin/biblioteca")}
@@ -1724,15 +1785,16 @@ export default function AdminShell({
                     type="button"
                     onClick={() => toggleMenu("financeiro")}
                     className={buttonClass}
+                      title={tNav("financial")}
                   >
-                    <span className={sectionTitleClass}>
-                      💰 {tNav("financial")}
-                    </span>
+                    <span className={sectionTitleClass} data-admin-menu-group>
+                        <span aria-hidden="true" data-admin-menu-icon>💰</span><span data-admin-menu-label>{tNav("financial")}</span>
+                      </span>
                     <span>{menuAberto === "financeiro" ? "▾" : "▸"}</span>
                   </button>
 
                   {menuAberto === "financeiro" && (
-                    <div className="ml-3 mt-2 flex flex-col space-y-1">
+                    <div data-admin-submenu className="ml-3 mt-2 flex flex-col space-y-1">
                       {temPermissao("financeiro.ver") && (
                         <Link
                           href="/admin/financeiro"
@@ -1848,15 +1910,16 @@ export default function AdminShell({
                       type="button"
                       onClick={() => toggleMenu("rh")}
                       className={buttonClass}
+                      title={tNav("humanResources")}
                     >
-                      <span className={sectionTitleClass}>
-                        👥 {tNav("humanResources")}
+                      <span className={sectionTitleClass} data-admin-menu-group>
+                        <span aria-hidden="true" data-admin-menu-icon>👥</span><span data-admin-menu-label>{tNav("humanResources")}</span>
                       </span>
                       <span>{menuAberto === "rh" ? "▾" : "▸"}</span>
                     </button>
 
                     {menuAberto === "rh" && (
-                      <div className="ml-3 mt-2 flex flex-col space-y-1">
+                      <div data-admin-submenu className="ml-3 mt-2 flex flex-col space-y-1">
                         <Link
                           href="/admin/rh"
                           className={getLinkClass("/admin/rh")}
@@ -2034,15 +2097,16 @@ export default function AdminShell({
                     type="button"
                     onClick={() => toggleMenu("documentos")}
                     className={buttonClass}
+                      title={tNav("documents")}
                   >
-                    <span className={sectionTitleClass}>
-                      📄 {tNav("documents")}
-                    </span>
+                    <span className={sectionTitleClass} data-admin-menu-group>
+                        <span aria-hidden="true" data-admin-menu-icon>📄</span><span data-admin-menu-label>{tNav("documents")}</span>
+                      </span>
                     <span>{menuAberto === "documentos" ? "▾" : "▸"}</span>
                   </button>
 
                   {menuAberto === "documentos" && (
-                    <div className="ml-3 mt-2 flex flex-col space-y-1">
+                    <div data-admin-submenu className="ml-3 mt-2 flex flex-col space-y-1">
                       <Link
                         href="/admin/contratos"
                         className={getLinkClass("/admin/contratos")}
@@ -2096,15 +2160,16 @@ export default function AdminShell({
                     type="button"
                     onClick={() => toggleMenu("comunicacao")}
                     className={buttonClass}
+                      title={tNav("communication")}
                   >
-                    <span className={sectionTitleClass}>
-                      💬 {tNav("communication")}
-                    </span>
+                    <span className={sectionTitleClass} data-admin-menu-group>
+                        <span aria-hidden="true" data-admin-menu-icon>💬</span><span data-admin-menu-label>{tNav("communication")}</span>
+                      </span>
                     <span>{menuAberto === "comunicacao" ? "▾" : "▸"}</span>
                   </button>
 
                   {menuAberto === "comunicacao" && (
-                    <div className="ml-3 mt-2 flex flex-col space-y-1">
+                    <div data-admin-submenu className="ml-3 mt-2 flex flex-col space-y-1">
                       <Link
                         href="/admin/reunioes"
                         className={getLinkClass("/admin/reunioes")}
@@ -2134,15 +2199,16 @@ export default function AdminShell({
                     type="button"
                     onClick={() => toggleMenu("configuracoes")}
                     className={buttonClass}
+                      title={tNav("settings")}
                   >
-                    <span className={sectionTitleClass}>
-                      ⚙️ {tNav("settings")}
-                    </span>
+                    <span className={sectionTitleClass} data-admin-menu-group>
+                        <span aria-hidden="true" data-admin-menu-icon>⚙️</span><span data-admin-menu-label>{tNav("settings")}</span>
+                      </span>
                     <span>{menuAberto === "configuracoes" ? "▾" : "▸"}</span>
                   </button>
 
                   {menuAberto === "configuracoes" && (
-                    <div className="ml-3 mt-2 flex flex-col space-y-1">
+                    <div data-admin-submenu className="ml-3 mt-2 flex flex-col space-y-1">
                       <Link
                         href="/admin/configuracoes/instituicao"
                         className={getLinkClass(
@@ -2249,14 +2315,15 @@ export default function AdminShell({
               </nav>
             </div>
 
-            <div data-portal-preferences className="mt-auto pt-4 lg:pt-6">
+            <div data-portal-preferences data-admin-logout className="mt-auto pt-4 lg:pt-6">
               <div className="bg-white dark:bg-slate-950 lg:sticky lg:bottom-0 lg:mt-6 lg:pt-4">
                 <button
                   onClick={handleLogout}
+                  title={tNav("logout")}
                   type="button"
                   className="min-h-11 w-full rounded-xl bg-red-600 py-3 font-semibold text-white transition hover:bg-red-700 motion-reduce:transition-none lg:bg-red-500 lg:hover:bg-red-600"
                 >
-                  {tNav("logout")}
+                  <span data-admin-logout-icon aria-hidden="true">↪</span><span data-admin-menu-label>{tNav("logout")}</span>
                 </button>
               </div>
             </div>
@@ -2264,7 +2331,44 @@ export default function AdminShell({
           </PortalNavigation>
         )}
 
+        {!esconderSidebar && (
+          <div className={styles.menuDivider} role="separator" tabIndex={0}
+            aria-label={rotulosMenu[2]} title={rotulosMenu[2]}
+            aria-orientation="vertical" aria-valuemin={MENU_ADMIN_COMPACTO} aria-valuemax={MENU_ADMIN_MAX}
+            aria-valuenow={larguraMenu} aria-valuetext={`${larguraMenu} px`}
+            onPointerDown={event => {
+              if (event.button !== 0 || !event.isPrimary) return;
+              event.preventDefault();
+              event.currentTarget.setPointerCapture(event.pointerId);
+              arrasteMenu.current = { id: event.pointerId, x: event.clientX, largura: larguraMenu };
+            }}
+            onPointerMove={event => {
+              const gesto = arrasteMenu.current;
+              if (!gesto || gesto.id !== event.pointerId) return;
+              const delta = event.clientX - gesto.x;
+              if (gesto.largura === MENU_ADMIN_COMPACTO && delta < 4) return;
+              ajustarLarguraMenu(gesto.largura + delta);
+            }}
+            onLostPointerCapture={() => { arrasteMenu.current = null; }}
+            onPointerUp={event => {
+              arrasteMenu.current = null;
+              if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+            }}
+            onPointerCancel={() => { arrasteMenu.current = null; }}
+            onKeyDown={event => {
+              if (!["ArrowLeft", "ArrowRight", "Home", "End", "Enter", " "].includes(event.key)) return;
+              event.preventDefault();
+              if (event.key === "Enter" || event.key === " ") alternarMenuCompacto();
+              else if (event.key === "Home") ajustarLarguraMenu(MENU_ADMIN_MIN);
+              else if (event.key === "End") ajustarLarguraMenu(MENU_ADMIN_MAX);
+              else if (event.key === "ArrowLeft" && larguraMenu <= MENU_ADMIN_MIN) setPreferenciasMenu(p => ({ ...p, recolhido: true }));
+              else ajustarLarguraMenu(larguraMenu + (event.key === "ArrowRight" ? 10 : -10));
+            }}
+          ><span aria-hidden="true" /></div>
+        )}
+
         <main
+          data-admin-main={esconderSidebar ? undefined : "true"}
           className={
             esconderSidebar
               ? "flex-1 p-0"
