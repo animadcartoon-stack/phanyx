@@ -48,6 +48,9 @@ import { Table,
   TableCell,
   TableHeader } from "@tiptap/extension-table";
 import { createPortal } from "react-dom";
+import AreaPapelZoomPHANYX from "./AreaPapelZoomPHANYX";
+import { escalaDoPapel, retanguloDocumento } from "@/lib/documentos/zoom-editor";
+import { adaptarColunasAoZoom } from "@/lib/documentos/redimensionamento-colunas-zoom";
 import MenuFlutuanteEditorPHANYX from "./MenuFlutuanteEditorPHANYX";
 import { atualizarPosicaoPainelTabela } from "@/lib/documentos/posicao-menu-editor";
 import { AssinaturasContratoPHANYX, CampoEscolhaPHANYX, InicioAnexoPHANYX } from "@/components/documentos/CamposInterativosEditor";
@@ -243,6 +246,9 @@ const atributosCelulaTabelaPHANYX = {
 };
 
 const TablePHANYX = Table.extend({
+  addProseMirrorPlugins() {
+    return (this.parent?.() || []).map(plugin => adaptarColunasAoZoom(plugin, this.options.cellMinWidth, this.options.handleWidth, this.options.lastColumnResizable));
+  },
   addAttributes() {
     return {
       ...this.parent?.(),
@@ -959,17 +965,15 @@ function obterLinhaNaBordaHorizontalPHANYX(
     Math.abs(
       event.clientY -
         rect.bottom
-    ) <= 6;
+    ) <= Math.min(6, rect.height / 3);
 
-  const pertoDaBordaDireita =
-    Math.abs(
-      event.clientX -
-        rect.right
-    ) <= 9;
+  const limiteColuna = Math.min(9, rect.width / 3);
+  const pertoDaBordaDireita = Math.abs(event.clientX - rect.right) <= limiteColuna;
+  const pertoDaBordaEsquerda = Math.abs(event.clientX - rect.left) <= limiteColuna;
 
   if (
     !pertoDaBordaInferior ||
-    pertoDaBordaDireita
+    pertoDaBordaDireita || pertoDaBordaEsquerda
   ) {
     return null;
   }
@@ -1148,9 +1152,7 @@ const RowResizePHANYX =
                   event.clientY;
 
                 const alturaInicial =
-                  linha
-                    .getBoundingClientRect()
-                    .height;
+                  retanguloDocumento(linha).height;
 
                 let alturaAtual =
                   Math.round(
@@ -1170,8 +1172,7 @@ const RowResizePHANYX =
                     MouseEvent
                 ) => {
                   const delta =
-                    moveEvent.clientY -
-                    inicioY;
+                    (moveEvent.clientY - inicioY) / escalaDoPapel(linha);
 
                   alturaAtual =
                     Math.max(
@@ -2052,12 +2053,10 @@ function criarBotaoRemoverAssinatura(
       }
 
       const papelRect =
-        referencias.papel
-          .getBoundingClientRect();
+        retanguloDocumento(referencias.papel);
 
       const editorRect =
-        referencias.editorRaiz
-          .getBoundingClientRect();
+        retanguloDocumento(referencias.editorRaiz);
 
       /*
        * O elemento é absolute dentro do
@@ -2135,12 +2134,10 @@ function criarBotaoRemoverAssinatura(
         }
 
         const paginaRect =
-          referencias.pagina
-            .getBoundingClientRect();
+          retanguloDocumento(referencias.pagina);
 
         const papelRect =
-          referencias.papel
-            .getBoundingClientRect();
+          retanguloDocumento(referencias.papel);
 
         aplicarPosicaoNoPapel(
           paginaXSalva -
@@ -2232,12 +2229,10 @@ function criarBotaoRemoverAssinatura(
       evento.stopPropagation();
 
       const papelRect =
-        referencias.papel
-          .getBoundingClientRect();
+        retanguloDocumento(referencias.papel);
 
       const blocoRect =
-        container
-          .getBoundingClientRect();
+        retanguloDocumento(container);
 
       const inicioMouseX =
         evento.clientX;
@@ -2274,17 +2269,11 @@ function criarBotaoRemoverAssinatura(
         ) => {
           papelXFinal =
             inicioPapelX +
-            (
-              ev.clientX -
-              inicioMouseX
-            );
+            ((ev.clientX - inicioMouseX) / escalaDoPapel(container));
 
           papelYFinal =
             inicioPapelY +
-            (
-              ev.clientY -
-              inicioMouseY
-            );
+            ((ev.clientY - inicioMouseY) / escalaDoPapel(container));
 
           aplicarPosicaoNoPapel(
             papelXFinal,
@@ -2324,12 +2313,10 @@ function criarBotaoRemoverAssinatura(
             null;
 
           const blocoRectFinal =
-            container
-              .getBoundingClientRect();
+            retanguloDocumento(container);
 
           const ancoraRectFinal =
-            ancoraFluxo
-              ?.getBoundingClientRect();
+            ancoraFluxo ? retanguloDocumento(ancoraFluxo) : undefined;
 
           const offsetXFinal =
             ancoraRectFinal
@@ -3236,21 +3223,13 @@ const FreeTablePositionPHANYX =
                                   ) || null;
 
                             const larguraTabela =
-                              tabela
-                                ?.getBoundingClientRect()
-                                .width ||
-                              wrapper
-                                ?.getBoundingClientRect()
-                                .width ||
+                              (tabela ? retanguloDocumento(tabela).width : 0) ||
+                              (wrapper ? retanguloDocumento(wrapper).width : 0) ||
                               0;
 
                             const alturaTabela =
-                              tabela
-                                ?.getBoundingClientRect()
-                                .height ||
-                              wrapper
-                                ?.getBoundingClientRect()
-                                .height ||
+                              (tabela ? retanguloDocumento(tabela).height : 0) ||
+                              (wrapper ? retanguloDocumento(wrapper).height : 0) ||
                               0;
 
                             let xFinal =
@@ -3298,11 +3277,7 @@ const FreeTablePositionPHANYX =
                                     Math.min(
                                       maxX,
                                       inicioX +
-                                        (
-                                          moveEvent
-                                            .clientX -
-                                          inicioMouseX
-                                        )
+                                        ((moveEvent.clientX - inicioMouseX) / escalaDoPapel(view.dom))
                                     )
                                   )
                                 );
@@ -3314,11 +3289,7 @@ const FreeTablePositionPHANYX =
                                     Math.min(
                                       maxY,
                                       inicioY +
-                                        (
-                                          moveEvent
-                                            .clientY -
-                                          inicioMouseY
-                                        )
+                                        ((moveEvent.clientY - inicioMouseY) / escalaDoPapel(view.dom))
                                     )
                                   )
                                 );
@@ -3790,6 +3761,15 @@ function EditorSecaoPHANYX({
       width: 640,
     });
 
+  const [larguraPainel, setLarguraPainel] = useState(300);
+  useEffect(() => {
+    try { const valor = Number(localStorage.getItem("phanyx.editor.tableWidth.v1")); if (valor >= 250 && valor <= 480) setLarguraPainel(valor); } catch { /* sem armazenamento */ }
+  }, []);
+  function mudarLarguraPainel(valor: number) {
+    const largura = Math.max(250, Math.min(480, Math.round(valor)));
+    setLarguraPainel(largura);
+    try { localStorage.setItem("phanyx.editor.tableWidth.v1", String(largura)); } catch { /* sem armazenamento */ }
+  }
   const barraPortalRef = useRef<HTMLDivElement | null>(null);
   const painelTabelaSlotRef = useRef<HTMLDivElement | null>(null);
   const ultimoHtmlEmitidoRef = useRef<string | null>(null);
@@ -4789,7 +4769,7 @@ function EditorSecaoPHANYX({
 
           if (elemento) {
             const retangulo =
-              elemento.getBoundingClientRect();
+              retanguloDocumento(elemento);
 
             const estilos =
               window.getComputedStyle(
@@ -5824,12 +5804,10 @@ function EditorSecaoPHANYX({
         tabelaDom
       ) {
         const editorRect =
-          editor.view.dom
-            .getBoundingClientRect();
+          retanguloDocumento(editor.view.dom);
 
         const tabelaRect =
-          tabelaDom
-            .getBoundingClientRect();
+          retanguloDocumento(tabelaDom);
 
         proximos.tableX =
           Math.max(
@@ -7379,13 +7357,7 @@ function EditorSecaoPHANYX({
             }}
           >
             {renderizarFerramentas()}
-            {modoTermo && !mostrarPainelTabela && (
-              <div className="overflow-x-auto px-6">
-                <div className="mx-auto w-[210mm]">
-                  <ReguaTermoPHANYX editor={editor} />
-                </div>
-              </div>
-            )}
+
           </div>,
           document.body
         )}
@@ -7414,9 +7386,17 @@ function EditorSecaoPHANYX({
         .phanyx-editor-dock-layout { width: 100%; max-width: 100%; min-width: 0; container-type: inline-size; }
         .phanyx-editor-dock-document { width: 100%; max-width: 100%; min-width: 0; }
         .phanyx-editor-dock-workspace { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; min-width: 0; width: 100%; }
-        .phanyx-editor-dock-workspace[data-table-open="true"] { grid-template-columns: minmax(0, 1fr) minmax(0, 300px); gap: 12px; }
+        .phanyx-editor-dock-workspace[data-table-open="true"] { grid-template-columns: minmax(0, 1fr) minmax(0, min(var(--phanyx-table-width, 300px), 45%)); gap: 12px; }
         .phanyx-editor-dock-paper { min-width: 0; max-width: 100%; overflow-x: auto; }
         .phanyx-editor-table-slot { min-width: 0; position: relative; z-index: 1; }
+        .phanyx-zoom-viewport { height: clamp(280px, 62dvh, 760px); overflow: auto; overscroll-behavior: contain; overflow-anchor: none; }
+        .phanyx-zoom-stage { display: flex; flex-direction: column; min-width: max-content; min-height: 100%; padding: 16px; box-sizing: border-box; }
+        .phanyx-zoom-sheet { flex: none; align-self: center; margin-block: auto; }
+        .phanyx-zoom-viewport[data-hand="true"] { cursor: grab; touch-action: none; }
+        .phanyx-zoom-viewport[data-hand="true"] .phanyx-zoom-sheet { pointer-events: none; user-select: none; }
+        .phanyx-table-divider { position: absolute; left: -12px; width: 12px; height: 100%; top: 0; cursor: col-resize; touch-action: none; }
+        .phanyx-table-divider:after { content: ""; position: absolute; left: 5px; top: 16px; width: 3px; height: 48px; border-radius: 3px; background: #64748b; }
+        @container (max-width: 720px) { .phanyx-table-divider { display: none; } }
         .phanyx-editor-table-dock {
           box-sizing: border-box; width: 100%; min-width: 0; max-width: 100%;
           position: relative; top: var(--phanyx-table-dock-offset, 0px); max-height: var(--phanyx-table-dock-height, calc(100dvh - 16px));
@@ -7662,12 +7642,10 @@ function EditorSecaoPHANYX({
         }
       `}</style>
 
-      <div className="phanyx-editor-dock-workspace" data-table-open={mostrarPainelTabela}>
-      <div className={"phanyx-editor-dock-paper overflow-x-auto bg-slate-100 p-6 dark:bg-slate-950" + (modoTermo ? " phanyx-termo-area-papel" : "")}>
-        <div className="mx-auto w-[210mm] shadow-2xl">
-          {modoTermo && (barraFlutuante && !mostrarPainelTabela
-            ? <div aria-hidden="true" style={{height: 99}} />
-            : <ReguaTermoPHANYX editor={editor} />)}
+      <div className="phanyx-editor-dock-workspace" data-table-open={mostrarPainelTabela} style={{ "--phanyx-table-width": `${larguraPainel}px` } as import("react").CSSProperties}>
+      <div className="phanyx-editor-dock-paper overflow-x-auto">
+        <AreaPapelZoomPHANYX modoTermo={modoTermo}>
+          {modoTermo && <ReguaTermoPHANYX editor={editor} />}
           <div
             className="phanyx-a4-guia-cabecalho"
             style={{
@@ -7688,9 +7666,7 @@ function EditorSecaoPHANYX({
 
           <div
             className="phanyx-document-paper"
-            onClickCapture={
-              selecionarLinhaTabelaPersistente
-            }
+            onClickCapture={selecionarLinhaTabelaPersistente}
             style={{
               colorScheme: "light",
               color: "#0f172a",
@@ -7801,10 +7777,14 @@ function EditorSecaoPHANYX({
               </>
             )}
           </div>
-        </div>
+        </AreaPapelZoomPHANYX>
       </div>
     {mostrarPainelTabela && (
       <div ref={painelTabelaSlotRef} className="phanyx-editor-table-slot">
+        <div className="phanyx-table-divider" role="separator" aria-orientation="vertical" tabIndex={0} aria-valuemin={250} aria-valuemax={480} aria-valuenow={larguraPainel}
+          onPointerDown={e => { if (e.button !== 0) return; e.preventDefault(); e.currentTarget.setPointerCapture(e.pointerId); }}
+          onPointerMove={e => { if (!e.currentTarget.hasPointerCapture(e.pointerId)) return; const slot = painelTabelaSlotRef.current; if (slot) mudarLarguraPainel(slot.getBoundingClientRect().right - e.clientX); }}
+          onKeyDown={e => { if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); mudarLarguraPainel(larguraPainel + (e.key === "ArrowLeft" ? 10 : -10)); } }} />
         {renderizarPainelTabela()}
       </div>
     )}
