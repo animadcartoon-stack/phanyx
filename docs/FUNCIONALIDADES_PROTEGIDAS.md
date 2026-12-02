@@ -34,3 +34,7 @@ Cobertura: 10 testes de navegação, incluindo 1.045 versões dos artigos e chec
 ## Central de Ajuda — apresentação para iniciantes (25/11/2026)
 
 Preservar imagens de procedimentos existentes, os cinco idiomas, acesso em outra guia, zoom por roda/botões/teclado, retorno de foco e os textos de navegação. O catálogo de capturas revisadas separa os perfis e guarda hash e coordenadas; a imagem só é associada quando contém o destino correspondente. Configurações da Instituição usa passos por campo e exemplos fictícios. Figuras do menu não certificam a cobertura das funções. Conferências e pendências estão em `central-ajuda-ilustrada.md` e no relatório por guia.
+
+## Central de Ajuda — aulas, provas e certificados (02/12/2026)
+
+Preservar as URLs anteriores e os 27 guias práticos nos cinco idiomas, com seus índices de capítulos, busca e sitemap. Novas figuras usam recortes próprios de procedimento e mantêm o zoom e os destaques existentes. Não associar uma captura a um controle que ela não mostra. Limites factuais: sair da aba pausa o acompanhamento da videoaula; não impede navegação externa. Discursivas exigem correção manual. Os limites de modelos são 1/20/ilimitados por plano e o menu de exportação do editor ainda informa desenvolvimento. Evidências e cobertura parcial: `central-ajuda-tutoriais-redacao.md`.

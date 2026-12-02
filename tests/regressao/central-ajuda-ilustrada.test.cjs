@@ -28,7 +28,8 @@ test('os prints dos três perfis têm arquivos revisados e os retângulos ficam 
   assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),shot.sha256,`${shot.file}: imagem mudou após revisão`);
   const meta=await sharp(bytes).metadata();assert.equal(meta.width,shot.width);assert.equal(meta.height,shot.height);
  }
- const seen=new Set();let count=0;
+ const baseline=new Set([...JSON.parse(fs.readFileSync(path.join(root,'lib/central-ajuda/manual.json'),'utf8')).map(g=>g.id),...Object.values(guides).flatMap(rows=>rows.map(row=>row[0]))]);
+ const seen=new Set();let count=0;let added=0;
  for(const [locale,rows]of Object.entries(guides))for(const article of Object.values(parseArticles(rows,locale))){
   const nav=navigationFor(article,locale);
   for(const f of menuFigures(nav,locale)){
@@ -37,9 +38,9 @@ test('os prints dos três perfis têm arquivos revisados e os retângulos ficam 
    for(const b of f.highlights){assert(b.x>=0&&b.y>=0&&b.width>0&&b.height>0);assert(b.x+b.width<=f.width&&b.y+b.height<=f.height);assert(b.y>=f.crop.y&&b.y+b.height<=f.crop.y+f.crop.height);}
    if(locale!=='pt-br')assert(f.translation,`${article.id}:${locale}: idioma da imagem não informado`);
   }
-  if(menuFigures(nav,locale).length)count++;
+  if(menuFigures(nav,locale).length){if(baseline.has(article.id))count++;else added++;}
  }
- assert.deepEqual([...seen].sort(),['admin','student','teacher']);assert.equal(count,830);
+ assert.deepEqual([...seen].sort(),['admin','student','teacher']);assert.equal(count,830);assert.equal(added,105);
 });
 test('uma opção sem captura de menu não recebe um print de outro perfil ou destino',async()=>{
  const {menuFigures}=await load('illustrations.mjs');

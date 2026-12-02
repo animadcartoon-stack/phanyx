@@ -1,0 +1,3592 @@
+{
+  "guide-teacher-create-lesson": {
+    "0": {
+      "file": "teacher-lesson-fields-pt-br.jpg",
+      "width": 964,
+      "height": 300,
+      "sha256": "189050abf85bbf8fed1d4699c2bb6339cdbbd1ec178655cc8d1c0aeacc84a1c4",
+      "reviewed": true,
+      "source": "produção, formulário de demonstração sem salvar; exemplos fictícios ou controles sem identificação pessoal",
+      "demo": true,
+      "step": 3,
+      "crop": {
+        "x": 330,
+        "y": 150,
+        "width": 630,
+        "height": 96
+      },
+      "highlights": [
+        {
+          "x": 345,
+          "y": 186,
+          "width": 610,
+          "height": 45
+        }
+      ],
+      "labels": {
+        "pt-br": "Digite um título que identifique a aula.",
+        "pt-pt": "Escreva um título que identifique a aula.",
+        "en": "Enter a title identifying the lesson.",
+        "es": "Escribe un título que identifique la clase.",
+        "fr": "Saisissez un titre qui identifie la séance."
+      },
+      "procedure": true
+    },
+    "1": {
+      "file": "teacher-lesson-duration-link-pt-br.jpg",
+      "width": 1363,
+      "height": 430,
+      "sha256": "dfd9c37ae12d7073bf619b90a89ca48400ecafb02b9c33e71f7a476bd3f1993b",
+      "reviewed": true,
+      "source": "produção, formulário de demonstração sem salvar; exemplos fictícios ou controles sem identificação pessoal",
+      "demo": true,
+      "step": 5,
+      "crop": {
+        "x": 330,
+        "y": 65,
+        "width": 650,
+        "height": 91
+      },
+      "highlights": [
+        {
+          "x": 345,
+          "y": 94,
+          "width": 620,
+          "height": 49
+        }
+      ],
+      "labels": {
+        "pt-br": "Preencha o tempo mínimo em Duração (minutos).",
+        "pt-pt": "Preencha o tempo mínimo em Duração (minutos).",
+        "en": "Enter the minimum time in Duration (minutes).",
+        "es": "Indica el tiempo mínimo en Duración (minutos).",
+        "fr": "Indiquez le temps minimum dans Durée (minutes)."
+      },
+      "procedure": true
+    },
+    "2": {
+      "file": "teacher-lesson-duration-link-pt-br.jpg",
+      "width": 1363,
+      "height": 430,
+      "sha256": "dfd9c37ae12d7073bf619b90a89ca48400ecafb02b9c33e71f7a476bd3f1993b",
+      "reviewed": true,
+      "source": "produção, formulário de demonstração sem salvar; exemplos fictícios ou controles sem identificação pessoal",
+      "demo": true,
+      "step": 6,
+      "crop": {
+        "x": 330,
+        "y": 157,
+        "width": 650,
+        "height": 112
+      },
+      "highlights": [
+        {
+          "x": 345,
+          "y": 186,
+          "width": 620,
+          "height": 45
+        }
+      ],
+      "labels": {
+        "pt-br": "Cole o endereço da aula neste campo.",
+        "pt-pt": "Cole o endereço da aula neste campo.",
+        "en": "Paste the lesson address into this field.",
+        "es": "Pega la dirección de la clase en este campo.",
+        "fr": "Collez l’adresse de la séance dans ce champ."
+      },
+      "procedure": true
+    },
+    "3": {
+      "file": "teacher-lesson-duration-link-pt-br.jpg",
+      "width": 1363,
+      "height": 430,
+      "sha256": "dfd9c37ae12d7073bf619b90a89ca48400ecafb02b9c33e71f7a476bd3f1993b",
+      "reviewed": true,
+      "source": "produção, formulário de demonstração sem salvar; exemplos fictícios ou controles sem identificação pessoal",
+      "demo": true,
+      "step": 7,
+      "crop": {
+        "x": 330,
+        "y": 270,
+        "width": 240,
+        "height": 65
+      },
+      "highlights": [
+        {
+          "x": 345,
+          "y": 280,
+          "width": 128,
+          "height": 39
+        }
+      ],
+      "labels": {
+        "pt-br": "Clique uma vez em Adicionar aula e aguarde.",
+        "pt-pt": "Clique uma vez em Adicionar aula e aguarde.",
+        "en": "Click Add lesson once and wait.",
+        "es": "Pulsa Añadir clase una vez y espera.",
+        "fr": "Cliquez une fois sur Ajouter une séance et attendez."
+      },
+      "procedure": true
+    }
+  },
+  "guide-teacher-lesson-duration": {
+    "0": {
+      "file": "teacher-lesson-duration-link-pt-br.jpg",
+      "width": 1363,
+      "height": 430,
+      "sha256": "dfd9c37ae12d7073bf619b90a89ca48400ecafb02b9c33e71f7a476bd3f1993b",
+      "reviewed": true,
+      "source": "produção, formulário de demonstração sem salvar; exemplos fictícios ou controles sem identificação pessoal",
+      "demo": true,
+      "step": 0,
+      "crop": {
+        "x": 330,
+        "y": 65,
+        "width": 650,
+        "height": 91
+      },
+      "highlights": [
+        {
+          "x": 345,
+          "y": 94,
+          "width": 620,
+          "height": 49
+        }
+      ],
+      "labels": {
+        "pt-br": "Preencha o tempo mínimo em Duração (minutos).",
+        "pt-pt": "Preencha o tempo mínimo em Duração (minutos).",
+        "en": "Enter the minimum time in Duration (minutes).",
+        "es": "Indica el tiempo mínimo en Duración (minutos).",
+        "fr": "Indiquez le temps minimum dans Durée (minutes)."
+      },
+      "procedure": true
+    }
+  },
+  "guide-teacher-lesson-links": {
+    "0": {
+      "file": "teacher-lesson-duration-link-pt-br.jpg",
+      "width": 1363,
+      "height": 430,
+      "sha256": "dfd9c37ae12d7073bf619b90a89ca48400ecafb02b9c33e71f7a476bd3f1993b",
+      "reviewed": true,
+      "source": "produção, formulário de demonstração sem salvar; exemplos fictícios ou controles sem identificação pessoal",
+      "demo": true,
+      "step": 3,
+      "crop": {
+        "x": 330,
+        "y": 157,
+        "width": 650,
+        "height": 112
+      },
+      "highlights": [
+        {
+          "x": 345,
+          "y": 186,
+          "width": 620,
+          "height": 45
+        }
+      ],
+      "labels": {
+        "pt-br": "Cole o endereço da aula neste campo.",
+        "pt-pt": "Cole o endereço da aula neste campo.",
+        "en": "Paste the lesson address into this field.",
+        "es": "Pega la dirección de la clase en este campo.",
+        "fr": "Collez l’adresse de la séance dans ce champ."
+      },
+      "procedure": true
+    }
+  },
+  "guide-cert-models": {
+    "0": {
+      "file": "certificate-new-model-pt-br.jpg",
+      "width": 1363,
+      "height": 285,
+      "sha256": "b0945b53e4aeda4f3b26edf57b156268e9cb1e89c07cfeaf8eec182586d30776",
+      "reviewed": true,
+      "source": "produção, formulário de demonstração sem salvar; exemplos fictícios ou controles sem identificação pessoal",
+      "demo": true,
+      "step": 1,
+      "crop": {
+        "x": 55,
+        "y": 12,
+        "width": 630,
+        "height": 94
+      },
+      "highlights": [
+        {
+          "x": 70,
+          "y": 49,
+          "width": 604,
+          "height": 45
+        }
+      ],
+      "labels": {
+        "pt-br": "Dê um nome ao novo modelo.",
+        "pt-pt": "Dê um nome ao novo modelo.",
+        "en": "Name the new template.",
+        "es": "Asigna un nombre a la nueva plantilla.",
+        "fr": "Nommez le nouveau modèle."
+      },
+      "procedure": true
+    },
+    "1": {
+      "file": "certificate-new-model-pt-br.jpg",
+      "width": 1363,
+      "height": 285,
+      "sha256": "b0945b53e4aeda4f3b26edf57b156268e9cb1e89c07cfeaf8eec182586d30776",
+      "reviewed": true,
+      "source": "produção, formulário de demonstração sem salvar; exemplos fictícios ou controles sem identificação pessoal",
+      "demo": true,
+      "step": 2,
+      "crop": {
+        "x": 55,
+        "y": 108,
+        "width": 630,
+        "height": 105
+      },
+      "highlights": [
+        {
+          "x": 70,
+          "y": 140,
+          "width": 604,
+          "height": 43
+        }
+      ],
+      "labels": {
+        "pt-br": "Escolha a modalidade correspondente ao curso.",
+        "pt-pt": "Escolha a modalidade correspondente ao curso.",
+        "en": "Select the modality matching the course.",
+        "es": "Selecciona la modalidad correspondiente al curso.",
+        "fr": "Choisissez la modalité correspondant au cours."
+      },
+      "procedure": true
+    },
+    "2": {
+      "file": "certificate-new-model-pt-br.jpg",
+      "width": 1363,
+      "height": 285,
+      "sha256": "b0945b53e4aeda4f3b26edf57b156268e9cb1e89c07cfeaf8eec182586d30776",
+      "reviewed": true,
+      "source": "produção, formulário de demonstração sem salvar; exemplos fictícios ou controles sem identificação pessoal",
+      "demo": true,
+      "step": 3,
+      "crop": {
+        "x": 690,
+        "y": 109,
+        "width": 605,
+        "height": 100
+      },
+      "highlights": [
+        {
+          "x": 707,
+          "y": 129,
+          "width": 22,
+          "height": 22
+        }
+      ],
+      "labels": {
+        "pt-br": "Marque esta opção somente para o padrão da modalidade.",
+        "pt-pt": "Marque esta opção apenas para o padrão da modalidade.",
+        "en": "Select this only for the modality default.",
+        "es": "Marca esta opción solo para el valor predeterminado de modalidad.",
+        "fr": "Cochez uniquement pour le modèle par défaut de la modalité."
+      },
+      "procedure": true
+    },
+    "3": {
+      "file": "certificate-new-model-pt-br.jpg",
+      "width": 1363,
+      "height": 285,
+      "sha256": "b0945b53e4aeda4f3b26edf57b156268e9cb1e89c07cfeaf8eec182586d30776",
+      "reviewed": true,
+      "source": "produção, formulário de demonstração sem salvar; exemplos fictícios ou controles sem identificação pessoal",
+      "demo": true,
+      "step": 4,
+      "crop": {
+        "x": 1045,
+        "y": 212,
+        "width": 260,
+        "height": 65
+      },
+      "highlights": [
+        {
+          "x": 1167,
+          "y": 223,
+          "width": 126,
+          "height": 40
+        }
+      ],
+      "labels": {
+        "pt-br": "Confira os dados antes de Criar modelo.",
+        "pt-pt": "Confira os dados antes de Criar modelo.",
+        "en": "Review the details before Create template.",
+        "es": "Revisa los datos antes de Crear plantilla.",
+        "fr": "Vérifiez les données avant Créer le modèle."
+      },
+      "procedure": true
+    },
+    "4": {
+      "file": "certificate-model-list-pt-br.jpg",
+      "width": 1363,
+      "height": 690,
+      "sha256": "857b777eab6a7188ef7766cb26c34a6aeb24c99b5f93aae840ff325c3efb96d9",
+      "reviewed": true,
+      "source": "02/12/2026, interface publicada; exemplos fictícios apenas na cena não salva; nenhuma emissão ou publicação realizada",
+      "demo": true,
+      "procedure": true,
+      "step": 0,
+      "crop": {
+        "x": 800,
+        "y": 235,
+        "width": 520,
+        "height": 95
+      },
+      "highlights": [
+        {
+          "x": 817,
+          "y": 248,
+          "width": 150,
+          "height": 37
+        }
+      ],
+      "labels": {
+        "pt-br": "Leia o contador de modelos do plano.",
+        "pt-pt": "Leia o contador de modelos do plano.",
+        "en": "Read the plan template counter.",
+        "es": "Consulta el contador de modelos del plan.",
+        "fr": "Lisez le compteur de modèles de l’offre."
+      }
+    },
+    "5": {
+      "file": "certificate-model-list-pt-br.jpg",
+      "width": 1363,
+      "height": 690,
+      "sha256": "857b777eab6a7188ef7766cb26c34a6aeb24c99b5f93aae840ff325c3efb96d9",
+      "reviewed": true,
+      "source": "02/12/2026, interface publicada; exemplos fictícios apenas na cena não salva; nenhuma emissão ou publicação realizada",
+      "demo": true,
+      "procedure": true,
+      "step": 5,
+      "crop": {
+        "x": 35,
+        "y": 342,
+        "width": 650,
+        "height": 90
+      },
+      "highlights": [
+        {
+          "x": 49,
+          "y": 380,
+          "width": 625,
+          "height": 45
+        }
+      ],
+      "labels": {
+        "pt-br": "Selecione o modelo depois de guardar o trabalho aberto.",
+        "pt-pt": "Selecione o modelo depois de guardar o trabalho aberto.",
+        "en": "Select a template after saving the open work.",
+        "es": "Selecciona un modelo después de guardar el trabajo abierto.",
+        "fr": "Sélectionnez un modèle après avoir enregistré le travail ouvert."
+      }
+    },
+    "6": {
+      "file": "certificate-model-list-pt-br.jpg",
+      "width": 1363,
+      "height": 690,
+      "sha256": "857b777eab6a7188ef7766cb26c34a6aeb24c99b5f93aae840ff325c3efb96d9",
+      "reviewed": true,
+      "source": "02/12/2026, interface publicada; exemplos fictícios apenas na cena não salva; nenhuma emissão ou publicação realizada",
+      "demo": true,
+      "procedure": true,
+      "step": 6,
+      "crop": {
+        "x": 785,
+        "y": 525,
+        "width": 525,
+        "height": 72
+      },
+      "highlights": [
+        {
+          "x": 796,
+          "y": 543,
+          "width": 500,
+          "height": 36
+        }
+      ],
+      "labels": {
+        "pt-br": "Confira os filtros e a ordem da lista.",
+        "pt-pt": "Confira os filtros e a ordem da lista.",
+        "en": "Check the list filters and sorting.",
+        "es": "Comprueba filtros y orden de la lista.",
+        "fr": "Vérifiez les filtres et le tri de la liste."
+      }
+    },
+    "7": {
+      "file": "certificate-model-list-pt-br.jpg",
+      "width": 1363,
+      "height": 690,
+      "sha256": "857b777eab6a7188ef7766cb26c34a6aeb24c99b5f93aae840ff325c3efb96d9",
+      "reviewed": true,
+      "source": "02/12/2026, interface publicada; exemplos fictícios apenas na cena não salva; nenhuma emissão ou publicação realizada",
+      "demo": true,
+      "procedure": true,
+      "step": 7,
+      "crop": {
+        "x": 920,
+        "y": 438,
+        "width": 390,
+        "height": 63
+      },
+      "highlights": [
+        {
+          "x": 933,
+          "y": 450,
+          "width": 99,
+          "height": 36
+        }
+      ],
+      "labels": {
+        "pt-br": "Editar dados abre os dados do modelo atual.",
+        "pt-pt": "Editar dados abre os dados do modelo atual.",
+        "en": "Edit details opens the current template details.",
+        "es": "Editar datos abre los datos del modelo actual.",
+        "fr": "Modifier les données ouvre le modèle actuel."
+      }
+    },
+    "8": {
+      "file": "certificate-model-list-pt-br.jpg",
+      "width": 1363,
+      "height": 690,
+      "sha256": "857b777eab6a7188ef7766cb26c34a6aeb24c99b5f93aae840ff325c3efb96d9",
+      "reviewed": true,
+      "source": "02/12/2026, interface publicada; exemplos fictícios apenas na cena não salva; nenhuma emissão ou publicação realizada",
+      "demo": true,
+      "procedure": true,
+      "step": 9,
+      "crop": {
+        "x": 1150,
+        "y": 438,
+        "width": 160,
+        "height": 63
+      },
+      "highlights": [
+        {
+          "x": 1176,
+          "y": 450,
+          "width": 120,
+          "height": 36
+        }
+      ],
+      "labels": {
+        "pt-br": "Leia a confirmação antes de arquivar um modelo.",
+        "pt-pt": "Leia a confirmação antes de arquivar um modelo.",
+        "en": "Read the confirmation before archiving a template.",
+        "es": "Lee la confirmación antes de archivar un modelo.",
+        "fr": "Lisez la confirmation avant d’archiver un modèle."
+      }
+    }
+  },
+  "guide-cert-paper": {
+    "0": {
+      "file": "certificate-editor-overview-pt-br.jpg",
+      "width": 1363,
+      "height": 936,
+      "sha256": "a595b2958cdc9893b9548035bdb73ead29971a78670da5f1a37292dfaa5468c8",
+      "reviewed": true,
+      "source": "produção, formulário de demonstração sem salvar; exemplos fictícios ou controles sem identificação pessoal",
+      "demo": true,
+      "step": 0,
+      "crop": {
+        "x": 295,
+        "y": 22,
+        "width": 340,
+        "height": 71
+      },
+      "highlights": [
+        {
+          "x": 301,
+          "y": 39,
+          "width": 143,
+          "height": 30
+        },
+        {
+          "x": 455,
+          "y": 39,
+          "width": 176,
+          "height": 30
+        }
+      ],
+      "labels": {
+        "pt-br": "Escolha tamanho e orientação na barra azul.",
+        "pt-pt": "Escolha tamanho e orientação na barra azul.",
+        "en": "Select paper size and orientation on the blue bar.",
+        "es": "Elige tamaño y orientación en la barra azul.",
+        "fr": "Choisissez format et orientation sur la barre bleue."
+      },
+      "procedure": true
+    },
+    "1": {
+      "file": "certificate-download-options-pt-br.jpg",
+      "width": 1363,
+      "height": 936,
+      "sha256": "9d45d2bfc22b381eb8f0c071a80f5b89265560e34734d8407259423229c2308b",
+      "reviewed": true,
+      "source": "produção; aviso de exportação conferido; cena sem logo de cliente, sem nomes de pessoas e sem salvar alterações",
+      "demo": true,
+      "step": 3,
+      "crop": {
+        "x": 55,
+        "y": 5,
+        "width": 640,
+        "height": 138
+      },
+      "highlights": [
+        {
+          "x": 70,
+          "y": 81,
+          "width": 200,
+          "height": 48
+        }
+      ],
+      "labels": {
+        "pt-br": "Após escolher o PDF, clique em Enviar modelo PDF.",
+        "pt-pt": "Após escolher o PDF, clique em Enviar modelo PDF.",
+        "en": "After selecting the PDF, click Send PDF template.",
+        "es": "Tras elegir el PDF, pulsa Enviar modelo PDF.",
+        "fr": "Après avoir choisi le PDF, cliquez sur Envoyer le modèle PDF."
+      },
+      "procedure": true
+    }
+  },
+  "guide-cert-library": {
+    "0": {
+      "file": "certificate-text-tools-pt-br.jpg",
+      "width": 1363,
+      "height": 632,
+      "sha256": "204adef4f82a45d09792c73f91d9de51d21722c2279dcddcf5ef2d2963aa8892",
+      "reviewed": true,
+      "source": "produção, formulário de demonstração sem salvar; exemplos fictícios ou controles sem identificação pessoal",
+      "demo": true,
+      "step": 3,
+      "crop": {
+        "x": 42,
+        "y": 0,
+        "width": 285,
+        "height": 61
+      },
+      "highlights": [
+        {
+          "x": 53,
+          "y": 4,
+          "width": 262,
+          "height": 43
+        }
+      ],
+      "labels": {
+        "pt-br": "Abra Figuras decorativas no painel esquerdo.",
+        "pt-pt": "Abra Figuras decorativas no painel esquerdo.",
+        "en": "Open Decorative elements in the left panel.",
+        "es": "Abre Figuras decorativas en el panel izquierdo.",
+        "fr": "Ouvrez les éléments décoratifs dans le panneau gauche."
+      },
+      "procedure": true
+    },
+    "1": {
+      "file": "certificate-text-tools-pt-br.jpg",
+      "width": 1363,
+      "height": 632,
+      "sha256": "204adef4f82a45d09792c73f91d9de51d21722c2279dcddcf5ef2d2963aa8892",
+      "reviewed": true,
+      "source": "produção, formulário de demonstração sem salvar; exemplos fictícios ou controles sem identificação pessoal",
+      "demo": true,
+      "step": 4,
+      "crop": {
+        "x": 40,
+        "y": 79,
+        "width": 290,
+        "height": 245
+      },
+      "highlights": [
+        {
+          "x": 54,
+          "y": 125,
+          "width": 123,
+          "height": 111
+        },
+        {
+          "x": 178,
+          "y": 125,
+          "width": 141,
+          "height": 111
+        }
+      ],
+      "labels": {
+        "pt-br": "Título e Texto adicionam caixas de texto livre.",
+        "pt-pt": "Título e Texto adicionam caixas de texto livre.",
+        "en": "Title and Text add free-text boxes.",
+        "es": "Título y Texto añaden cajas de texto fijo.",
+        "fr": "Titre et Texte ajoutent des zones de texte libre."
+      },
+      "procedure": true
+    }
+  },
+  "guide-cert-text": {
+    "0": {
+      "file": "certificate-text-tools-pt-br.jpg",
+      "width": 1363,
+      "height": 632,
+      "sha256": "204adef4f82a45d09792c73f91d9de51d21722c2279dcddcf5ef2d2963aa8892",
+      "reviewed": true,
+      "source": "produção, formulário de demonstração sem salvar; exemplos fictícios ou controles sem identificação pessoal",
+      "demo": true,
+      "step": 0,
+      "crop": {
+        "x": 40,
+        "y": 79,
+        "width": 290,
+        "height": 245
+      },
+      "highlights": [
+        {
+          "x": 54,
+          "y": 125,
+          "width": 123,
+          "height": 111
+        },
+        {
+          "x": 178,
+          "y": 125,
+          "width": 141,
+          "height": 111
+        }
+      ],
+      "labels": {
+        "pt-br": "Clique em Título ou Texto para adicionar uma caixa.",
+        "pt-pt": "Clique em Título ou Texto para adicionar uma caixa.",
+        "en": "Click Title or Text to add a text box.",
+        "es": "Pulsa Título o Texto para añadir una caja.",
+        "fr": "Cliquez sur Titre ou Texte pour ajouter une zone."
+      },
+      "procedure": true
+    },
+    "1": {
+      "file": "certificate-text-tools-pt-br.jpg",
+      "width": 1363,
+      "height": 632,
+      "sha256": "204adef4f82a45d09792c73f91d9de51d21722c2279dcddcf5ef2d2963aa8892",
+      "reviewed": true,
+      "source": "produção, formulário de demonstração sem salvar; exemplos fictícios ou controles sem identificação pessoal",
+      "demo": true,
+      "step": 2,
+      "crop": {
+        "x": 1040,
+        "y": 76,
+        "width": 294,
+        "height": 175
+      },
+      "highlights": [
+        {
+          "x": 1050,
+          "y": 137,
+          "width": 275,
+          "height": 62
+        }
+      ],
+      "labels": {
+        "pt-br": "Escolha a fonte no painel Campo selecionado.",
+        "pt-pt": "Escolha a fonte no painel Campo selecionado.",
+        "en": "Choose the font in the Selected field panel.",
+        "es": "Elige la fuente en Campo seleccionado.",
+        "fr": "Choisissez la police dans Champ sélectionné."
+      },
+      "procedure": true
+    },
+    "2": {
+      "file": "certificate-text-tools-pt-br.jpg",
+      "width": 1363,
+      "height": 632,
+      "sha256": "204adef4f82a45d09792c73f91d9de51d21722c2279dcddcf5ef2d2963aa8892",
+      "reviewed": true,
+      "source": "produção, formulário de demonstração sem salvar; exemplos fictícios ou controles sem identificação pessoal",
+      "demo": true,
+      "step": 3,
+      "crop": {
+        "x": 1040,
+        "y": 304,
+        "width": 294,
+        "height": 71
+      },
+      "highlights": [
+        {
+          "x": 1050,
+          "y": 326,
+          "width": 275,
+          "height": 40
+        }
+      ],
+      "labels": {
+        "pt-br": "Ajuste o tamanho com o número ou A− e A+.",
+        "pt-pt": "Ajuste o tamanho com o número ou A− e A+.",
+        "en": "Adjust size using the value or A− and A+.",
+        "es": "Ajusta el tamaño con el valor o A− y A+.",
+        "fr": "Réglez la taille avec la valeur ou A− et A+."
+      },
+      "procedure": true
+    },
+    "3": {
+      "file": "certificate-text-tools-pt-br.jpg",
+      "width": 1363,
+      "height": 632,
+      "sha256": "204adef4f82a45d09792c73f91d9de51d21722c2279dcddcf5ef2d2963aa8892",
+      "reviewed": true,
+      "source": "produção, formulário de demonstração sem salvar; exemplos fictícios ou controles sem identificação pessoal",
+      "demo": true,
+      "step": 4,
+      "crop": {
+        "x": 1040,
+        "y": 200,
+        "width": 294,
+        "height": 54
+      },
+      "highlights": [
+        {
+          "x": 1050,
+          "y": 212,
+          "width": 118,
+          "height": 32
+        }
+      ],
+      "labels": {
+        "pt-br": "B, I e U controlam negrito, itálico e sublinhado.",
+        "pt-pt": "B, I e U controlam negrito, itálico e sublinhado.",
+        "en": "B, I and U control bold, italic and underline.",
+        "es": "B, I y U aplican negrita, cursiva y subrayado.",
+        "fr": "B, I et U appliquent gras, italique et souligné."
+      },
+      "procedure": true
+    },
+    "4": {
+      "file": "certificate-text-tools-pt-br.jpg",
+      "width": 1363,
+      "height": 632,
+      "sha256": "204adef4f82a45d09792c73f91d9de51d21722c2279dcddcf5ef2d2963aa8892",
+      "reviewed": true,
+      "source": "produção, formulário de demonstração sem salvar; exemplos fictícios ou controles sem identificação pessoal",
+      "demo": true,
+      "step": 5,
+      "crop": {
+        "x": 1040,
+        "y": 375,
+        "width": 294,
+        "height": 110
+      },
+      "highlights": [
+        {
+          "x": 1050,
+          "y": 398,
+          "width": 275,
+          "height": 78
+        }
+      ],
+      "labels": {
+        "pt-br": "Escolha a cor ou digite o código HEX.",
+        "pt-pt": "Escolha a cor ou escreva o código HEX.",
+        "en": "Select a color or enter its HEX code.",
+        "es": "Elige el color o escribe su código HEX.",
+        "fr": "Choisissez la couleur ou son code HEX."
+      },
+      "procedure": true
+    },
+    "5": {
+      "file": "certificate-text-tools-pt-br.jpg",
+      "width": 1363,
+      "height": 632,
+      "sha256": "204adef4f82a45d09792c73f91d9de51d21722c2279dcddcf5ef2d2963aa8892",
+      "reviewed": true,
+      "source": "produção, formulário de demonstração sem salvar; exemplos fictícios ou controles sem identificação pessoal",
+      "demo": true,
+      "step": 7,
+      "crop": {
+        "x": 1040,
+        "y": 507,
+        "width": 294,
+        "height": 98
+      },
+      "highlights": [
+        {
+          "x": 1050,
+          "y": 518,
+          "width": 275,
+          "height": 78
+        }
+      ],
+      "labels": {
+        "pt-br": "Ajuste os espaços entre letras e entre palavras.",
+        "pt-pt": "Ajuste os espaços entre letras e entre palavras.",
+        "en": "Adjust letter and word spacing.",
+        "es": "Ajusta el espaciado entre letras y palabras.",
+        "fr": "Réglez les espacements entre lettres et mots."
+      },
+      "procedure": true
+    },
+    "6": {
+      "file": "certificate-text-tools-pt-br.jpg",
+      "width": 1363,
+      "height": 632,
+      "sha256": "204adef4f82a45d09792c73f91d9de51d21722c2279dcddcf5ef2d2963aa8892",
+      "reviewed": true,
+      "source": "produção, formulário de demonstração sem salvar; exemplos fictícios ou controles sem identificação pessoal",
+      "demo": true,
+      "step": 8,
+      "crop": {
+        "x": 1040,
+        "y": 249,
+        "width": 294,
+        "height": 63
+      },
+      "highlights": [
+        {
+          "x": 1050,
+          "y": 270,
+          "width": 275,
+          "height": 36
+        }
+      ],
+      "labels": {
+        "pt-br": "Abra a lista Formato do texto.",
+        "pt-pt": "Abra a lista Formato do texto.",
+        "en": "Open the Text format list.",
+        "es": "Abre la lista Formato de texto.",
+        "fr": "Ouvrez la liste Format du texte."
+      },
+      "procedure": true
+    }
+  },
+  "guide-cert-variables": {
+    "0": {
+      "file": "certificate-institution-data-pt-br.jpg",
+      "width": 1348,
+      "height": 926,
+      "sha256": "0dfe40c2083a65dbcc71aced95de8c44e32149b8e7fd7c8a4198dacaa4e7d1ad",
+      "reviewed": true,
+      "source": "produção, formulário de demonstração sem salvar; exemplos fictícios ou controles sem identificação pessoal",
+      "demo": true,
+      "step": 0,
+      "crop": {
+        "x": 30,
+        "y": 348,
+        "width": 290,
+        "height": 199
+      },
+      "highlights": [
+        {
+          "x": 38,
+          "y": 354,
+          "width": 275,
+          "height": 188
+        }
+      ],
+      "labels": {
+        "pt-br": "Abra o grupo que contém a informação dinâmica desejada.",
+        "pt-pt": "Abra o grupo que contém a informação dinâmica pretendida.",
+        "en": "Open the group containing the required dynamic field.",
+        "es": "Abre el grupo del campo dinámico deseado.",
+        "fr": "Ouvrez le groupe du champ dynamique souhaité."
+      },
+      "procedure": true
+    },
+    "1": {
+      "file": "certificate-name-variable-pt-br.jpg",
+      "width": 1363,
+      "height": 936,
+      "sha256": "68f3428b8b751c1a42076044d042715f0eddf9f77f003055dc5c54066de9e96b",
+      "reviewed": true,
+      "source": "02/12/2026, interface publicada; exemplos fictícios apenas na cena não salva; nenhuma emissão ou publicação realizada",
+      "demo": true,
+      "procedure": true,
+      "step": 1,
+      "crop": {
+        "x": 35,
+        "y": 635,
+        "width": 280,
+        "height": 120
+      },
+      "highlights": [
+        {
+          "x": 53,
+          "y": 690,
+          "width": 247,
+          "height": 49
+        }
+      ],
+      "labels": {
+        "pt-br": "Adicione Nome do aluno para preencher cada emissão.",
+        "pt-pt": "Adicione Nome do aluno para preencher cada emissão.",
+        "en": "Add Student name to personalize each issuance.",
+        "es": "Añade Nombre del estudiante para cada emisión.",
+        "fr": "Ajoutez Nom de l’étudiant pour chaque émission."
+      }
+    },
+    "2": {
+      "file": "certificate-name-variable-pt-br.jpg",
+      "width": 1363,
+      "height": 936,
+      "sha256": "68f3428b8b751c1a42076044d042715f0eddf9f77f003055dc5c54066de9e96b",
+      "reviewed": true,
+      "source": "02/12/2026, interface publicada; exemplos fictícios apenas na cena não salva; nenhuma emissão ou publicação realizada",
+      "demo": true,
+      "procedure": true,
+      "step": 3,
+      "crop": {
+        "x": 1030,
+        "y": 471,
+        "width": 270,
+        "height": 177
+      },
+      "highlights": [
+        {
+          "x": 1048,
+          "y": 540,
+          "width": 233,
+          "height": 33
+        },
+        {
+          "x": 1048,
+          "y": 607,
+          "width": 233,
+          "height": 33
+        }
+      ],
+      "labels": {
+        "pt-br": "Ajuste a caixa e a Exibição do texto.",
+        "pt-pt": "Ajuste a caixa e a Exibição do texto.",
+        "en": "Adjust the box and Text display.",
+        "es": "Ajusta la caja y Visualización del texto.",
+        "fr": "Réglez la boîte et l’affichage du texte."
+      }
+    },
+    "3": {
+      "file": "certificate-name-variable-pt-br.jpg",
+      "width": 1363,
+      "height": 936,
+      "sha256": "68f3428b8b751c1a42076044d042715f0eddf9f77f003055dc5c54066de9e96b",
+      "reviewed": true,
+      "source": "02/12/2026, interface publicada; exemplos fictícios apenas na cena não salva; nenhuma emissão ou publicação realizada",
+      "demo": true,
+      "procedure": true,
+      "step": 4,
+      "crop": {
+        "x": 1030,
+        "y": 649,
+        "width": 270,
+        "height": 151
+      },
+      "highlights": [
+        {
+          "x": 1048,
+          "y": 672,
+          "width": 233,
+          "height": 35
+        }
+      ],
+      "labels": {
+        "pt-br": "Use somente um nome fictício para testar as quebras.",
+        "pt-pt": "Use apenas um nome fictício para testar as quebras.",
+        "en": "Use a fictional test name to inspect wrapping.",
+        "es": "Usa un nombre ficticio para comprobar los saltos.",
+        "fr": "Utilisez un nom fictif pour tester les retours."
+      }
+    }
+  },
+  "guide-cert-disciplines": {
+    "0": {
+      "file": "certificate-institution-data-pt-br.jpg",
+      "width": 1348,
+      "height": 926,
+      "sha256": "0dfe40c2083a65dbcc71aced95de8c44e32149b8e7fd7c8a4198dacaa4e7d1ad",
+      "reviewed": true,
+      "source": "produção, formulário de demonstração sem salvar; exemplos fictícios ou controles sem identificação pessoal",
+      "demo": true,
+      "step": 0,
+      "crop": {
+        "x": 30,
+        "y": 411,
+        "width": 290,
+        "height": 69
+      },
+      "highlights": [
+        {
+          "x": 38,
+          "y": 420,
+          "width": 275,
+          "height": 51
+        }
+      ],
+      "labels": {
+        "pt-br": "Abra Informações do curso para localizar as disciplinas.",
+        "pt-pt": "Abra Informações do curso para localizar as disciplinas.",
+        "en": "Open Course information to locate subjects.",
+        "es": "Abre Información del curso para encontrar las asignaturas.",
+        "fr": "Ouvrez Informations du cours pour trouver les matières."
+      },
+      "procedure": true
+    },
+    "1": {
+      "file": "certificate-subject-columns-pt-br.jpg",
+      "width": 1363,
+      "height": 936,
+      "sha256": "3e0edd13ee3d69951351ff4933da15c95717e895d10cbab08384d3a61f99a02d",
+      "reviewed": true,
+      "source": "02/12/2026, interface publicada; exemplos fictícios apenas na cena não salva; nenhuma emissão ou publicação realizada",
+      "demo": true,
+      "procedure": true,
+      "step": 0,
+      "crop": {
+        "x": 35,
+        "y": 428,
+        "width": 280,
+        "height": 272
+      },
+      "highlights": [
+        {
+          "x": 38,
+          "y": 428,
+          "width": 275,
+          "height": 54
+        },
+        {
+          "x": 53,
+          "y": 542,
+          "width": 247,
+          "height": 49
+        }
+      ],
+      "labels": {
+        "pt-br": "Abra Informações do curso e Disciplinas concluídas.",
+        "pt-pt": "Abra Informações do curso e Disciplinas concluídas.",
+        "en": "Open Course information and Completed subjects.",
+        "es": "Abre Información del curso y Asignaturas cursadas.",
+        "fr": "Ouvrez Informations du cours et Matières suivies."
+      }
+    },
+    "2": {
+      "file": "certificate-subject-columns-pt-br.jpg",
+      "width": 1363,
+      "height": 936,
+      "sha256": "3e0edd13ee3d69951351ff4933da15c95717e895d10cbab08384d3a61f99a02d",
+      "reviewed": true,
+      "source": "02/12/2026, interface publicada; exemplos fictícios apenas na cena não salva; nenhuma emissão ou publicação realizada",
+      "demo": true,
+      "procedure": true,
+      "step": 1,
+      "crop": {
+        "x": 1030,
+        "y": 575,
+        "width": 270,
+        "height": 307
+      },
+      "highlights": [
+        {
+          "x": 1193,
+          "y": 639,
+          "width": 84,
+          "height": 34
+        },
+        {
+          "x": 1065,
+          "y": 767,
+          "width": 200,
+          "height": 41
+        },
+        {
+          "x": 1192,
+          "y": 818,
+          "width": 73,
+          "height": 34
+        }
+      ],
+      "labels": {
+        "pt-br": "Clique em Configurar, informe a quantidade e use Aplicar.",
+        "pt-pt": "Clique em Configurar, indique a quantidade e use Aplicar.",
+        "en": "Click Configure, set the count and use Apply.",
+        "es": "Pulsa Configurar, indica la cantidad y usa Aplicar.",
+        "fr": "Cliquez sur Configurer, indiquez la quantité et Appliquer."
+      }
+    },
+    "3": {
+      "file": "certificate-subject-spacing-pt-br.jpg",
+      "width": 1363,
+      "height": 936,
+      "sha256": "5f1db771331d5a5d47add8bfb626fa725af0822b2f1ef53a9aade4f7ba6c870b",
+      "reviewed": true,
+      "source": "02/12/2026, interface publicada; exemplos fictícios apenas na cena não salva; nenhuma emissão ou publicação realizada",
+      "demo": true,
+      "procedure": true,
+      "step": 2,
+      "crop": {
+        "x": 1030,
+        "y": 572,
+        "width": 270,
+        "height": 122
+      },
+      "highlights": [
+        {
+          "x": 1035,
+          "y": 602,
+          "width": 260,
+          "height": 43
+        }
+      ],
+      "labels": {
+        "pt-br": "Escolha a quantidade de colunas.",
+        "pt-pt": "Escolha a quantidade de colunas.",
+        "en": "Choose the number of columns.",
+        "es": "Elige la cantidad de columnas.",
+        "fr": "Choisissez le nombre de colonnes."
+      }
+    },
+    "4": {
+      "file": "certificate-subject-spacing-pt-br.jpg",
+      "width": 1363,
+      "height": 936,
+      "sha256": "5f1db771331d5a5d47add8bfb626fa725af0822b2f1ef53a9aade4f7ba6c870b",
+      "reviewed": true,
+      "source": "02/12/2026, interface publicada; exemplos fictícios apenas na cena não salva; nenhuma emissão ou publicação realizada",
+      "demo": true,
+      "procedure": true,
+      "step": 3,
+      "crop": {
+        "x": 1030,
+        "y": 709,
+        "width": 270,
+        "height": 87
+      },
+      "highlights": [
+        {
+          "x": 1035,
+          "y": 743,
+          "width": 260,
+          "height": 19
+        }
+      ],
+      "labels": {
+        "pt-br": "Ajuste o espaço entre as colunas.",
+        "pt-pt": "Ajuste o espaço entre as colunas.",
+        "en": "Adjust the gap between columns.",
+        "es": "Ajusta el espacio entre columnas.",
+        "fr": "Réglez l’espace entre les colonnes."
+      }
+    }
+  },
+  "guide-cert-images": {
+    "0": {
+      "file": "certificate-editor-overview-pt-br.jpg",
+      "width": 1363,
+      "height": 936,
+      "sha256": "a595b2958cdc9893b9548035bdb73ead29971a78670da5f1a37292dfaa5468c8",
+      "reviewed": true,
+      "source": "produção, formulário de demonstração sem salvar; exemplos fictícios ou controles sem identificação pessoal",
+      "demo": true,
+      "step": 0,
+      "crop": {
+        "x": 35,
+        "y": 705,
+        "width": 280,
+        "height": 136
+      },
+      "highlights": [
+        {
+          "x": 54,
+          "y": 712,
+          "width": 246,
+          "height": 111
+        }
+      ],
+      "labels": {
+        "pt-br": "Adicione uma imagem pelo botão Adicionar PNG/JPEG.",
+        "pt-pt": "Adicione uma imagem pelo botão Adicionar PNG/JPEG.",
+        "en": "Use Add PNG/JPEG to upload an image.",
+        "es": "Usa Añadir PNG/JPEG para subir una imagen.",
+        "fr": "Utilisez Ajouter PNG/JPEG pour importer une image."
+      },
+      "procedure": true
+    },
+    "1": {
+      "file": "certificate-image-options-pt-br.jpg",
+      "width": 1363,
+      "height": 936,
+      "sha256": "ccb951d315dc7c59153fad7267bfaadf9706e18b246fef909a7a9bc9571d82e6",
+      "reviewed": true,
+      "source": "02/12/2026, interface publicada; exemplos fictícios apenas na cena não salva; nenhuma emissão ou publicação realizada",
+      "demo": true,
+      "procedure": true,
+      "step": 3,
+      "crop": {
+        "x": 1030,
+        "y": 671,
+        "width": 270,
+        "height": 160
+      },
+      "highlights": [
+        {
+          "x": 1050,
+          "y": 717,
+          "width": 228,
+          "height": 67
+        }
+      ],
+      "labels": {
+        "pt-br": "Girar e Inverter mudam a orientação da imagem.",
+        "pt-pt": "Girar e Inverter mudam a orientação da imagem.",
+        "en": "Rotate and Flip change image orientation.",
+        "es": "Girar y Voltear cambian la orientación.",
+        "fr": "Rotation et Retourner changent l’orientation."
+      }
+    },
+    "2": {
+      "file": "certificate-image-fit-pt-br.jpg",
+      "width": 1363,
+      "height": 936,
+      "sha256": "8504aa8a11e0c7439ecef984c333e63e4158ec54eaec3d0f13b682976f7ad116",
+      "reviewed": true,
+      "source": "02/12/2026, interface publicada; exemplos fictícios apenas na cena não salva; nenhuma emissão ou publicação realizada",
+      "demo": true,
+      "procedure": true,
+      "step": 4,
+      "crop": {
+        "x": 1030,
+        "y": 398,
+        "width": 270,
+        "height": 148
+      },
+      "highlights": [
+        {
+          "x": 1050,
+          "y": 426,
+          "width": 228,
+          "height": 33
+        },
+        {
+          "x": 1050,
+          "y": 468,
+          "width": 228,
+          "height": 65
+        }
+      ],
+      "labels": {
+        "pt-br": "Escolha o encaixe e confira as bordas da imagem.",
+        "pt-pt": "Escolha o encaixe e confira as bordas da imagem.",
+        "en": "Choose image fit and check its edges.",
+        "es": "Elige el ajuste y revisa los bordes.",
+        "fr": "Choisissez l’ajustement et vérifiez les bords."
+      }
+    },
+    "3": {
+      "file": "certificate-image-filters-pt-br.jpg",
+      "width": 1363,
+      "height": 936,
+      "sha256": "741729e22effb1bb53ce7e2b5c4c28eea2f5357ea81c31a0143e2faa9dc541c4",
+      "reviewed": true,
+      "source": "02/12/2026, interface publicada; exemplos fictícios apenas na cena não salva; nenhuma emissão ou publicação realizada",
+      "demo": true,
+      "procedure": true,
+      "step": 6,
+      "crop": {
+        "x": 1030,
+        "y": 765,
+        "width": 270,
+        "height": 112
+      },
+      "highlights": [
+        {
+          "x": 1050,
+          "y": 793,
+          "width": 228,
+          "height": 78
+        }
+      ],
+      "labels": {
+        "pt-br": "Compare Normal, P&B, Sépia e Vivo.",
+        "pt-pt": "Compare Normal, P&B, Sépia e Vivo.",
+        "en": "Compare Normal, B&W, Sepia and Vivid.",
+        "es": "Compara Normal, blanco y negro, Sepia y Vivo.",
+        "fr": "Comparez Normal, noir et blanc, sépia et vif."
+      }
+    },
+    "4": {
+      "file": "certificate-image-filters-pt-br.jpg",
+      "width": 1363,
+      "height": 936,
+      "sha256": "741729e22effb1bb53ce7e2b5c4c28eea2f5357ea81c31a0143e2faa9dc541c4",
+      "reviewed": true,
+      "source": "02/12/2026, interface publicada; exemplos fictícios apenas na cena não salva; nenhuma emissão ou publicação realizada",
+      "demo": true,
+      "procedure": true,
+      "step": 7,
+      "crop": {
+        "x": 1030,
+        "y": 646,
+        "width": 270,
+        "height": 124
+      },
+      "highlights": [
+        {
+          "x": 1050,
+          "y": 677,
+          "width": 228,
+          "height": 92
+        }
+      ],
+      "labels": {
+        "pt-br": "Use Camadas para mover a imagem atrás do texto.",
+        "pt-pt": "Use Camadas para mover a imagem atrás do texto.",
+        "en": "Use Layers to place the image behind text.",
+        "es": "Usa Capas para poner la imagen detrás del texto.",
+        "fr": "Utilisez Calques pour placer l’image derrière le texte."
+      }
+    }
+  },
+  "guide-cert-shapes": {
+    "0": {
+      "file": "certificate-editor-overview-pt-br.jpg",
+      "width": 1363,
+      "height": 936,
+      "sha256": "a595b2958cdc9893b9548035bdb73ead29971a78670da5f1a37292dfaa5468c8",
+      "reviewed": true,
+      "source": "produção, formulário de demonstração sem salvar; exemplos fictícios ou controles sem identificação pessoal",
+      "demo": true,
+      "step": 0,
+      "crop": {
+        "x": 35,
+        "y": 345,
+        "width": 280,
+        "height": 365
+      },
+      "highlights": [
+        {
+          "x": 54,
+          "y": 398,
+          "width": 246,
+          "height": 312
+        }
+      ],
+      "labels": {
+        "pt-br": "Escolha uma forma no painel esquerdo.",
+        "pt-pt": "Escolha uma forma no painel esquerdo.",
+        "en": "Choose a shape in the left panel.",
+        "es": "Elige una forma en el panel izquierdo.",
+        "fr": "Choisissez une forme dans le panneau gauche."
+      },
+      "procedure": true
+    },
+    "1": {
+      "file": "certificate-shape-tools-pt-br.jpg",
+      "width": 1363,
+      "height": 936,
+      "sha256": "266109b087e0f24c3f611d8a2a923998271c6616884fc0ce253a5ddc00e70f80",
+      "reviewed": true,
+      "source": "produção, formulário de demonstração sem salvar; exemplos fictícios ou controles sem identificação pessoal",
+      "demo": true,
+      "step": 5,
+      "crop": {
+        "x": 1030,
+        "y": 765,
+        "width": 270,
+        "height": 45
+      },
+      "highlights": [
+        {
+          "x": 1050,
+          "y": 774,
+          "width": 228,
+          "height": 28
+        }
+      ],
+      "labels": {
+        "pt-br": "Use Arredondamento dos cantos aos poucos.",
+        "pt-pt": "Use Arredondamento dos cantos aos poucos.",
+        "en": "Adjust Corner rounding gradually.",
+        "es": "Ajusta gradualmente el redondeo de esquinas.",
+        "fr": "Ajustez progressivement l’arrondi des coins."
+      },
+      "procedure": true
+    }
+  },
+  "guide-cert-points": {
+    "0": {
+      "file": "certificate-editor-overview-pt-br.jpg",
+      "width": 1363,
+      "height": 936,
+      "sha256": "a595b2958cdc9893b9548035bdb73ead29971a78670da5f1a37292dfaa5468c8",
+      "reviewed": true,
+      "source": "produção, formulário de demonstração sem salvar; exemplos fictícios ou controles sem identificação pessoal",
+      "demo": true,
+      "step": 0,
+      "crop": {
+        "x": 45,
+        "y": 606,
+        "width": 76,
+        "height": 106
+      },
+      "highlights": [
+        {
+          "x": 54,
+          "y": 612,
+          "width": 60,
+          "height": 98
+        }
+      ],
+      "labels": {
+        "pt-br": "Clique em Livre para começar uma forma por pontos.",
+        "pt-pt": "Clique em Livre para começar uma forma por pontos.",
+        "en": "Click Freeform to start a point-based shape.",
+        "es": "Pulsa Libre para crear una forma por puntos.",
+        "fr": "Cliquez sur Libre pour créer une forme par points."
+      },
+      "procedure": true
+    },
+    "1": {
+      "file": "certificate-shape-tools-pt-br.jpg",
+      "width": 1363,
+      "height": 936,
+      "sha256": "266109b087e0f24c3f611d8a2a923998271c6616884fc0ce253a5ddc00e70f80",
+      "reviewed": true,
+      "source": "produção, formulário de demonstração sem salvar; exemplos fictícios ou controles sem identificação pessoal",
+      "demo": true,
+      "step": 1,
+      "crop": {
+        "x": 250,
+        "y": 140,
+        "width": 455,
+        "height": 69
+      },
+      "highlights": [
+        {
+          "x": 542,
+          "y": 157,
+          "width": 76,
+          "height": 34
+        }
+      ],
+      "labels": {
+        "pt-br": "Abra Pontos nas Ferramentas da seleção.",
+        "pt-pt": "Abra Pontos nas Ferramentas da seleção.",
+        "en": "Open Points in Selection tools.",
+        "es": "Abre Puntos en Herramientas de selección.",
+        "fr": "Ouvrez Points dans Outils de sélection."
+      },
+      "procedure": true
+    },
+    "2": {
+      "file": "certificate-point-menu-pt-br.jpg",
+      "width": 1363,
+      "height": 936,
+      "sha256": "f59a9ee58c088fbb98010374c45eaafeb971318432c695075760d7c95b5f25d5",
+      "reviewed": true,
+      "source": "02/12/2026, interface publicada; exemplos fictícios apenas na cena não salva; nenhuma emissão ou publicação realizada",
+      "demo": true,
+      "procedure": true,
+      "step": 1,
+      "crop": {
+        "x": 310,
+        "y": 194,
+        "width": 320,
+        "height": 370
+      },
+      "highlights": [
+        {
+          "x": 330,
+          "y": 236,
+          "width": 260,
+          "height": 194
+        }
+      ],
+      "labels": {
+        "pt-br": "Abra Pontos para encontrar Curvar, Pontudo e Subdividir.",
+        "pt-pt": "Abra Pontos para encontrar Curvar, Pontudo e Subdividir.",
+        "en": "Open Points for Curve, Sharp and Subdivide.",
+        "es": "Abre Puntos para Curva, Esquina y Subdividir.",
+        "fr": "Ouvrez Points pour Courbe, Angle et Subdiviser."
+      }
+    },
+    "3": {
+      "file": "certificate-point-menu-pt-br.jpg",
+      "width": 1363,
+      "height": 936,
+      "sha256": "f59a9ee58c088fbb98010374c45eaafeb971318432c695075760d7c95b5f25d5",
+      "reviewed": true,
+      "source": "02/12/2026, interface publicada; exemplos fictícios apenas na cena não salva; nenhuma emissão ou publicação realizada",
+      "demo": true,
+      "procedure": true,
+      "step": 7,
+      "crop": {
+        "x": 310,
+        "y": 485,
+        "width": 320,
+        "height": 79
+      },
+      "highlights": [
+        {
+          "x": 330,
+          "y": 495,
+          "width": 260,
+          "height": 35
+        }
+      ],
+      "labels": {
+        "pt-br": "Contorno local fica na parte inferior do menu Pontos.",
+        "pt-pt": "Contorno local fica na parte inferior do menu Pontos.",
+        "en": "Local outline is lower in the Points menu.",
+        "es": "Contorno local está al final del menú Puntos.",
+        "fr": "Contour local se trouve plus bas dans Points."
+      }
+    }
+  },
+  "guide-cert-effects": {
+    "0": {
+      "file": "certificate-shape-tools-pt-br.jpg",
+      "width": 1363,
+      "height": 936,
+      "sha256": "266109b087e0f24c3f611d8a2a923998271c6616884fc0ce253a5ddc00e70f80",
+      "reviewed": true,
+      "source": "produção, formulário de demonstração sem salvar; exemplos fictícios ou controles sem identificação pessoal",
+      "demo": true,
+      "step": 0,
+      "crop": {
+        "x": 1030,
+        "y": 190,
+        "width": 270,
+        "height": 192
+      },
+      "highlights": [
+        {
+          "x": 1050,
+          "y": 239,
+          "width": 229,
+          "height": 139
+        }
+      ],
+      "labels": {
+        "pt-br": "Preenchimento define a cor interna da forma.",
+        "pt-pt": "Preenchimento define a cor interna da forma.",
+        "en": "Fill controls the shape interior.",
+        "es": "Relleno define el interior de la forma.",
+        "fr": "Remplissage contrôle l’intérieur de la forme."
+      },
+      "procedure": true
+    },
+    "1": {
+      "file": "certificate-shape-tools-pt-br.jpg",
+      "width": 1363,
+      "height": 936,
+      "sha256": "266109b087e0f24c3f611d8a2a923998271c6616884fc0ce253a5ddc00e70f80",
+      "reviewed": true,
+      "source": "produção, formulário de demonstração sem salvar; exemplos fictícios ou controles sem identificação pessoal",
+      "demo": true,
+      "step": 1,
+      "crop": {
+        "x": 1030,
+        "y": 379,
+        "width": 270,
+        "height": 245
+      },
+      "highlights": [
+        {
+          "x": 1050,
+          "y": 383,
+          "width": 229,
+          "height": 234
+        }
+      ],
+      "labels": {
+        "pt-br": "Ajuste cor, tipo e espessura do contorno.",
+        "pt-pt": "Ajuste cor, tipo e espessura do contorno.",
+        "en": "Adjust outline color, type and thickness.",
+        "es": "Ajusta color, tipo y grosor del contorno.",
+        "fr": "Réglez couleur, type et épaisseur du contour."
+      },
+      "procedure": true
+    },
+    "2": {
+      "file": "certificate-shape-tools-pt-br.jpg",
+      "width": 1363,
+      "height": 936,
+      "sha256": "266109b087e0f24c3f611d8a2a923998271c6616884fc0ce253a5ddc00e70f80",
+      "reviewed": true,
+      "source": "produção, formulário de demonstração sem salvar; exemplos fictícios ou controles sem identificação pessoal",
+      "demo": true,
+      "step": 2,
+      "crop": {
+        "x": 1030,
+        "y": 630,
+        "width": 270,
+        "height": 129
+      },
+      "highlights": [
+        {
+          "x": 1050,
+          "y": 635,
+          "width": 230,
+          "height": 119
+        }
+      ],
+      "labels": {
+        "pt-br": "Preenchimento e contorno têm opacidades independentes.",
+        "pt-pt": "Preenchimento e contorno têm opacidades independentes.",
+        "en": "Fill and outline have separate opacity controls.",
+        "es": "Relleno y contorno tienen opacidades independientes.",
+        "fr": "Remplissage et contour ont des opacités indépendantes."
+      },
+      "procedure": true
+    },
+    "3": {
+      "file": "certificate-shape-tools-pt-br.jpg",
+      "width": 1363,
+      "height": 936,
+      "sha256": "266109b087e0f24c3f611d8a2a923998271c6616884fc0ce253a5ddc00e70f80",
+      "reviewed": true,
+      "source": "produção, formulário de demonstração sem salvar; exemplos fictícios ou controles sem identificação pessoal",
+      "demo": true,
+      "step": 3,
+      "crop": {
+        "x": 1030,
+        "y": 808,
+        "width": 270,
+        "height": 55
+      },
+      "highlights": [
+        {
+          "x": 1052,
+          "y": 817,
+          "width": 226,
+          "height": 35
+        }
+      ],
+      "labels": {
+        "pt-br": "Ative o degradê para abrir suas opções.",
+        "pt-pt": "Ative o degradê para abrir as suas opções.",
+        "en": "Enable gradient to open its options.",
+        "es": "Activa el degradado para abrir sus opciones.",
+        "fr": "Activez le dégradé pour ouvrir ses options."
+      },
+      "procedure": true
+    },
+    "4": {
+      "file": "certificate-gradient-controls-pt-br.jpg",
+      "width": 1363,
+      "height": 936,
+      "sha256": "25c2ec5381b2441f5e19e5419c1c94848b97a07df18b23f25562fb80fb277828",
+      "reviewed": true,
+      "source": "02/12/2026, interface publicada; exemplos fictícios apenas na cena não salva; nenhuma emissão ou publicação realizada",
+      "demo": true,
+      "procedure": true,
+      "step": 3,
+      "crop": {
+        "x": 1030,
+        "y": 630,
+        "width": 270,
+        "height": 211
+      },
+      "highlights": [
+        {
+          "x": 1052,
+          "y": 637,
+          "width": 226,
+          "height": 35
+        },
+        {
+          "x": 1052,
+          "y": 704,
+          "width": 226,
+          "height": 73
+        },
+        {
+          "x": 1052,
+          "y": 790,
+          "width": 226,
+          "height": 37
+        }
+      ],
+      "labels": {
+        "pt-br": "Após ativar o degradê, confira segunda cor e direção.",
+        "pt-pt": "Após ativar o degradê, confira segunda cor e direção.",
+        "en": "After enabling gradient, check second color and direction.",
+        "es": "Tras activar el degradado, revisa segunda color y dirección.",
+        "fr": "Après activation, vérifiez seconde couleur et direction."
+      }
+    },
+    "5": {
+      "file": "certificate-gradient-stop-pt-br.jpg",
+      "width": 1363,
+      "height": 936,
+      "sha256": "594522a51fb9b40d25c0c533761039ff22d7876db834f897c5741e12e7e299b2",
+      "reviewed": true,
+      "source": "02/12/2026, interface publicada; exemplos fictícios apenas na cena não salva; nenhuma emissão ou publicação realizada",
+      "demo": true,
+      "procedure": true,
+      "step": 4,
+      "crop": {
+        "x": 492,
+        "y": 229,
+        "width": 380,
+        "height": 480
+      },
+      "highlights": [
+        {
+          "x": 522,
+          "y": 542,
+          "width": 320,
+          "height": 81
+        },
+        {
+          "x": 522,
+          "y": 638,
+          "width": 320,
+          "height": 40
+        }
+      ],
+      "labels": {
+        "pt-br": "Confira o código e use Aplicar cor no ponto escolhido.",
+        "pt-pt": "Confira o código e use Aplicar cor no ponto escolhido.",
+        "en": "Check the code and Apply color to the selected stop.",
+        "es": "Revisa el código y aplica el color al punto elegido.",
+        "fr": "Vérifiez le code et appliquez la couleur au point choisi."
+      }
+    },
+    "6": {
+      "file": "certificate-shadow-options-pt-br.jpg",
+      "width": 1363,
+      "height": 936,
+      "sha256": "67578081d90f07ca7be60fb2241e01449f4a063cb08c463c60fc1aa2a6a96e6a",
+      "reviewed": true,
+      "source": "02/12/2026, interface publicada; exemplos fictícios apenas na cena não salva; nenhuma emissão ou publicação realizada",
+      "demo": true,
+      "procedure": true,
+      "step": 5,
+      "crop": {
+        "x": 1040,
+        "y": 482,
+        "width": 250,
+        "height": 349
+      },
+      "highlights": [
+        {
+          "x": 1068,
+          "y": 534,
+          "width": 193,
+          "height": 39
+        },
+        {
+          "x": 1068,
+          "y": 597,
+          "width": 193,
+          "height": 74
+        },
+        {
+          "x": 1068,
+          "y": 676,
+          "width": 193,
+          "height": 132
+        }
+      ],
+      "labels": {
+        "pt-br": "Ative a sombra e ajuste cor, ângulo, distância, desfoque e opacidade.",
+        "pt-pt": "Ative a sombra e ajuste cor, ângulo, distância, desfoque e opacidade.",
+        "en": "Enable shadow and adjust color, angle, distance, blur and opacity.",
+        "es": "Activa sombra y ajusta color, ángulo, distancia, desenfoque y opacidad.",
+        "fr": "Activez l’ombre et réglez couleur, angle, distance, flou et opacité."
+      }
+    },
+    "7": {
+      "file": "certificate-array-options-pt-br.jpg",
+      "width": 1363,
+      "height": 936,
+      "sha256": "cc4432cf8df71df56dd9abe31abe7177a36cf9992f9221db05189c3289d1e270",
+      "reviewed": true,
+      "source": "02/12/2026, interface publicada; exemplos fictícios apenas na cena não salva; nenhuma emissão ou publicação realizada",
+      "demo": true,
+      "procedure": true,
+      "step": 6,
+      "crop": {
+        "x": 180,
+        "y": 180,
+        "width": 285,
+        "height": 388
+      },
+      "highlights": [
+        {
+          "x": 205,
+          "y": 269,
+          "width": 232,
+          "height": 43
+        },
+        {
+          "x": 205,
+          "y": 350,
+          "width": 232,
+          "height": 43
+        },
+        {
+          "x": 205,
+          "y": 432,
+          "width": 232,
+          "height": 43
+        },
+        {
+          "x": 205,
+          "y": 514,
+          "width": 232,
+          "height": 43
+        }
+      ],
+      "labels": {
+        "pt-br": "Defina cópias e deslocamentos antes de criar o Array.",
+        "pt-pt": "Defina cópias e deslocamentos antes de criar o Array.",
+        "en": "Set copies and offsets before creating the array.",
+        "es": "Define copias y desplazamientos antes de crear el array.",
+        "fr": "Définissez copies et décalages avant de créer l’array."
+      }
+    },
+    "8": {
+      "file": "certificate-array-options-pt-br.jpg",
+      "width": 1363,
+      "height": 936,
+      "sha256": "cc4432cf8df71df56dd9abe31abe7177a36cf9992f9221db05189c3289d1e270",
+      "reviewed": true,
+      "source": "02/12/2026, interface publicada; exemplos fictícios apenas na cena não salva; nenhuma emissão ou publicação realizada",
+      "demo": true,
+      "procedure": true,
+      "step": 7,
+      "crop": {
+        "x": 180,
+        "y": 570,
+        "width": 285,
+        "height": 320
+      },
+      "highlights": [
+        {
+          "x": 205,
+          "y": 596,
+          "width": 232,
+          "height": 43
+        },
+        {
+          "x": 205,
+          "y": 679,
+          "width": 232,
+          "height": 42
+        },
+        {
+          "x": 205,
+          "y": 760,
+          "width": 232,
+          "height": 43
+        },
+        {
+          "x": 333,
+          "y": 827,
+          "width": 105,
+          "height": 37
+        }
+      ],
+      "labels": {
+        "pt-br": "Confira as variações por cópia antes de Criar Array.",
+        "pt-pt": "Confira as variações por cópia antes de Criar Array.",
+        "en": "Check per-copy variations before Create array.",
+        "es": "Revisa las variaciones por copia antes de Crear array.",
+        "fr": "Vérifiez les variations par copie avant Créer array."
+      }
+    }
+  },
+  "guide-cert-layers": {
+    "0": {
+      "file": "certificate-shape-tools-pt-br.jpg",
+      "width": 1363,
+      "height": 936,
+      "sha256": "266109b087e0f24c3f611d8a2a923998271c6616884fc0ce253a5ddc00e70f80",
+      "reviewed": true,
+      "source": "produção, formulário de demonstração sem salvar; exemplos fictícios ou controles sem identificação pessoal",
+      "demo": true,
+      "step": 2,
+      "crop": {
+        "x": 250,
+        "y": 140,
+        "width": 455,
+        "height": 69
+      },
+      "highlights": [
+        {
+          "x": 466,
+          "y": 157,
+          "width": 67,
+          "height": 34
+        }
+      ],
+      "labels": {
+        "pt-br": "Ocultar atua nos elementos selecionados.",
+        "pt-pt": "Ocultar atua nos elementos selecionados.",
+        "en": "Hide acts on the selected elements.",
+        "es": "Ocultar afecta a los elementos seleccionados.",
+        "fr": "Masquer agit sur les éléments sélectionnés."
+      },
+      "procedure": true
+    },
+    "1": {
+      "file": "certificate-scene-layers-pt-br.jpg",
+      "width": 1363,
+      "height": 936,
+      "sha256": "92c849b9ac3ae658f6ec2cf7594d5284162eb5d49c4dcb94e5535f38340cee27",
+      "reviewed": true,
+      "source": "02/12/2026, interface publicada; exemplos fictícios apenas na cena não salva; nenhuma emissão ou publicação realizada",
+      "demo": true,
+      "procedure": true,
+      "step": 0,
+      "crop": {
+        "x": 28,
+        "y": 584,
+        "width": 218,
+        "height": 212
+      },
+      "highlights": [
+        {
+          "x": 37,
+          "y": 592,
+          "width": 200,
+          "height": 195
+        }
+      ],
+      "labels": {
+        "pt-br": "Cada linha de Cena corresponde a um elemento.",
+        "pt-pt": "Cada linha de Cena corresponde a um elemento.",
+        "en": "Each Scene row corresponds to one element.",
+        "es": "Cada fila de Escena corresponde a un elemento.",
+        "fr": "Chaque ligne de Scène correspond à un élément."
+      }
+    },
+    "2": {
+      "file": "certificate-scene-layers-pt-br.jpg",
+      "width": 1363,
+      "height": 936,
+      "sha256": "92c849b9ac3ae658f6ec2cf7594d5284162eb5d49c4dcb94e5535f38340cee27",
+      "reviewed": true,
+      "source": "02/12/2026, interface publicada; exemplos fictícios apenas na cena não salva; nenhuma emissão ou publicação realizada",
+      "demo": true,
+      "procedure": true,
+      "step": 2,
+      "crop": {
+        "x": 28,
+        "y": 584,
+        "width": 218,
+        "height": 212
+      },
+      "highlights": [
+        {
+          "x": 207,
+          "y": 619,
+          "width": 22,
+          "height": 166
+        }
+      ],
+      "labels": {
+        "pt-br": "O ícone de olho controla a visibilidade da camada.",
+        "pt-pt": "O ícone de olho controla a visibilidade da camada.",
+        "en": "The eye icon controls layer visibility.",
+        "es": "El icono del ojo controla la visibilidad.",
+        "fr": "L’icône œil contrôle la visibilité du calque."
+      }
+    },
+    "3": {
+      "file": "certificate-align-groups-pt-br.jpg",
+      "width": 1363,
+      "height": 936,
+      "sha256": "32f678677d6f6fa0864f1db80e8f9649b62afad91f3d38ea88d9eff65279fd83",
+      "reviewed": true,
+      "source": "02/12/2026, interface publicada; exemplos fictícios apenas na cena não salva; nenhuma emissão ou publicação realizada",
+      "demo": true,
+      "procedure": true,
+      "step": 5,
+      "crop": {
+        "x": 780,
+        "y": 155,
+        "width": 390,
+        "height": 52
+      },
+      "highlights": [
+        {
+          "x": 860,
+          "y": 173,
+          "width": 110,
+          "height": 25
+        }
+      ],
+      "labels": {
+        "pt-br": "Confira a quantidade de elementos selecionados.",
+        "pt-pt": "Confira a quantidade de elementos selecionados.",
+        "en": "Check the selected-element count.",
+        "es": "Comprueba la cantidad de elementos seleccionados.",
+        "fr": "Vérifiez le nombre d’éléments sélectionnés."
+      }
+    },
+    "4": {
+      "file": "certificate-align-groups-pt-br.jpg",
+      "width": 1363,
+      "height": 936,
+      "sha256": "32f678677d6f6fa0864f1db80e8f9649b62afad91f3d38ea88d9eff65279fd83",
+      "reviewed": true,
+      "source": "02/12/2026, interface publicada; exemplos fictícios apenas na cena não salva; nenhuma emissão ou publicação realizada",
+      "demo": true,
+      "procedure": true,
+      "step": 6,
+      "crop": {
+        "x": 271,
+        "y": 211,
+        "width": 535,
+        "height": 54
+      },
+      "highlights": [
+        {
+          "x": 452,
+          "y": 226,
+          "width": 176,
+          "height": 31
+        }
+      ],
+      "labels": {
+        "pt-br": "Escolha qual objeto ficará parado como referência.",
+        "pt-pt": "Escolha qual objeto ficará parado como referência.",
+        "en": "Choose the object that stays fixed as reference.",
+        "es": "Elige el objeto que permanece como referencia.",
+        "fr": "Choisissez l’objet qui reste fixe comme référence."
+      }
+    },
+    "5": {
+      "file": "certificate-align-groups-pt-br.jpg",
+      "width": 1363,
+      "height": 936,
+      "sha256": "32f678677d6f6fa0864f1db80e8f9649b62afad91f3d38ea88d9eff65279fd83",
+      "reviewed": true,
+      "source": "02/12/2026, interface publicada; exemplos fictícios apenas na cena não salva; nenhuma emissão ou publicação realizada",
+      "demo": true,
+      "procedure": true,
+      "step": 7,
+      "crop": {
+        "x": 270,
+        "y": 268,
+        "width": 550,
+        "height": 46
+      },
+      "highlights": [
+        {
+          "x": 273,
+          "y": 275,
+          "width": 535,
+          "height": 33
+        }
+      ],
+      "labels": {
+        "pt-br": "Alinhe centros e bordas com base na referência fixa.",
+        "pt-pt": "Alinhe centros e bordas com base na referência fixa.",
+        "en": "Align centers and edges to the fixed reference.",
+        "es": "Alinea centros y bordes con la referencia fija.",
+        "fr": "Alignez centres et bords sur la référence fixe."
+      }
+    },
+    "6": {
+      "file": "certificate-align-groups-pt-br.jpg",
+      "width": 1363,
+      "height": 936,
+      "sha256": "32f678677d6f6fa0864f1db80e8f9649b62afad91f3d38ea88d9eff65279fd83",
+      "reviewed": true,
+      "source": "02/12/2026, interface publicada; exemplos fictícios apenas na cena não salva; nenhuma emissão ou publicação realizada",
+      "demo": true,
+      "procedure": true,
+      "step": 8,
+      "crop": {
+        "x": 270,
+        "y": 315,
+        "width": 450,
+        "height": 46
+      },
+      "highlights": [
+        {
+          "x": 340,
+          "y": 322,
+          "width": 371,
+          "height": 33
+        }
+      ],
+      "labels": {
+        "pt-br": "No papel usa o centro da página como referência.",
+        "pt-pt": "No papel usa o centro da página como referência.",
+        "en": "On paper uses the page center as reference.",
+        "es": "En el papel usa el centro de la página como referencia.",
+        "fr": "Sur le papier utilise le centre de la page."
+      }
+    },
+    "7": {
+      "file": "certificate-align-groups-pt-br.jpg",
+      "width": 1363,
+      "height": 936,
+      "sha256": "32f678677d6f6fa0864f1db80e8f9649b62afad91f3d38ea88d9eff65279fd83",
+      "reviewed": true,
+      "source": "02/12/2026, interface publicada; exemplos fictícios apenas na cena não salva; nenhuma emissão ou publicação realizada",
+      "demo": true,
+      "procedure": true,
+      "step": 9,
+      "crop": {
+        "x": 625,
+        "y": 362,
+        "width": 487,
+        "height": 46
+      },
+      "highlights": [
+        {
+          "x": 631,
+          "y": 367,
+          "width": 373,
+          "height": 34
+        }
+      ],
+      "labels": {
+        "pt-br": "Agrupe elementos ou use os comandos de inversão.",
+        "pt-pt": "Agrupe elementos ou use os comandos de inversão.",
+        "en": "Group elements or use flip controls.",
+        "es": "Agrupa elementos o usa las opciones de inversión.",
+        "fr": "Groupez les éléments ou utilisez les commandes de miroir."
+      }
+    }
+  },
+  "guide-cert-navigation": {
+    "0": {
+      "file": "certificate-editor-overview-pt-br.jpg",
+      "width": 1363,
+      "height": 936,
+      "sha256": "a595b2958cdc9893b9548035bdb73ead29971a78670da5f1a37292dfaa5468c8",
+      "reviewed": true,
+      "source": "produção, formulário de demonstração sem salvar; exemplos fictícios ou controles sem identificação pessoal",
+      "demo": true,
+      "step": 0,
+      "crop": {
+        "x": 760,
+        "y": 22,
+        "width": 228,
+        "height": 64
+      },
+      "highlights": [
+        {
+          "x": 797,
+          "y": 40,
+          "width": 130,
+          "height": 31
+        }
+      ],
+      "labels": {
+        "pt-br": "Arraste o Zoom para ampliar a visão da cena.",
+        "pt-pt": "Arraste o Zoom para ampliar a vista da cena.",
+        "en": "Drag Zoom to enlarge the canvas view.",
+        "es": "Arrastra Zoom para ampliar la vista.",
+        "fr": "Déplacez Zoom pour agrandir la vue."
+      },
+      "procedure": true
+    },
+    "1": {
+      "file": "certificate-editor-overview-pt-br.jpg",
+      "width": 1363,
+      "height": 936,
+      "sha256": "a595b2958cdc9893b9548035bdb73ead29971a78670da5f1a37292dfaa5468c8",
+      "reviewed": true,
+      "source": "produção, formulário de demonstração sem salvar; exemplos fictícios ou controles sem identificação pessoal",
+      "demo": true,
+      "step": 1,
+      "crop": {
+        "x": 694,
+        "y": 16,
+        "width": 71,
+        "height": 78
+      },
+      "highlights": [
+        {
+          "x": 705,
+          "y": 26,
+          "width": 56,
+          "height": 58
+        }
+      ],
+      "labels": {
+        "pt-br": "Mão desloca a área de trabalho sem mover os objetos.",
+        "pt-pt": "Mão desloca a área de trabalho sem mover os objetos.",
+        "en": "Hand pans the workspace without moving objects.",
+        "es": "Mano desplaza el espacio sin mover objetos.",
+        "fr": "Main déplace la vue sans déplacer les objets."
+      },
+      "procedure": true
+    },
+    "2": {
+      "file": "certificate-editor-overview-pt-br.jpg",
+      "width": 1363,
+      "height": 936,
+      "sha256": "a595b2958cdc9893b9548035bdb73ead29971a78670da5f1a37292dfaa5468c8",
+      "reviewed": true,
+      "source": "produção, formulário de demonstração sem salvar; exemplos fictícios ou controles sem identificação pessoal",
+      "demo": true,
+      "step": 2,
+      "crop": {
+        "x": 129,
+        "y": 16,
+        "width": 101,
+        "height": 78
+      },
+      "highlights": [
+        {
+          "x": 142,
+          "y": 26,
+          "width": 81,
+          "height": 55
+        }
+      ],
+      "labels": {
+        "pt-br": "Tela ampla aumenta o espaço disponível para a cena.",
+        "pt-pt": "Tela ampla aumenta o espaço disponível para a cena.",
+        "en": "Wide view increases canvas space.",
+        "es": "Vista amplia aumenta el espacio de trabajo.",
+        "fr": "Vue large agrandit l’espace de travail."
+      },
+      "procedure": true
+    },
+    "3": {
+      "file": "certificate-editor-overview-pt-br.jpg",
+      "width": 1363,
+      "height": 936,
+      "sha256": "a595b2958cdc9893b9548035bdb73ead29971a78670da5f1a37292dfaa5468c8",
+      "reviewed": true,
+      "source": "produção, formulário de demonstração sem salvar; exemplos fictícios ou controles sem identificação pessoal",
+      "demo": true,
+      "step": 3,
+      "crop": {
+        "x": 217,
+        "y": 16,
+        "width": 86,
+        "height": 78
+      },
+      "highlights": [
+        {
+          "x": 223,
+          "y": 26,
+          "width": 76,
+          "height": 55
+        }
+      ],
+      "labels": {
+        "pt-br": "Liberar tela desfaz a fixação da rolagem da página.",
+        "pt-pt": "Libertar ecrã desfaz a fixação do deslocamento da página.",
+        "en": "Unlock screen releases fixed page scrolling.",
+        "es": "Liberar pantalla permite desplazar la página otra vez.",
+        "fr": "Libérer l’écran rétablit le défilement de la page."
+      },
+      "procedure": true
+    }
+  },
+  "guide-cert-preview": {
+    "0": {
+      "file": "certificate-editor-overview-pt-br.jpg",
+      "width": 1363,
+      "height": 936,
+      "sha256": "a595b2958cdc9893b9548035bdb73ead29971a78670da5f1a37292dfaa5468c8",
+      "reviewed": true,
+      "source": "produção, formulário de demonstração sem salvar; exemplos fictícios ou controles sem identificação pessoal",
+      "demo": true,
+      "step": 0,
+      "crop": {
+        "x": 1210,
+        "y": 51,
+        "width": 102,
+        "height": 50
+      },
+      "highlights": [
+        {
+          "x": 1218,
+          "y": 57,
+          "width": 80,
+          "height": 36
+        }
+      ],
+      "labels": {
+        "pt-br": "Visualizar abre a conferência do modelo.",
+        "pt-pt": "Visualizar abre a conferência do modelo.",
+        "en": "Preview opens the template review.",
+        "es": "Vista previa permite revisar la plantilla.",
+        "fr": "Aperçu permet de vérifier le modèle."
+      },
+      "procedure": true
+    },
+    "1": {
+      "file": "certificate-download-options-pt-br.jpg",
+      "width": 1363,
+      "height": 936,
+      "sha256": "9d45d2bfc22b381eb8f0c071a80f5b89265560e34734d8407259423229c2308b",
+      "reviewed": true,
+      "source": "produção; aviso de exportação conferido; cena sem logo de cliente, sem nomes de pessoas e sem salvar alterações",
+      "demo": true,
+      "step": 3,
+      "crop": {
+        "x": 958,
+        "y": 55,
+        "width": 395,
+        "height": 115
+      },
+      "highlights": [
+        {
+          "x": 963,
+          "y": 65,
+          "width": 384,
+          "height": 96
+        }
+      ],
+      "labels": {
+        "pt-br": "O aviso informa que o download ainda está em desenvolvimento.",
+        "pt-pt": "O aviso informa que o descarregamento ainda está em desenvolvimento.",
+        "en": "The notice states that downloading is still in development.",
+        "es": "El aviso indica que la descarga sigue en desarrollo.",
+        "fr": "L’avis indique que le téléchargement est encore en développement."
+      },
+      "procedure": true
+    }
+  },
+  "guide-certificate-publish": {
+    "0": {
+      "file": "certificate-editor-overview-pt-br.jpg",
+      "width": 1363,
+      "height": 936,
+      "sha256": "a595b2958cdc9893b9548035bdb73ead29971a78670da5f1a37292dfaa5468c8",
+      "reviewed": true,
+      "source": "produção, formulário de demonstração sem salvar; exemplos fictícios ou controles sem identificação pessoal",
+      "demo": true,
+      "step": 4,
+      "crop": {
+        "x": 1210,
+        "y": 51,
+        "width": 102,
+        "height": 50
+      },
+      "highlights": [
+        {
+          "x": 1218,
+          "y": 57,
+          "width": 80,
+          "height": 36
+        }
+      ],
+      "labels": {
+        "pt-br": "Visualizar abre a conferência do modelo.",
+        "pt-pt": "Visualizar abre a conferência do modelo.",
+        "en": "Preview opens the template review.",
+        "es": "Vista previa permite revisar la plantilla.",
+        "fr": "Aperçu permet de vérifier le modèle."
+      },
+      "procedure": true
+    },
+    "1": {
+      "file": "certificate-editor-overview-pt-br.jpg",
+      "width": 1363,
+      "height": 936,
+      "sha256": "a595b2958cdc9893b9548035bdb73ead29971a78670da5f1a37292dfaa5468c8",
+      "reviewed": true,
+      "source": "produção, formulário de demonstração sem salvar; exemplos fictícios ou controles sem identificação pessoal",
+      "demo": true,
+      "step": 1,
+      "crop": {
+        "x": 1065,
+        "y": 5,
+        "width": 134,
+        "height": 50
+      },
+      "highlights": [
+        {
+          "x": 1073,
+          "y": 14,
+          "width": 118,
+          "height": 36
+        }
+      ],
+      "labels": {
+        "pt-br": "Salvar rascunho conserva o trabalho antes de publicar.",
+        "pt-pt": "Guardar rascunho conserva o trabalho antes de publicar.",
+        "en": "Save draft preserves the work before publication.",
+        "es": "Guardar borrador conserva el trabajo antes de publicar.",
+        "fr": "Enregistrer le brouillon conserve le travail avant publication."
+      },
+      "procedure": true
+    },
+    "2": {
+      "file": "certificate-institution-data-pt-br.jpg",
+      "width": 1348,
+      "height": 926,
+      "sha256": "0dfe40c2083a65dbcc71aced95de8c44e32149b8e7fd7c8a4198dacaa4e7d1ad",
+      "reviewed": true,
+      "source": "produção, formulário de demonstração sem salvar; exemplos fictícios ou controles sem identificação pessoal",
+      "demo": true,
+      "step": 3,
+      "crop": {
+        "x": 35,
+        "y": 778,
+        "width": 650,
+        "height": 84
+      },
+      "highlights": [
+        {
+          "x": 49,
+          "y": 806,
+          "width": 620,
+          "height": 47
+        }
+      ],
+      "labels": {
+        "pt-br": "Confira o nome da coordenação usado no certificado.",
+        "pt-pt": "Confira o nome da coordenação usado no certificado.",
+        "en": "Check the coordinator name used by the certificate.",
+        "es": "Revisa el nombre de coordinación del certificado.",
+        "fr": "Vérifiez le nom de coordination du certificat."
+      },
+      "procedure": true
+    },
+    "3": {
+      "file": "certificate-publish-confirmation-pt-br.jpg",
+      "width": 1363,
+      "height": 936,
+      "sha256": "766965c9982e112380d9bc2c117b1515db55771e20bfa7a7e877ea4d08267061",
+      "reviewed": true,
+      "source": "produção, formulário de demonstração sem salvar; exemplos fictícios ou controles sem identificação pessoal",
+      "demo": true,
+      "step": 5,
+      "crop": {
+        "x": 390,
+        "y": 270,
+        "width": 585,
+        "height": 400
+      },
+      "highlights": [
+        {
+          "x": 418,
+          "y": 437,
+          "width": 527,
+          "height": 82
+        },
+        {
+          "x": 650,
+          "y": 596,
+          "width": 295,
+          "height": 47
+        }
+      ],
+      "labels": {
+        "pt-br": "Leia a confirmação: PDFs já emitidos não mudam.",
+        "pt-pt": "Leia a confirmação: PDFs já emitidos não mudam.",
+        "en": "Read the confirmation: already issued PDFs do not change.",
+        "es": "Lee la confirmación: los PDF ya emitidos no cambian.",
+        "fr": "Lisez la confirmation : les PDF déjà émis restent inchangés."
+      },
+      "procedure": true
+    }
+  },
+  "guide-admin-configuracoes-certificado": {
+    "0": {
+      "file": "certificate-editor-overview-pt-br.jpg",
+      "width": 1363,
+      "height": 936,
+      "sha256": "a595b2958cdc9893b9548035bdb73ead29971a78670da5f1a37292dfaa5468c8",
+      "reviewed": true,
+      "source": "produção, formulário de demonstração sem salvar; exemplos fictícios ou controles sem identificação pessoal",
+      "demo": true,
+      "step": 3,
+      "crop": {
+        "x": 25,
+        "y": 127,
+        "width": 320,
+        "height": 715
+      },
+      "highlights": [
+        {
+          "x": 38,
+          "y": 134,
+          "width": 280,
+          "height": 576
+        }
+      ],
+      "labels": {
+        "pt-br": "O painel esquerdo reúne os elementos que podem entrar no papel.",
+        "pt-pt": "O painel esquerdo reúne os elementos que podem entrar no papel.",
+        "en": "The left panel contains elements to add to the paper.",
+        "es": "El panel izquierdo contiene elementos para añadir al papel.",
+        "fr": "Le panneau gauche contient les éléments à ajouter à la feuille."
+      },
+      "procedure": true
+    },
+    "1": {
+      "file": "certificate-model-list-pt-br.jpg",
+      "width": 1363,
+      "height": 690,
+      "sha256": "857b777eab6a7188ef7766cb26c34a6aeb24c99b5f93aae840ff325c3efb96d9",
+      "reviewed": true,
+      "source": "02/12/2026, interface publicada; exemplos fictícios apenas na cena não salva; nenhuma emissão ou publicação realizada",
+      "demo": true,
+      "procedure": true,
+      "step": 1,
+      "crop": {
+        "x": 800,
+        "y": 235,
+        "width": 520,
+        "height": 95
+      },
+      "highlights": [
+        {
+          "x": 817,
+          "y": 248,
+          "width": 150,
+          "height": 37
+        }
+      ],
+      "labels": {
+        "pt-br": "Leia o contador de modelos do plano.",
+        "pt-pt": "Leia o contador de modelos do plano.",
+        "en": "Read the plan template counter.",
+        "es": "Consulta el contador de modelos del plan.",
+        "fr": "Lisez le compteur de modèles de l’offre."
+      }
+    }
+  },
+  "guide-certificate-design": {
+    "0": {
+      "file": "certificate-editor-overview-pt-br.jpg",
+      "width": 1363,
+      "height": 936,
+      "sha256": "a595b2958cdc9893b9548035bdb73ead29971a78670da5f1a37292dfaa5468c8",
+      "reviewed": true,
+      "source": "produção, formulário de demonstração sem salvar; exemplos fictícios ou controles sem identificação pessoal",
+      "demo": true,
+      "step": 3,
+      "crop": {
+        "x": 25,
+        "y": 127,
+        "width": 320,
+        "height": 715
+      },
+      "highlights": [
+        {
+          "x": 38,
+          "y": 134,
+          "width": 280,
+          "height": 576
+        }
+      ],
+      "labels": {
+        "pt-br": "O painel esquerdo reúne os elementos que podem entrar no papel.",
+        "pt-pt": "O painel esquerdo reúne os elementos que podem entrar no papel.",
+        "en": "The left panel contains elements to add to the paper.",
+        "es": "El panel izquierdo contiene elementos para añadir al papel.",
+        "fr": "Le panneau gauche contient les éléments à ajouter à la feuille."
+      },
+      "procedure": true
+    },
+    "1": {
+      "file": "certificate-model-list-pt-br.jpg",
+      "width": 1363,
+      "height": 690,
+      "sha256": "857b777eab6a7188ef7766cb26c34a6aeb24c99b5f93aae840ff325c3efb96d9",
+      "reviewed": true,
+      "source": "02/12/2026, interface publicada; exemplos fictícios apenas na cena não salva; nenhuma emissão ou publicação realizada",
+      "demo": true,
+      "procedure": true,
+      "step": 1,
+      "crop": {
+        "x": 800,
+        "y": 235,
+        "width": 520,
+        "height": 95
+      },
+      "highlights": [
+        {
+          "x": 817,
+          "y": 248,
+          "width": 150,
+          "height": 37
+        }
+      ],
+      "labels": {
+        "pt-br": "Leia o contador de modelos do plano.",
+        "pt-pt": "Leia o contador de modelos do plano.",
+        "en": "Read the plan template counter.",
+        "es": "Consulta el contador de modelos del plan.",
+        "fr": "Lisez le compteur de modèles de l’offre."
+      }
+    }
+  },
+  "guide-cert-course": {
+    "0": {
+      "file": "certificate-course-modality-pt-br.jpg",
+      "width": 1348,
+      "height": 94,
+      "sha256": "08410bb9ff04efef1a049090304aa96edaa4e3969b3929b7f6817e60f0894ba0",
+      "reviewed": true,
+      "source": "02/12/2026, interface publicada; exemplos fictícios apenas na cena não salva; nenhuma emissão ou publicação realizada",
+      "demo": true,
+      "procedure": true,
+      "step": 2,
+      "crop": {
+        "x": 340,
+        "y": 0,
+        "width": 650,
+        "height": 90
+      },
+      "highlights": [
+        {
+          "x": 349,
+          "y": 24,
+          "width": 630,
+          "height": 36
+        }
+      ],
+      "labels": {
+        "pt-br": "O tipo/modalidade do curso orienta a escolha do modelo.",
+        "pt-pt": "O tipo/modalidade do curso orienta a escolha do modelo.",
+        "en": "The course modality guides template selection.",
+        "es": "El tipo/modalidad del curso orienta la selección del modelo.",
+        "fr": "Le type/modalité du cours oriente le choix du modèle."
+      }
+    }
+  },
+  "guide-professor-provas-nova": {
+    "0": {
+      "file": "teacher-exam-fields-pt-br.jpg",
+      "width": 1363,
+      "height": 500,
+      "sha256": "0e745de68458d14c2abfe5bae6c5dd38de108f76eef565b166f0f67f5f2db5bb",
+      "reviewed": true,
+      "source": "02/12/2026, portal docente; campos preenchidos com exemplos fictícios sem criar prova, questão ou salvar correção; recorte exclui perfil, estudante e respostas",
+      "demo": true,
+      "procedure": true,
+      "step": 1,
+      "crop": {
+        "x": 325,
+        "y": 70,
+        "width": 630,
+        "height": 240
+      },
+      "highlights": [
+        {
+          "x": 337,
+          "y": 109,
+          "width": 605,
+          "height": 38
+        },
+        {
+          "x": 337,
+          "y": 199,
+          "width": 605,
+          "height": 98
+        }
+      ],
+      "labels": {
+        "pt-br": "Preencha Título e Descrição da avaliação.",
+        "pt-pt": "Preencha Título e Descrição da avaliação.",
+        "en": "Fill in the assessment title and description.",
+        "es": "Completa el título y la descripción de la evaluación.",
+        "fr": "Renseignez le titre et la description de l’évaluation."
+      }
+    },
+    "1": {
+      "file": "teacher-exam-fields-pt-br.jpg",
+      "width": 1363,
+      "height": 500,
+      "sha256": "0e745de68458d14c2abfe5bae6c5dd38de108f76eef565b166f0f67f5f2db5bb",
+      "reviewed": true,
+      "source": "02/12/2026, portal docente; campos preenchidos com exemplos fictícios sem criar prova, questão ou salvar correção; recorte exclui perfil, estudante e respostas",
+      "demo": true,
+      "procedure": true,
+      "step": 2,
+      "crop": {
+        "x": 325,
+        "y": 319,
+        "width": 630,
+        "height": 100
+      },
+      "highlights": [
+        {
+          "x": 337,
+          "y": 356,
+          "width": 295,
+          "height": 36
+        },
+        {
+          "x": 648,
+          "y": 356,
+          "width": 294,
+          "height": 36
+        }
+      ],
+      "labels": {
+        "pt-br": "Escolha a disciplina antes de selecionar a turma.",
+        "pt-pt": "Escolha a disciplina antes de selecionar a turma.",
+        "en": "Choose the subject before selecting the class.",
+        "es": "Elige la asignatura antes de seleccionar el grupo.",
+        "fr": "Choisissez la matière avant la classe."
+      }
+    },
+    "2": {
+      "file": "teacher-exam-rules-pt-br.jpg",
+      "width": 1363,
+      "height": 490,
+      "sha256": "de31f892f2b27047840c9c6c3f62518256fad60ecebf1f897d6b39e05a8b5c1e",
+      "reviewed": true,
+      "source": "02/12/2026, portal docente; campos preenchidos com exemplos fictícios sem criar prova, questão ou salvar correção; recorte exclui perfil, estudante e respostas",
+      "demo": true,
+      "procedure": true,
+      "step": 3,
+      "crop": {
+        "x": 325,
+        "y": 0,
+        "width": 630,
+        "height": 85
+      },
+      "highlights": [
+        {
+          "x": 337,
+          "y": 33,
+          "width": 191,
+          "height": 38
+        }
+      ],
+      "labels": {
+        "pt-br": "Defina a nota máxima da avaliação.",
+        "pt-pt": "Defina a nota máxima da avaliação.",
+        "en": "Set the maximum assessment grade.",
+        "es": "Define la nota máxima de la evaluación.",
+        "fr": "Définissez la note maximale de l’évaluation."
+      }
+    },
+    "3": {
+      "file": "teacher-exam-rules-pt-br.jpg",
+      "width": 1363,
+      "height": 490,
+      "sha256": "de31f892f2b27047840c9c6c3f62518256fad60ecebf1f897d6b39e05a8b5c1e",
+      "reviewed": true,
+      "source": "02/12/2026, portal docente; campos preenchidos com exemplos fictícios sem criar prova, questão ou salvar correção; recorte exclui perfil, estudante e respostas",
+      "demo": true,
+      "procedure": true,
+      "step": 4,
+      "crop": {
+        "x": 325,
+        "y": 0,
+        "width": 630,
+        "height": 85
+      },
+      "highlights": [
+        {
+          "x": 544,
+          "y": 33,
+          "width": 191,
+          "height": 38
+        }
+      ],
+      "labels": {
+        "pt-br": "Tempo é a duração da prova, não o mínimo da videoaula.",
+        "pt-pt": "Tempo é a duração da prova, não o mínimo da videoaula.",
+        "en": "Time is the exam duration, not the lesson viewing minimum.",
+        "es": "Tiempo es la duración del examen, no el mínimo de vídeo.",
+        "fr": "Temps concerne l’épreuve, pas le minimum de vidéo."
+      }
+    },
+    "4": {
+      "file": "teacher-exam-rules-pt-br.jpg",
+      "width": 1363,
+      "height": 490,
+      "sha256": "de31f892f2b27047840c9c6c3f62518256fad60ecebf1f897d6b39e05a8b5c1e",
+      "reviewed": true,
+      "source": "02/12/2026, portal docente; campos preenchidos com exemplos fictícios sem criar prova, questão ou salvar correção; recorte exclui perfil, estudante e respostas",
+      "demo": true,
+      "procedure": true,
+      "step": 5,
+      "crop": {
+        "x": 325,
+        "y": 0,
+        "width": 630,
+        "height": 85
+      },
+      "highlights": [
+        {
+          "x": 751,
+          "y": 33,
+          "width": 191,
+          "height": 38
+        }
+      ],
+      "labels": {
+        "pt-br": "Máx. tentativas define quantas vezes o aluno pode realizar a prova.",
+        "pt-pt": "Máx. tentativas define quantas vezes o estudante pode realizar a prova.",
+        "en": "Max attempts sets how many times the student may take the exam.",
+        "es": "Máx. intentos define cuántas veces se puede realizar el examen.",
+        "fr": "Le maximum de tentatives définit le nombre d’essais autorisés."
+      }
+    },
+    "5": {
+      "file": "teacher-exam-rules-pt-br.jpg",
+      "width": 1363,
+      "height": 490,
+      "sha256": "de31f892f2b27047840c9c6c3f62518256fad60ecebf1f897d6b39e05a8b5c1e",
+      "reviewed": true,
+      "source": "02/12/2026, portal docente; campos preenchidos com exemplos fictícios sem criar prova, questão ou salvar correção; recorte exclui perfil, estudante e respostas",
+      "demo": true,
+      "procedure": true,
+      "step": 6,
+      "crop": {
+        "x": 325,
+        "y": 90,
+        "width": 630,
+        "height": 82
+      },
+      "highlights": [
+        {
+          "x": 337,
+          "y": 123,
+          "width": 295,
+          "height": 38
+        },
+        {
+          "x": 648,
+          "y": 123,
+          "width": 294,
+          "height": 38
+        }
+      ],
+      "labels": {
+        "pt-br": "Confira abertura e encerramento antes de criar a prova.",
+        "pt-pt": "Confira abertura e encerramento antes de criar a prova.",
+        "en": "Check opening and closing dates before creating the exam.",
+        "es": "Comprueba apertura y cierre antes de crear el examen.",
+        "fr": "Vérifiez ouverture et clôture avant de créer l’épreuve."
+      }
+    },
+    "6": {
+      "file": "teacher-exam-rules-pt-br.jpg",
+      "width": 1363,
+      "height": 490,
+      "sha256": "de31f892f2b27047840c9c6c3f62518256fad60ecebf1f897d6b39e05a8b5c1e",
+      "reviewed": true,
+      "source": "02/12/2026, portal docente; campos preenchidos com exemplos fictícios sem criar prova, questão ou salvar correção; recorte exclui perfil, estudante e respostas",
+      "demo": true,
+      "procedure": true,
+      "step": 7,
+      "crop": {
+        "x": 325,
+        "y": 184,
+        "width": 630,
+        "height": 126
+      },
+      "highlights": [
+        {
+          "x": 354,
+          "y": 258,
+          "width": 280,
+          "height": 46
+        },
+        {
+          "x": 647,
+          "y": 258,
+          "width": 278,
+          "height": 46
+        }
+      ],
+      "labels": {
+        "pt-br": "Escolha entre toda a turma e alunos selecionados.",
+        "pt-pt": "Escolha entre toda a turma e estudantes selecionados.",
+        "en": "Choose the whole class or selected students.",
+        "es": "Elige todo el grupo o estudiantes seleccionados.",
+        "fr": "Choisissez toute la classe ou certains étudiants."
+      }
+    },
+    "7": {
+      "file": "teacher-exam-rules-pt-br.jpg",
+      "width": 1363,
+      "height": 490,
+      "sha256": "de31f892f2b27047840c9c6c3f62518256fad60ecebf1f897d6b39e05a8b5c1e",
+      "reviewed": true,
+      "source": "02/12/2026, portal docente; campos preenchidos com exemplos fictícios sem criar prova, questão ou salvar correção; recorte exclui perfil, estudante e respostas",
+      "demo": true,
+      "procedure": true,
+      "step": 8,
+      "crop": {
+        "x": 325,
+        "y": 313,
+        "width": 630,
+        "height": 62
+      },
+      "highlights": [
+        {
+          "x": 366,
+          "y": 336,
+          "width": 15,
+          "height": 15
+        }
+      ],
+      "labels": {
+        "pt-br": "Confira a exigência de conclusão das aulas.",
+        "pt-pt": "Confira a exigência de conclusão das aulas.",
+        "en": "Check the requirement to complete lessons.",
+        "es": "Comprueba el requisito de completar las clases.",
+        "fr": "Vérifiez l’obligation de terminer les séances."
+      }
+    }
+  },
+  "guide-professor-provas": {
+    "0": {
+      "file": "teacher-exam-fields-pt-br.jpg",
+      "width": 1363,
+      "height": 500,
+      "sha256": "0e745de68458d14c2abfe5bae6c5dd38de108f76eef565b166f0f67f5f2db5bb",
+      "reviewed": true,
+      "source": "02/12/2026, portal docente; campos preenchidos com exemplos fictícios sem criar prova, questão ou salvar correção; recorte exclui perfil, estudante e respostas",
+      "demo": true,
+      "procedure": true,
+      "step": 1,
+      "crop": {
+        "x": 325,
+        "y": 70,
+        "width": 630,
+        "height": 240
+      },
+      "highlights": [
+        {
+          "x": 337,
+          "y": 109,
+          "width": 605,
+          "height": 38
+        },
+        {
+          "x": 337,
+          "y": 199,
+          "width": 605,
+          "height": 98
+        }
+      ],
+      "labels": {
+        "pt-br": "Preencha Título e Descrição da avaliação.",
+        "pt-pt": "Preencha Título e Descrição da avaliação.",
+        "en": "Fill in the assessment title and description.",
+        "es": "Completa el título y la descripción de la evaluación.",
+        "fr": "Renseignez le titre et la description de l’évaluation."
+      }
+    }
+  },
+  "guide-teacher-exam-publish": {
+    "0": {
+      "file": "teacher-exam-rules-pt-br.jpg",
+      "width": 1363,
+      "height": 490,
+      "sha256": "de31f892f2b27047840c9c6c3f62518256fad60ecebf1f897d6b39e05a8b5c1e",
+      "reviewed": true,
+      "source": "02/12/2026, portal docente; campos preenchidos com exemplos fictícios sem criar prova, questão ou salvar correção; recorte exclui perfil, estudante e respostas",
+      "demo": true,
+      "procedure": true,
+      "step": 3,
+      "crop": {
+        "x": 325,
+        "y": 184,
+        "width": 630,
+        "height": 126
+      },
+      "highlights": [
+        {
+          "x": 354,
+          "y": 258,
+          "width": 280,
+          "height": 46
+        },
+        {
+          "x": 647,
+          "y": 258,
+          "width": 278,
+          "height": 46
+        }
+      ],
+      "labels": {
+        "pt-br": "Escolha entre toda a turma e alunos selecionados.",
+        "pt-pt": "Escolha entre toda a turma e estudantes selecionados.",
+        "en": "Choose the whole class or selected students.",
+        "es": "Elige todo el grupo o estudiantes seleccionados.",
+        "fr": "Choisissez toute la classe ou certains étudiants."
+      }
+    }
+  },
+  "guide-teacher-exam-choice": {
+    "0": {
+      "file": "teacher-question-choice-pt-br.jpg",
+      "width": 1010,
+      "height": 480,
+      "sha256": "8c5d03a5ac72b1ca9d9e9d10588efe3ad143a3a072f176f33cbe69e89fb03765",
+      "reviewed": true,
+      "source": "02/12/2026, portal docente; campos preenchidos com exemplos fictícios sem criar prova, questão ou salvar correção; recorte exclui perfil, estudante e respostas",
+      "demo": true,
+      "procedure": true,
+      "step": 1,
+      "crop": {
+        "x": 5,
+        "y": 0,
+        "width": 490,
+        "height": 105
+      },
+      "highlights": [
+        {
+          "x": 17,
+          "y": 38,
+          "width": 465,
+          "height": 36
+        }
+      ],
+      "labels": {
+        "pt-br": "Escolha o tipo de questão antes de preencher as respostas.",
+        "pt-pt": "Escolha o tipo de questão antes de preencher as respostas.",
+        "en": "Choose the question type before entering answers.",
+        "es": "Elige el tipo de pregunta antes de completar las respuestas.",
+        "fr": "Choisissez le type de question avant les réponses."
+      }
+    },
+    "1": {
+      "file": "teacher-question-choice-pt-br.jpg",
+      "width": 1010,
+      "height": 480,
+      "sha256": "8c5d03a5ac72b1ca9d9e9d10588efe3ad143a3a072f176f33cbe69e89fb03765",
+      "reviewed": true,
+      "source": "02/12/2026, portal docente; campos preenchidos com exemplos fictícios sem criar prova, questão ou salvar correção; recorte exclui perfil, estudante e respostas",
+      "demo": true,
+      "procedure": true,
+      "step": 2,
+      "crop": {
+        "x": 487,
+        "y": 0,
+        "width": 490,
+        "height": 105
+      },
+      "highlights": [
+        {
+          "x": 497,
+          "y": 38,
+          "width": 465,
+          "height": 36
+        }
+      ],
+      "labels": {
+        "pt-br": "Informe o valor desta pergunta, não a nota total da prova.",
+        "pt-pt": "Indique o valor desta pergunta, não a nota total da prova.",
+        "en": "Enter this question’s points, not the whole exam grade.",
+        "es": "Indica los puntos de esta pregunta, no la nota total.",
+        "fr": "Indiquez les points de cette question, pas la note totale."
+      }
+    },
+    "2": {
+      "file": "teacher-question-choice-pt-br.jpg",
+      "width": 1010,
+      "height": 480,
+      "sha256": "8c5d03a5ac72b1ca9d9e9d10588efe3ad143a3a072f176f33cbe69e89fb03765",
+      "reviewed": true,
+      "source": "02/12/2026, portal docente; campos preenchidos com exemplos fictícios sem criar prova, questão ou salvar correção; recorte exclui perfil, estudante e respostas",
+      "demo": true,
+      "procedure": true,
+      "step": 3,
+      "crop": {
+        "x": 5,
+        "y": 110,
+        "width": 690,
+        "height": 183
+      },
+      "highlights": [
+        {
+          "x": 17,
+          "y": 146,
+          "width": 650,
+          "height": 137
+        }
+      ],
+      "labels": {
+        "pt-br": "Escreva um enunciado completo com instruções claras.",
+        "pt-pt": "Escreva um enunciado completo com instruções claras.",
+        "en": "Write a complete question with clear instructions.",
+        "es": "Escribe un enunciado completo con instrucciones claras.",
+        "fr": "Rédigez une consigne complète et claire."
+      }
+    },
+    "3": {
+      "file": "teacher-question-alternatives-pt-br.jpg",
+      "width": 1363,
+      "height": 510,
+      "sha256": "29b4e83537d3ce6f61a8304e35f7a277ea486d992bed465bf82c5f123e2c8360",
+      "reviewed": true,
+      "source": "02/12/2026, portal docente; campos preenchidos com exemplos fictícios sem criar prova, questão ou salvar correção; recorte exclui perfil, estudante e respostas",
+      "demo": true,
+      "procedure": true,
+      "step": 4,
+      "crop": {
+        "x": 345,
+        "y": 75,
+        "width": 700,
+        "height": 301
+      },
+      "highlights": [
+        {
+          "x": 446,
+          "y": 93,
+          "width": 590,
+          "height": 38
+        },
+        {
+          "x": 446,
+          "y": 169,
+          "width": 590,
+          "height": 38
+        },
+        {
+          "x": 446,
+          "y": 245,
+          "width": 590,
+          "height": 38
+        },
+        {
+          "x": 446,
+          "y": 321,
+          "width": 590,
+          "height": 38
+        }
+      ],
+      "labels": {
+        "pt-br": "Preencha pelo menos duas alternativas e revise o texto de cada uma.",
+        "pt-pt": "Preencha pelo menos duas alternativas e reveja o texto de cada uma.",
+        "en": "Fill in at least two options and review each text.",
+        "es": "Completa al menos dos opciones y revisa sus textos.",
+        "fr": "Renseignez au moins deux options et vérifiez leurs textes."
+      }
+    },
+    "4": {
+      "file": "teacher-question-alternatives-pt-br.jpg",
+      "width": 1363,
+      "height": 510,
+      "sha256": "29b4e83537d3ce6f61a8304e35f7a277ea486d992bed465bf82c5f123e2c8360",
+      "reviewed": true,
+      "source": "02/12/2026, portal docente; campos preenchidos com exemplos fictícios sem criar prova, questão ou salvar correção; recorte exclui perfil, estudante e respostas",
+      "demo": true,
+      "procedure": true,
+      "step": 5,
+      "crop": {
+        "x": 345,
+        "y": 75,
+        "width": 315,
+        "height": 301
+      },
+      "highlights": [
+        {
+          "x": 366,
+          "y": 103,
+          "width": 18,
+          "height": 18
+        },
+        {
+          "x": 366,
+          "y": 179,
+          "width": 18,
+          "height": 18
+        },
+        {
+          "x": 366,
+          "y": 255,
+          "width": 18,
+          "height": 18
+        },
+        {
+          "x": 366,
+          "y": 331,
+          "width": 18,
+          "height": 18
+        }
+      ],
+      "labels": {
+        "pt-br": "A bolinha azul identifica a única alternativa correta.",
+        "pt-pt": "A bolinha azul identifica a única alternativa correta.",
+        "en": "The blue radio identifies the single correct option.",
+        "es": "El círculo azul identifica la única opción correcta.",
+        "fr": "Le rond bleu indique l’unique bonne réponse."
+      }
+    },
+    "5": {
+      "file": "teacher-question-alternatives-pt-br.jpg",
+      "width": 1363,
+      "height": 510,
+      "sha256": "29b4e83537d3ce6f61a8304e35f7a277ea486d992bed465bf82c5f123e2c8360",
+      "reviewed": true,
+      "source": "02/12/2026, portal docente; campos preenchidos com exemplos fictícios sem criar prova, questão ou salvar correção; recorte exclui perfil, estudante e respostas",
+      "demo": true,
+      "procedure": true,
+      "step": 6,
+      "crop": {
+        "x": 345,
+        "y": 377,
+        "width": 285,
+        "height": 61
+      },
+      "highlights": [
+        {
+          "x": 354,
+          "y": 384,
+          "width": 172,
+          "height": 38
+        }
+      ],
+      "labels": {
+        "pt-br": "Adicionar alternativa cria outra linha de resposta.",
+        "pt-pt": "Adicionar alternativa cria outra linha de resposta.",
+        "en": "Add option creates another answer row.",
+        "es": "Añadir opción crea otra fila de respuesta.",
+        "fr": "Ajouter une option crée une nouvelle ligne."
+      }
+    },
+    "6": {
+      "file": "teacher-question-alternatives-pt-br.jpg",
+      "width": 1363,
+      "height": 510,
+      "sha256": "29b4e83537d3ce6f61a8304e35f7a277ea486d992bed465bf82c5f123e2c8360",
+      "reviewed": true,
+      "source": "02/12/2026, portal docente; campos preenchidos com exemplos fictícios sem criar prova, questão ou salvar correção; recorte exclui perfil, estudante e respostas",
+      "demo": true,
+      "procedure": true,
+      "step": 6,
+      "crop": {
+        "x": 1158,
+        "y": 82,
+        "width": 105,
+        "height": 291
+      },
+      "highlights": [
+        {
+          "x": 1169,
+          "y": 93,
+          "width": 83,
+          "height": 38
+        },
+        {
+          "x": 1169,
+          "y": 169,
+          "width": 83,
+          "height": 38
+        },
+        {
+          "x": 1169,
+          "y": 245,
+          "width": 83,
+          "height": 38
+        },
+        {
+          "x": 1169,
+          "y": 321,
+          "width": 83,
+          "height": 38
+        }
+      ],
+      "labels": {
+        "pt-br": "Remover atua na alternativa da mesma linha.",
+        "pt-pt": "Remover atua na alternativa da mesma linha.",
+        "en": "Remove acts on the option in the same row.",
+        "es": "Quitar afecta a la opción de esa misma fila.",
+        "fr": "Retirer agit sur l’option de la même ligne."
+      }
+    },
+    "7": {
+      "file": "teacher-question-alternatives-pt-br.jpg",
+      "width": 1363,
+      "height": 510,
+      "sha256": "29b4e83537d3ce6f61a8304e35f7a277ea486d992bed465bf82c5f123e2c8360",
+      "reviewed": true,
+      "source": "02/12/2026, portal docente; campos preenchidos com exemplos fictícios sem criar prova, questão ou salvar correção; recorte exclui perfil, estudante e respostas",
+      "demo": true,
+      "procedure": true,
+      "step": 7,
+      "crop": {
+        "x": 1055,
+        "y": 449,
+        "width": 240,
+        "height": 60
+      },
+      "highlights": [
+        {
+          "x": 1166,
+          "y": 464,
+          "width": 116,
+          "height": 36
+        }
+      ],
+      "labels": {
+        "pt-br": "Revise antes de Criar questão; a captura é um exemplo não salvo.",
+        "pt-pt": "Reveja antes de Criar questão; a captura é um exemplo não guardado.",
+        "en": "Review before Create question; this screenshot is an unsaved example.",
+        "es": "Revisa antes de Crear pregunta; es un ejemplo sin guardar.",
+        "fr": "Vérifiez avant Créer la question ; cet exemple n’est pas enregistré."
+      }
+    }
+  },
+  "guide-teacher-exam-essay": {
+    "0": {
+      "file": "teacher-question-essay-pt-br.jpg",
+      "width": 1010,
+      "height": 480,
+      "sha256": "d5ccb52e58d4dacb45e9ca6369712694c33a1922ebf31b1a60ac2562658e0b17",
+      "reviewed": true,
+      "source": "02/12/2026, portal docente; campos preenchidos com exemplos fictícios sem criar prova, questão ou salvar correção; recorte exclui perfil, estudante e respostas",
+      "demo": true,
+      "procedure": true,
+      "step": 1,
+      "crop": {
+        "x": 5,
+        "y": 0,
+        "width": 490,
+        "height": 105
+      },
+      "highlights": [
+        {
+          "x": 17,
+          "y": 38,
+          "width": 465,
+          "height": 36
+        }
+      ],
+      "labels": {
+        "pt-br": "Escolha o tipo de questão antes de preencher as respostas.",
+        "pt-pt": "Escolha o tipo de questão antes de preencher as respostas.",
+        "en": "Choose the question type before entering answers.",
+        "es": "Elige el tipo de pregunta antes de completar las respuestas.",
+        "fr": "Choisissez le type de question avant les réponses."
+      }
+    },
+    "1": {
+      "file": "teacher-question-essay-pt-br.jpg",
+      "width": 1010,
+      "height": 480,
+      "sha256": "d5ccb52e58d4dacb45e9ca6369712694c33a1922ebf31b1a60ac2562658e0b17",
+      "reviewed": true,
+      "source": "02/12/2026, portal docente; campos preenchidos com exemplos fictícios sem criar prova, questão ou salvar correção; recorte exclui perfil, estudante e respostas",
+      "demo": true,
+      "procedure": true,
+      "step": 2,
+      "crop": {
+        "x": 487,
+        "y": 0,
+        "width": 490,
+        "height": 105
+      },
+      "highlights": [
+        {
+          "x": 497,
+          "y": 38,
+          "width": 465,
+          "height": 36
+        }
+      ],
+      "labels": {
+        "pt-br": "Informe o valor desta pergunta, não a nota total da prova.",
+        "pt-pt": "Indique o valor desta pergunta, não a nota total da prova.",
+        "en": "Enter this question’s points, not the whole exam grade.",
+        "es": "Indica los puntos de esta pregunta, no la nota total.",
+        "fr": "Indiquez les points de cette question, pas la note totale."
+      }
+    },
+    "2": {
+      "file": "teacher-question-essay-pt-br.jpg",
+      "width": 1010,
+      "height": 480,
+      "sha256": "d5ccb52e58d4dacb45e9ca6369712694c33a1922ebf31b1a60ac2562658e0b17",
+      "reviewed": true,
+      "source": "02/12/2026, portal docente; campos preenchidos com exemplos fictícios sem criar prova, questão ou salvar correção; recorte exclui perfil, estudante e respostas",
+      "demo": true,
+      "procedure": true,
+      "step": 3,
+      "crop": {
+        "x": 5,
+        "y": 110,
+        "width": 690,
+        "height": 183
+      },
+      "highlights": [
+        {
+          "x": 17,
+          "y": 146,
+          "width": 650,
+          "height": 137
+        }
+      ],
+      "labels": {
+        "pt-br": "Escreva um enunciado completo com instruções claras.",
+        "pt-pt": "Escreva um enunciado completo com instruções claras.",
+        "en": "Write a complete question with clear instructions.",
+        "es": "Escribe un enunciado completo con instrucciones claras.",
+        "fr": "Rédigez une consigne complète et claire."
+      }
+    },
+    "3": {
+      "file": "teacher-question-alternatives-pt-br.jpg",
+      "width": 1363,
+      "height": 510,
+      "sha256": "29b4e83537d3ce6f61a8304e35f7a277ea486d992bed465bf82c5f123e2c8360",
+      "reviewed": true,
+      "source": "02/12/2026, portal docente; campos preenchidos com exemplos fictícios sem criar prova, questão ou salvar correção; recorte exclui perfil, estudante e respostas",
+      "demo": true,
+      "procedure": true,
+      "step": 6,
+      "crop": {
+        "x": 1055,
+        "y": 449,
+        "width": 240,
+        "height": 60
+      },
+      "highlights": [
+        {
+          "x": 1166,
+          "y": 464,
+          "width": 116,
+          "height": 36
+        }
+      ],
+      "labels": {
+        "pt-br": "Revise antes de Criar questão; a captura é um exemplo não salvo.",
+        "pt-pt": "Reveja antes de Criar questão; a captura é um exemplo não guardado.",
+        "en": "Review before Create question; this screenshot is an unsaved example.",
+        "es": "Revisa antes de Crear pregunta; es un ejemplo sin guardar.",
+        "fr": "Vérifiez avant Créer la question ; cet exemple n’est pas enregistré."
+      }
+    },
+    "4": {
+      "file": "teacher-question-essay-pt-br.jpg",
+      "width": 1010,
+      "height": 480,
+      "sha256": "d5ccb52e58d4dacb45e9ca6369712694c33a1922ebf31b1a60ac2562658e0b17",
+      "reviewed": true,
+      "source": "02/12/2026, portal docente; campos preenchidos com exemplos fictícios sem criar prova, questão ou salvar correção; recorte exclui perfil, estudante e respostas",
+      "demo": true,
+      "procedure": true,
+      "step": 4,
+      "crop": {
+        "x": 5,
+        "y": 315,
+        "width": 690,
+        "height": 135
+      },
+      "highlights": [
+        {
+          "x": 17,
+          "y": 343,
+          "width": 650,
+          "height": 98
+        }
+      ],
+      "labels": {
+        "pt-br": "Resposta modelo é uma referência opcional para a correção manual.",
+        "pt-pt": "Resposta modelo é uma referência opcional para a correção manual.",
+        "en": "Model answer is an optional reference for manual grading.",
+        "es": "Respuesta modelo es una referencia opcional para corregir manualmente.",
+        "fr": "La réponse modèle est une référence facultative pour la correction manuelle."
+      }
+    }
+  },
+  "guide-teacher-exam-correction": {
+    "0": {
+      "file": "teacher-essay-correction-fields-pt-br.jpg",
+      "width": 970,
+      "height": 155,
+      "sha256": "c159feb34afffb9afebcf0bbb08767a31aa9b5aa0537684d65f514a7b85547e1",
+      "reviewed": true,
+      "source": "02/12/2026, portal docente; campos preenchidos com exemplos fictícios sem criar prova, questão ou salvar correção; recorte exclui perfil, estudante e respostas",
+      "demo": true,
+      "procedure": true,
+      "step": 3,
+      "crop": {
+        "x": 5,
+        "y": 0,
+        "width": 468,
+        "height": 88
+      },
+      "highlights": [
+        {
+          "x": 17,
+          "y": 36,
+          "width": 448,
+          "height": 38
+        }
+      ],
+      "labels": {
+        "pt-br": "Digite a nota desta questão dentro do limite; o valor mostrado é fictício.",
+        "pt-pt": "Indique a nota desta questão dentro do limite; o valor mostrado é fictício.",
+        "en": "Enter this question’s grade within its limit; the shown value is fictional.",
+        "es": "Indica la nota dentro del límite; el valor mostrado es ficticio.",
+        "fr": "Saisissez la note dans la limite ; la valeur affichée est fictive."
+      }
+    },
+    "1": {
+      "file": "teacher-essay-correction-fields-pt-br.jpg",
+      "width": 970,
+      "height": 155,
+      "sha256": "c159feb34afffb9afebcf0bbb08767a31aa9b5aa0537684d65f514a7b85547e1",
+      "reviewed": true,
+      "source": "02/12/2026, portal docente; campos preenchidos com exemplos fictícios sem criar prova, questão ou salvar correção; recorte exclui perfil, estudante e respostas",
+      "demo": true,
+      "procedure": true,
+      "step": 4,
+      "crop": {
+        "x": 470,
+        "y": 0,
+        "width": 470,
+        "height": 88
+      },
+      "highlights": [
+        {
+          "x": 481,
+          "y": 36,
+          "width": 447,
+          "height": 38
+        }
+      ],
+      "labels": {
+        "pt-br": "Escreva um comentário que explique a correção.",
+        "pt-pt": "Escreva um comentário que explique a correção.",
+        "en": "Write a comment explaining the grade.",
+        "es": "Escribe un comentario que explique la corrección.",
+        "fr": "Écrivez un commentaire qui explique la correction."
+      }
+    },
+    "2": {
+      "file": "teacher-essay-correction-fields-pt-br.jpg",
+      "width": 970,
+      "height": 155,
+      "sha256": "c159feb34afffb9afebcf0bbb08767a31aa9b5aa0537684d65f514a7b85547e1",
+      "reviewed": true,
+      "source": "02/12/2026, portal docente; campos preenchidos com exemplos fictícios sem criar prova, questão ou salvar correção; recorte exclui perfil, estudante e respostas",
+      "demo": true,
+      "procedure": true,
+      "step": 6,
+      "crop": {
+        "x": 805,
+        "y": 95,
+        "width": 150,
+        "height": 55
+      },
+      "highlights": [
+        {
+          "x": 815,
+          "y": 107,
+          "width": 130,
+          "height": 36
+        }
+      ],
+      "labels": {
+        "pt-br": "Salvar correção confirma os valores; não foi clicado na demonstração.",
+        "pt-pt": "Salvar correção confirma os valores; não foi clicado na demonstração.",
+        "en": "Save correction confirms values; it was not clicked in this demonstration.",
+        "es": "Guardar corrección confirma los valores; no se pulsó en esta demostración.",
+        "fr": "Enregistrer la correction confirme les valeurs ; le bouton n’a pas été utilisé ici."
+      }
+    }
+  }
+}
