@@ -73,6 +73,7 @@ function ProgressaoAcademicaTurmaConteudo({
   const [revisando, setRevisando] = useState(false);
   const [inicio, setInicio] = useState("");
   const [fim, setFim] = useState("");
+  const [encerrarOfertasAtuais, setEncerrarOfertasAtuais] = useState(false);
 
   const [selecionadas, setSelecionadas] = useState<number[]>(
     disciplinas.map(d => d.id)
@@ -136,10 +137,13 @@ function ProgressaoAcademicaTurmaConteudo({
     setProcessando(true);
 
     try {
+      const confirmacaoAtivacao = encerrarOfertasAtuais
+        ? "confirmActivationClosing"
+        : "confirmActivation";
       const autorizado = await confirm({
         title: t(ativar ? "activate" : "prepare"),
         message: t(
-          ativar ? "confirmActivation" : "confirmPreparation",
+          ativar ? confirmacaoAtivacao : "confirmPreparation",
           { number: etapaAtual + 1 }
         ),
         confirmText: t("confirmAction"),
@@ -155,7 +159,8 @@ function ProgressaoAcademicaTurmaConteudo({
       const payload = ativar
         ? {
             etapaNumero: etapaAtual + 1,
-            confirmar: true
+            confirmar: true,
+            encerrarOfertasAtuais
           }
         : {
             disciplinaIds: selecionadasValidas.map(d => d.id),
@@ -187,6 +192,10 @@ function ProgressaoAcademicaTurmaConteudo({
       const dados = await resposta.json().catch(() => ({}));
 
       if (!resposta.ok) {
+        if (dados.codigo === "ETAPA_ANTERIOR_NAO_ENCERRADA") {
+          showToast(t("currentSubjectsStillOpen"), "error");
+          return;
+        }
         const chave =
           resposta.status === 503
             ? "disabledFeature"
@@ -292,6 +301,16 @@ function ProgressaoAcademicaTurmaConteudo({
           {etapaPreparada ? (
             <div className="space-y-3 rounded-lg border border-blue-300 p-4 dark:border-blue-800">
               <p>{t("activationRequirements")}</p>
+              <label className="flex items-start gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  checked={encerrarOfertasAtuais}
+                  disabled={processando}
+                  onChange={event => setEncerrarOfertasAtuais(event.target.checked)}
+                  className="mt-1"
+                />
+                {t("closeCurrentSubjects")}
+              </label>
               <button
                 type="button"
                 disabled={processando}

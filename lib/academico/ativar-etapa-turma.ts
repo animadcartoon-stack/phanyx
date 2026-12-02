@@ -10,7 +10,8 @@ export async function ativarProximaEtapaTurma(
   tx: Prisma.TransactionClient,
   instituicaoId: number,
   turmaId: number,
-  etapaEsperada: number
+  etapaEsperada: number,
+  encerrarOfertasAtuais = false
 ) {
   if (
     !Number.isSafeInteger(etapaEsperada) ||
@@ -147,14 +148,15 @@ export async function ativarProximaEtapaTurma(
   const ofertasAnteriores = turma.disciplinas.filter(
     d => d.turmaSemestreId === anterior.id
   );
+  const ofertasEmAberto = ofertasAnteriores.filter(
+    d => !["CONCLUIDA", "CONCLUIDO"].includes(
+      String(d.status ?? "").trim().toUpperCase()
+    )
+  );
 
   if (
     !ofertasAnteriores.length ||
-    ofertasAnteriores.some(
-      d => !["CONCLUIDA", "CONCLUIDO"].includes(
-        String(d.status ?? "").trim().toUpperCase()
-      )
-    )
+    (ofertasEmAberto.length > 0 && !encerrarOfertasAtuais)
   ) {
     throw new Error("ETAPA_ANTERIOR_NAO_ENCERRADA");
   }
@@ -213,6 +215,22 @@ export async function ativarProximaEtapaTurma(
       ])
     )
   );
+
+  if (ofertasEmAberto.length > 0) {
+    const encerradas = await tx.turmaDisciplina.updateMany({
+      where: {
+        id: { in: ofertasEmAberto.map(oferta => oferta.id) },
+        turmaId,
+        instituicaoId,
+        turmaSemestreId: anterior.id
+      },
+      data: { status: "CONCLUIDA" }
+    });
+
+    if (encerradas.count !== ofertasEmAberto.length) {
+      throw new Error("PROGRESSAO_CONCORRENTE");
+    }
+  }
 
   const encerrada = await tx.turmaSemestre.updateMany({
     where: {
