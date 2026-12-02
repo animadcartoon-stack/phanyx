@@ -523,6 +523,51 @@ useEffect(() => {
           </div>
         </section>
 
+        {/* Oferta especial: somente comunicação comercial; NÃO altera o faturamento automático. */}
+        <section id="programa-migracao-phanyx" className="scroll-mt-24 border-y border-blue-200 bg-blue-50/70">
+          <div className="mx-auto max-w-7xl px-6 py-16 md:px-10 lg:px-12">
+            <div className="overflow-hidden rounded-[30px] bg-gradient-to-br from-slate-950 via-blue-950 to-slate-900 p-7 text-white shadow-xl md:p-10">
+              <p className="text-sm font-bold uppercase tracking-[0.18em] text-sky-300">Oferta especial para instituições em migração</p>
+              <h2 className="mt-3 max-w-3xl text-3xl font-extrabold leading-tight md:text-4xl">Troque seu sistema de gestão pela PHANYX</h2>
+              <p className="mt-4 max-w-3xl text-base leading-7 text-blue-100">
+                Sua instituição já utiliza outro sistema educacional? Conheça a PHANYX em operação e solicite condições especiais para fazer a mudança com mais tranquilidade.
+              </p>
+              <div className="mt-8 grid gap-4 md:grid-cols-2">
+                <div className="rounded-2xl border border-white/20 bg-white/10 p-6">
+                  <p className="text-4xl font-black text-white">60 dias grátis</p>
+                  <p className="mt-2 text-sm leading-6 text-blue-100">Comece a utilizar a plataforma sem cobrança durante o período inicial.</p>
+                </div>
+                <div className="rounded-2xl border border-sky-300/40 bg-sky-500/15 p-6">
+                  <p className="text-4xl font-black text-white">70% de desconto</p>
+                  <p className="mt-2 text-sm leading-6 text-blue-100">Depois dos 60 dias gratuitos, aproveite o desconto por 12 mensalidades elegíveis, mediante aprovação comercial.</p>
+                </div>
+              </div>
+              <div className="mt-8 grid gap-7 lg:grid-cols-[1.2fr_0.8fr] lg:items-center">
+                <div>
+                  <h3 className="text-xl font-bold">Como solicitar?</h3>
+                  <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-7 text-blue-100">
+                    <li>Informe o nome da instituição e qual sistema de gestão educacional utiliza atualmente.</li>
+                    <li>Nossa equipe orientará como comprovar a utilização do sistema anterior, sem solicitar senhas ou dados de alunos.</li>
+                    <li>Após análise e aprovação, você receberá a proposta com as condições e os valores da migração.</li>
+                  </ol>
+                </div>
+                <div className="rounded-2xl border border-white/15 bg-white/10 p-5">
+                  <ContatoEmailLink
+                    canal="comercial"
+                    assunto="Solicitação de oferta de migração de sistema — PHANYX"
+                    className="inline-flex w-full items-center justify-center rounded-xl bg-sky-400 px-5 py-3 text-center text-sm font-bold text-slate-950 transition hover:bg-sky-300"
+                  >
+                    Solicitar oferta de migração
+                  </ContatoEmailLink>
+                  <p className="mt-4 text-xs leading-6 text-blue-100">
+                    Oferta exclusiva para instituições que já utilizam outro sistema e tenham a migração validada. A aprovação não é automática. O desconto vale para as mensalidades e os itens elegíveis definidos na proposta comercial. Após as 12 mensalidades promocionais, aplicam-se as condições regulares contratadas.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
         <section className="bg-slate-50">
           <div className="mx-auto max-w-7xl px-6 py-20 md:px-10 lg:px-12">
             <div className="mx-auto max-w-3xl text-center">
@@ -1090,6 +1135,32 @@ useEffect(() => {
 >
   Começar {PROMO_DIAS_GRATIS} dias grátis
 </a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Ajuda para uso do produto, sem promessa de atendimento 24 horas. */}
+        <section id="suporte-institucional-phanyx" className="border-y border-slate-200 bg-slate-50">
+          <div className="mx-auto max-w-7xl px-6 py-16 md:px-10 lg:px-12">
+            <div className="grid gap-8 rounded-[28px] border border-blue-100 bg-white p-7 shadow-sm md:grid-cols-[1.4fr_0.6fr] md:items-center md:p-10">
+              <div>
+                <p className="text-sm font-bold uppercase tracking-[0.18em] text-blue-700">Suporte institucional PHANYX</p>
+                <h2 className="mt-3 text-3xl font-bold text-slate-950">Conte com nossa equipe sempre que precisar de orientação</h2>
+                <p className="mt-4 text-base leading-7 text-slate-600">
+                  Surgiu uma dúvida sobre matrículas, cursos, turmas, financeiro ou outra funcionalidade? Entre em contato com nossa equipe para solicitar ajuda com o sistema, durante os 60 dias gratuitos ou depois da contratação.
+                </p>
+                <p className="mt-3 text-sm text-slate-600">
+                  Para dúvidas de utilização, escreva para <a className="font-semibold text-blue-700 underline underline-offset-2 hover:text-blue-900" href="mailto:ajuda@phanyx.com.br">ajuda@phanyx.com.br</a>.
+                </p>
+              </div>
+              <div className="flex flex-col gap-3">
+                <a href="mailto:ajuda@phanyx.com.br?subject=Ajuda%20com%20a%20plataforma%20PHANYX" className="inline-flex items-center justify-center rounded-xl bg-blue-700 px-5 py-3 text-center text-sm font-bold text-white transition hover:bg-blue-800">
+                  Pedir ajuda por e-mail
+                </a>
+                <Link href="/suporte" className="inline-flex items-center justify-center rounded-xl border border-blue-200 bg-white px-5 py-3 text-center text-sm font-semibold text-blue-800 transition hover:bg-blue-50">
+                  Conhecer a Central de Suporte
+                </Link>
               </div>
             </div>
           </div>
