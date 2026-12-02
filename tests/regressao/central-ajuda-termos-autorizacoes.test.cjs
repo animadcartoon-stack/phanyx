@@ -37,6 +37,21 @@ test('o guia distingue rascunho, publicação, configuração e prévias sem pro
  assert(api.includes('!ultima.campos.length'));
  for(const locale of locales){const a=manualArticles(locale)[id];assert.equal(a.steps.length,33);assert.equal(a.reference.length,9);assert(a.steps.every(s=>s.length>40));}
 });
+test('o passo sobre período letivo orienta a escolha no seletor nos cinco idiomas', async () => {
+ const {manualArticles}=await load('manual.mjs');
+ const allPeriods={
+  'pt-br':'Todos os períodos letivos (sem filtro)',
+  'pt-pt':'Todos os períodos letivos (sem filtro)',
+  en:'All academic periods (no filter)',
+  es:'Todos los períodos lectivos (sin filtro)',
+  fr:'Toutes les périodes scolaires (sans filtre)',
+ };
+ for(const locale of locales){
+  const step=manualArticles(locale)[id].steps[23];
+  assert(step.includes(`**${allPeriods[locale]}**`),`${locale}: falta a opção sem filtro no passo 24`);
+  assert.doesNotMatch(step,/escolha uma sugestão|choose a suggestion|elige una sugerencia|choisissez une suggestion/i);
+ }
+});
 test('prints de termos são revisados, recortados e anotados no passo correto, com zoom e versões localizadas',async()=>{
  const sharp=require('sharp');const crypto=require('node:crypto');
  const {guideImages}=await load('guide-images.mjs');const {helpDocument}=await load('page.mjs');
