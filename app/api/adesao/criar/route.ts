@@ -1,5 +1,8 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import type { Prisma } from "@prisma/client";
+import { migracaoHabilitada } from "@/lib/migracao/asaas-automatico";
+import { hashConviteMigracao, validarConviteMigracao, valorPromocionalCentavos } from "@/lib/migracao/convite";
 import bcrypt from "bcryptjs";
 import { enviarEmailAcesso } from "@/lib/email";
 import {
@@ -297,12 +300,39 @@ if (formaPagamento === "CREDIT_CARD") {
   );
 }
 
-dadosCartao = cartaoPreparado.dados;
-
   dadosCartao = cartaoPreparado.dados;
 }
 
-const valor = getValorPlano(plano);
+    const token = body?.conviteMigracao;
+    let migracao: {
+      id: string;
+      hash: string;
+      proposta: NonNullable<ReturnType<typeof validarConviteMigracao>>;
+    } | null = null;
+    if (token !== undefined) {
+      if (!migracaoHabilitada()) {
+        return NextResponse.json({ error: "A adesão de migração está temporariamente indisponível." }, { status: 503 });
+      }
+      if (typeof token !== "string" || !/^[a-f0-9]{64}$/.test(token)) {
+        return NextResponse.json({ error: "Link de migração inválido." }, { status: 400 });
+      }
+      const hash = hashConviteMigracao(token);
+      const convite = await prisma.solicitacaoMigracaoPhanyx.findUnique({ where: { conviteHash: hash } });
+      const proposta = convite && validarConviteMigracao(convite, { cnpj: cpfCnpj, email, plano }, new Date());
+      if (!convite || !proposta) {
+        return NextResponse.json({ error: "O convite expirou, já foi usado ou os dados divergem da proposta aprovada." }, { status: 409 });
+      }
+      migracao = { id: convite.id, hash, proposta };
+    }
+
+    const politicaPlano = getPoliticaPlano(plano);
+    if (migracao?.proposta.plano === "ENTERPRISE") {
+      politicaPlano.polosInclusos = migracao.proposta.unidadesIncluidas;
+      politicaPlano.valorPorPoloExtra = migracao.proposta.unidadeExtraCentavos / 100;
+    }
+    const valor = migracao
+      ? valorPromocionalCentavos({ base: politicaPlano.valorBase * 100, alunos: 0, polos: 0 }, migracao.proposta) / 100
+      : getValorPlano(plano);
 
     const emailExistente = await prisma.user.findUnique({
       where: { email },
@@ -346,7 +376,7 @@ const valor = getValorPlano(plano);
       });
     }
 
-    const cliente = await criarClienteAsaas({
+    const criarCliente = () => criarClienteAsaas({
       name: nomeResponsavel,
       email,
       cpfCnpj,
@@ -359,28 +389,65 @@ const valor = getValorPlano(plano);
       notificationDisabled: trialDias > 0,
     });
 
-    if (!cliente?.id) {
-      throw new Error("Asaas não retornou o ID do cliente.");
+    let cliente = migracao ? null : await criarCliente();
+    if (!migracao && !cliente?.id) throw new Error("Asaas não retornou o ID do cliente.");
+    const dadosAdesao = {
+      nomeResponsavel, nomeInstituicao, email, telefone, cpfCnpj, plano, valor,
+      status: trialDias > 0 ? "PROCESSANDO_TESTE" : "PENDENTE",
+      pixCode: "",
+      asaasId: null,
+    };
+    const registrarAdesaoMigracao = async (proposta: NonNullable<typeof migracao>) =>
+      prisma.$transaction(async (tx) => {
+        const agora = new Date();
+        const tomada = await tx.solicitacaoMigracaoPhanyx.updateMany({
+          where: {
+            id: proposta.id,
+            status: "APROVADA",
+            conviteHash: proposta.hash,
+            conviteExpiraEm: { gt: agora },
+            conviteUsadoEm: null,
+            adesaoInstituicaoId: null,
+            assinaturaPhanyxId: null,
+          },
+          data: { conviteUsadoEm: agora },
+        });
+        if (tomada.count !== 1) return null;
+        const registro = await tx.adesaoInstituicao.create({ data: dadosAdesao });
+        await tx.solicitacaoMigracaoPhanyx.update({
+          where: { id: proposta.id },
+          data: { adesaoInstituicaoId: registro.id },
+        });
+        return registro;
+      });
+
+    const adesao = migracao
+      ? await registrarAdesaoMigracao(migracao)
+      : await prisma.adesaoInstituicao.create({ data: dadosAdesao });
+    if (!adesao) {
+      return NextResponse.json({ error: "O convite de migração já foi processado ou substituído." }, { status: 409 });
     }
 
-    const adesao = await prisma.adesaoInstituicao.create({
-      data: {
-        nomeResponsavel,
-        nomeInstituicao,
-        email,
-        telefone,
-        cpfCnpj,
-        plano,
-        valor,
-        status: trialDias > 0 ? "PROCESSANDO_TESTE" : "PENDENTE",
-        pixCode: "",
-        asaasId: null,
-      },
-    });
+    if (migracao) {
+      try {
+        cliente = await criarCliente();
+        if (!cliente?.id) throw new Error("Cliente não identificado no Asaas.");
+      } catch {
+        // Ainda não houve pedido de criação de assinatura. É possível repetir a adesão com o mesmo convite.
+        await prisma.$transaction([
+          prisma.adesaoInstituicao.update({ where: { id: adesao.id }, data: { status: "ERRO" } }),
+          prisma.solicitacaoMigracaoPhanyx.update({
+            where: { id: migracao.id, adesaoInstituicaoId: adesao.id },
+            data: { adesaoInstituicaoId: null, conviteUsadoEm: null },
+          }),
+        ]);
+        return NextResponse.json({ error: "Não foi possível cadastrar a instituição no Asaas. Tente novamente." }, { status: 503 });
+      }
+    }
+    if (!cliente?.id) throw new Error("Asaas não retornou o ID do cliente.");
 
     if (trialDias > 0) {
       try {
-        const politicaPlano = getPoliticaPlano(plano);
         const testeGratisInicioEm = new Date();
         const testeGratisFimEm = dataDaquiDias(trialDias);
         const primeiraCobrancaEm = testeGratisFimEm;
@@ -435,67 +502,92 @@ if (formaPagamento === "CREDIT_CARD") {
         const senhaTemporaria = gerarSenhaTemporaria();
         const senhaHash = await bcrypt.hash(senhaTemporaria, 10);
 
-        const instituicao = await prisma.instituicao.create({
-          data: {
-            nome: nomeInstituicao,
-            slug: slugFinal,
-            plano,
-            statusAssinatura: "TESTE_GRATIS",
-            isentaPagamento: false,
-            updatedAt: new Date(),
-          },
-        });
+        if (!assinatura?.id) throw new Error("Asaas não retornou a identificação da assinatura.");
+        if (migracao) {
+          await prisma.adesaoInstituicao.update({
+            where: { id: adesao.id },
+            data: { asaasId: assinatura.id },
+          });
+        }
 
-        const admin = await prisma.user.create({
-          data: {
-            nome: nomeResponsavel,
-            email,
-            senha: senhaHash,
-            role: "ADMIN",
-            precisaTrocarSenha: true,
-            instituicao: {
-              connect: { id: instituicao.id },
+        const clienteAsaasId = cliente.id;
+        const provisionar = async (tx: Prisma.TransactionClient) => {
+          const instituicao = await tx.instituicao.create({
+            data: {
+              nome: nomeInstituicao,
+              slug: slugFinal,
+              plano,
+              statusAssinatura: "TESTE_GRATIS",
+              isentaPagamento: false,
+              updatedAt: new Date(),
             },
-          },
-        });
+          });
 
-        const adesaoAtualizada = await prisma.adesaoInstituicao.update({
-          where: { id: adesao.id },
-          data: {
-            status: "TESTE_GRATIS",
-            asaasId: assinatura.id,
-            instituicaoId: instituicao.id,
-          },
-        });
+          const admin = await tx.user.create({
+            data: {
+              nome: nomeResponsavel,
+              email,
+              senha: senhaHash,
+              role: "ADMIN",
+              precisaTrocarSenha: true,
+              instituicao: {
+                connect: { id: instituicao.id },
+              },
+            },
+          });
 
-        const assinaturaPhanyx = await prisma.assinaturaPhanyx.create({
-          data: {
-            instituicaoId: instituicao.id,
-            adesaoInstituicaoId: adesao.id,
+          const adesaoAtualizada = await tx.adesaoInstituicao.update({
+            where: { id: adesao.id },
+            data: {
+              status: "TESTE_GRATIS",
+              asaasId: assinatura.id,
+              instituicaoId: instituicao.id,
+            },
+          });
 
-            plano,
-            status: "TESTE_GRATIS",
+          const assinaturaPhanyx = await tx.assinaturaPhanyx.create({
+            data: {
+              instituicaoId: instituicao.id,
+              adesaoInstituicaoId: adesao.id,
 
-            testeGratisInicioEm,
-            testeGratisFimEm,
-            primeiraCobrancaEm,
-            proximaCobrancaEm: primeiraCobrancaEm,
+              plano,
+              status: "TESTE_GRATIS",
 
-            asaasCustomerId: cliente.id,
-            asaasSubscriptionId: assinatura.id,
-            asaasBillingType: assinatura.billingType || formaPagamento,
-            asaasCycle: assinatura.cycle || "MONTHLY",
+              testeGratisInicioEm,
+              testeGratisFimEm,
+              primeiraCobrancaEm,
+              proximaCobrancaEm: primeiraCobrancaEm,
 
-            valorBase: politicaPlano.valorBase,
-            valorPorAluno: politicaPlano.valorPorAluno,
-            valorPorPoloExtra: politicaPlano.valorPorPoloExtra,
-            valorMensalAtual: valor,
+              asaasCustomerId: clienteAsaasId,
+              asaasSubscriptionId: assinatura.id,
+              asaasBillingType: assinatura.billingType || formaPagamento,
+              asaasCycle: assinatura.cycle || "MONTHLY",
 
-            alunosAtivosReferencia: 0,
-polosReferencia: 1,
-polosInclusosContrato: politicaPlano.polosInclusos,
-          },
-        });
+              valorBase: politicaPlano.valorBase,
+              valorPorAluno: politicaPlano.valorPorAluno,
+              valorPorPoloExtra: politicaPlano.valorPorPoloExtra,
+              valorMensalAtual: valor,
+
+              alunosAtivosReferencia: 0,
+              polosReferencia: 1,
+              polosInclusosContrato: politicaPlano.polosInclusos,
+            },
+          });
+
+          if (migracao) {
+            await tx.solicitacaoMigracaoPhanyx.update({
+              where: { id: migracao.id, adesaoInstituicaoId: adesao.id },
+              data: {
+                status: "ATIVA",
+                assinaturaPhanyxId: assinaturaPhanyx.id,
+                primeiraCobrancaEm,
+              },
+            });
+          }
+
+          return { instituicao, admin, adesaoAtualizada, assinaturaPhanyx };
+        };
+        const { instituicao, admin, adesaoAtualizada, assinaturaPhanyx } = await prisma.$transaction(provisionar);
 
         try {
           console.log("📧 ENVIANDO EMAIL DE ACESSO TRIAL:", {
@@ -558,7 +650,11 @@ polosInclusosContrato: politicaPlano.polosInclusos,
           },
         });
       } catch (err: any) {
-        console.error("🔥 ERRO AO CRIAR TESTE GRÁTIS PHANYX:", err);
+        if (migracao) {
+          console.error("Erro ao criar adesão de migração", { adesaoId: adesao.id, tipo: err instanceof Error ? err.name : "Erro" });
+        } else {
+          console.error("🔥 ERRO AO CRIAR TESTE GRÁTIS PHANYX:", err);
+        }
 
         await prisma.adesaoInstituicao.update({
           where: { id: adesao.id },
@@ -569,9 +665,9 @@ polosInclusosContrato: politicaPlano.polosInclusos,
 
         return NextResponse.json(
           {
-            error:
-              err?.message ||
-              "Erro ao iniciar teste grátis e assinatura futura no Asaas.",
+            error: migracao
+              ? "A adesão precisa de revisão da equipe PHANYX. Informe a referência " + adesao.id + " antes de tentar novamente."
+              : err?.message || "Erro ao iniciar teste grátis e assinatura futura no Asaas.",
           },
           { status: 500 }
         );

@@ -287,6 +287,14 @@ export default function HomePage() {
                     </ContatoEmailLink>
                   </div>
 
+                  <Link
+                    href="/planos#programa-migracao-phanyx"
+                    className="mt-5 flex w-full max-w-lg flex-col gap-1 rounded-2xl border border-sky-300/40 bg-sky-400/10 px-5 py-4 text-white transition hover:bg-sky-400/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-300"
+                  >
+                    <span className="text-sm font-bold text-sky-200">Quero migrar para a PHANYX →</span>
+                    <span className="text-sm">60 dias grátis + 70% de desconto por 12 mensalidades elegíveis.</span>
+                  </Link>
+
                   <div className="mt-5 rounded-3xl border border-white/10 bg-white/10 p-3 backdrop-blur sm:inline-flex sm:rounded-2xl sm:p-2">
                     <div className="grid grid-cols-1 gap-2 sm:flex sm:flex-wrap">
                       <a

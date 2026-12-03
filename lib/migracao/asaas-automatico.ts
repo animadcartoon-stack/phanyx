@@ -179,12 +179,24 @@ export async function executarPromocaoSandbox(id: string): Promise<Resultado> {
     const s = await prisma.solicitacaoMigracaoPhanyx.findUnique({
       where: { id },
       include: {
-        assinaturaPhanyx: true,
+        assinaturaPhanyx: {
+          include: { instituicao: { select: { isentaPagamento: true, ativo: true } } },
+        },
         ciclos: { select: { numeroCiclo: true, asaasPaymentId: true, valorPromocional: true } },
       },
     });
     if (!s || !s.assinaturaPhanyx) throw new Error("Vínculo com assinatura ausente.");
     const a = s.assinaturaPhanyx;
+    if (a.canceladaEm || a.status === "CANCELADA" || a.status === "CANCELADO") {
+      await prisma.solicitacaoMigracaoPhanyx.updateMany({
+        where: { id, sincronizacaoToken: token },
+        data: { status: "CANCELADA", ultimaSincronizacaoEm: new Date(), ultimoErroSincronizacao: null },
+      });
+      return { id, ok: true, executado: false, observacao: "ASSINATURA_CANCELADA", alteracoes: 0, problemas: [] };
+    }
+    if (a.instituicao?.isentaPagamento || a.instituicao?.ativo === false) {
+      throw new Error("Cobrança pausada para instituição isenta ou inativa.");
+    }
     if (s.assinaturaPhanyxId !== a.id || !s.aprovadaEm || !s.aprovadaPorId || !s.comprovanteChave) throw new Error("Promoção sem aprovação comprovada.");
     if (!a.asaasSubscriptionId || !a.asaasCustomerId || a.asaasCycle !== "MONTHLY") throw new Error("Assinatura Asaas inválida.");
     if (!itensValidos(s.itensElegiveis)) throw new Error("Itens elegíveis não definidos.");
@@ -232,6 +244,10 @@ export async function executarPromocaoSandbox(id: string): Promise<Resultado> {
     };
     const plano = planejarCobrancas(entrada);
     if (!plano.seguro) {
+      await prisma.solicitacaoMigracaoPhanyx.updateMany({
+        where: { id, sincronizacaoToken: token },
+        data: { ultimaSincronizacaoEm: new Date(), ultimoErroSincronizacao: plano.problemas.join(", ").slice(0, 450) },
+      });
       return { id, ok: false, executado: false, observacao: "CONCILIACAO_BLOQUEADA", alteracoes: 0, problemas: plano.problemas };
     }
     const proxima = plano.acoes.find(x => x.tipo === "AJUSTAR_PROXIMAS_COBRANCAS_ASSINATURA");

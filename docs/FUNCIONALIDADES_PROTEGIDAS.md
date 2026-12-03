@@ -47,3 +47,7 @@ Preservar o guia próprio nos cinco idiomas, o caminho Configurações → Termo
 ## Termos e autorizações — períodos letivos (02/12/2026)
 
 Preservar a opção de todos os períodos (valor nulo), o isolamento institucional, o filtro combinado de cursos e polos e as versões já publicadas. Os períodos anuais e semestrais são obtidos dos cadastros de turmas e períodos de matrícula/rematrícula, não das matrículas individuais. Uma seleção antiga indisponível deve ficar visível, sem ampliar a abrangência automaticamente.
+
+## Oferta de migração PHANYX
+
+A página inicial e Planos levam à oferta pública e ao canal comercial existente. O Master emite convite de adesão para uma proposta aprovada com CNPJ, e-mail, plano e componentes elegíveis. Preserve a adesão comum, Pix, boleto, cartão, os 60 dias gratuitos e o cálculo regular por alunos ativos e polos. A promoção aplica 70% aos componentes contratados nos ciclos 1 a 12 e o valor regular a partir do ciclo 13.
