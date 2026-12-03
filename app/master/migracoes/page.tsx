@@ -29,6 +29,8 @@ export default function MasterMigracoesPage() {
   const [decisao, setDecisao] = useState<Decisao | null>(null);
   const [motivo, setMotivo] = useState("");
   const [referencia, setReferencia] = useState("");
+  const [ativacao, setAtivacao] = useState<{id:string;nome:string}|null>(null);
+  const [elegiveis, setElegiveis] = useState({base:true,alunos:true,polos:false});
 
   async function atualizar() {
     setCarregando(true);
@@ -74,6 +76,22 @@ export default function MasterMigracoesPage() {
       setDecisao(null); setMotivo(""); setReferencia("");
       await atualizar();
     } catch (e) { setErro(e instanceof Error ? e.message : "Não foi possível registrar a decisão."); }
+    finally { setEnviando(false); }
+  }
+
+  async function ativarPromocao() {
+    if(!ativacao || enviando) return;
+    setEnviando(true); setErro(""); setFeedback("");
+    try {
+      const resp=await fetch(`/api/master/migracoes/${encodeURIComponent(ativacao.id)}/ativar`,{
+        method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({itensElegiveis:elegiveis}),
+      });
+      const data=await resp.json();
+      if(!resp.ok) throw new Error(data.error || "Não foi possível ativar a promoção.");
+      setFeedback("Benefício ativado; cobrança conciliada no ambiente financeiro autorizado.");
+      setAtivacao(null); await atualizar();
+    } catch(e) { setErro(e instanceof Error?e.message:"Falha na ativação da promoção."); }
     finally { setEnviando(false); }
   }
 
@@ -134,6 +152,7 @@ export default function MasterMigracoesPage() {
                   <div className="space-y-2 text-right">
                     <p className="font-semibold">{item.status}</p>
                     <p className="text-xs text-slate-500">{String(item.descontoPercentual)}% · {item.quantidadeMensalidades} parcelas</p>
+                    {item.status === "APROVADA" && <button type="button" className="rounded-lg border border-blue-500 px-3 py-2 text-sm font-semibold text-blue-700 dark:text-blue-300" onClick={()=>{setAtivacao({id:item.id,nome:item.nomeInstituicao});setElegiveis({base:true,alunos:true,polos:false});}}>Ativar promoção</button>}
                     {item.status === "PENDENTE" && <div className="flex gap-2">
                       <button type="button" className="rounded-lg border border-emerald-500 px-3 py-2 text-sm font-semibold text-emerald-700 dark:text-emerald-300" onClick={()=>{setDecisao({id:item.id,nome:item.nomeInstituicao,decisao:"APROVAR"});setReferencia(item.comprovanteChave || "");setMotivo("");}}>Analisar aprovação</button>
                       <button type="button" className="rounded-lg border border-red-400 px-3 py-2 text-sm font-semibold text-red-700 dark:text-red-300" onClick={()=>{setDecisao({id:item.id,nome:item.nomeInstituicao,decisao:"REPROVAR"});setReferencia(item.comprovanteChave || "");setMotivo("");}}>Analisar recusa</button>
@@ -145,6 +164,18 @@ export default function MasterMigracoesPage() {
           </div>
         )}
       </section>
+
+      {ativacao && <section className="mt-6 rounded-2xl border-2 border-blue-400 bg-white p-6 dark:bg-slate-900" aria-label="Ativação promocional">
+        <h2 className="text-xl font-bold">Ativar promoção na assinatura Asaas: {ativacao.nome}</h2>
+        <p className="mt-2 text-sm">Exige adesão existente com CNPJ e e-mail aprovados. Esta ação altera cobranças apenas se o ambiente financeiro estiver explicitamente autorizado.</p>
+        <div className="mt-4 grid gap-3 text-sm">
+          {(["base","alunos","polos"] as const).map((k)=><label key={k} className="flex items-center gap-2"><input type="checkbox" checked={elegiveis[k]} onChange={e=>setElegiveis(v=>({...v,[k]:e.target.checked}))}/>{k==="base"?"Mensalidade base":k==="alunos"?"Alunos ativos":"Unidades adicionais"}</label>)}
+        </div>
+        <div className="mt-4 flex gap-3">
+          <button type="button" disabled={enviando || !Object.values(elegiveis).some(Boolean)} className="rounded-xl bg-blue-700 px-5 py-3 font-bold text-white disabled:opacity-50" onClick={()=>void ativarPromocao()}>{enviando?"Conciliando...":"Confirmar ativação"}</button>
+          <button type="button" disabled={enviando} className="rounded-xl border px-5 py-3" onClick={()=>setAtivacao(null)}>Cancelar</button>
+        </div>
+      </section>}
 
       {decisao && <section className="mt-6 rounded-2xl border-2 border-blue-400 bg-white p-6 dark:bg-slate-900" aria-label="Confirmar decisão comercial">
         <h2 className="text-xl font-bold">{decisao.decisao === "APROVAR" ? "Revisar aprovação" : "Revisar recusa"}: {decisao.nome}</h2>

@@ -334,6 +334,12 @@ export async function recalcularAssinaturaPhanyx(
       valorMensalCalculado
     );
 
+  // O executor promocional é o único autorizado a atualizar o Asaas em promoção ATIVA.
+  const migracaoAtiva = await prisma.solicitacaoMigracaoPhanyx.findFirst({
+    where: { assinaturaPhanyxId: assinatura.id, status: "ATIVA" },
+    select: { id: true },
+  });
+
   let sincronizadoAsaas = false;
 
   const sincronizacaoSolicitada =
@@ -341,6 +347,7 @@ export async function recalcularAssinaturaPhanyx(
 
   const podeSincronizarAsaas =
     sincronizacaoSolicitada &&
+    !migracaoAtiva &&
     precisaAtualizarValor &&
     Boolean(
       assinatura.asaasSubscriptionId
@@ -399,7 +406,7 @@ export async function recalcularAssinaturaPhanyx(
         unidadesAtivas,
 
       valorMensalAtual:
-        valorMensalCalculado,
+        migracaoAtiva ? undefined : valorMensalCalculado,
 
       ultimoEventoAsaas:
         sincronizadoAsaas

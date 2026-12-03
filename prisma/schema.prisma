@@ -5146,6 +5146,10 @@ model SolicitacaoMigracaoPhanyx {
   conviteUsadoEm              DateTime?
   adesaoInstituicaoId         String?   @unique
   assinaturaPhanyxId          Int?      @unique
+  sincronizacaoToken          String?   @db.VarChar(80)
+  sincronizacaoBloqueadaAte  DateTime?
+  ultimaSincronizacaoEm       DateTime?
+  ultimoErroSincronizacao    String?   @db.Text
   createdAt                   DateTime  @default(now())
   updatedAt                   DateTime  @updatedAt
 
@@ -5155,6 +5159,7 @@ model SolicitacaoMigracaoPhanyx {
 
   @@index([cnpj, status])
   @@index([status, createdAt])
+  @@index([status, ultimaSincronizacaoEm])
 }
 
 model CicloPromocaoMigracaoPhanyx {
