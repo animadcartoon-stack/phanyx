@@ -6,6 +6,7 @@
 - [ ] Teste de navegação, permissões, isolamento institucional e fluxos diretamente relacionados.
 - [ ] Interface em desktop e celular, temas e cinco idiomas, quando afetados.
 - [ ] Site público: verificar os botões comerciais e de suporte em um navegador sem aplicativo de e-mail padrão, incluindo as opções de webmail e cópia.
+- [ ] Central de Ajuda — conferir se a finalidade precede o caminho em cada idioma. Em Termos e autorizações, abrir o exemplo A4, ampliar o recorte fictício de assinatura de contrato e conferir o link para Contratos.
 - [ ] Rodapé: abrir Política de Privacidade e Termos de Uso, verificar o conteúdo exibido e conferir o destinatário de cada página.
 - [ ] Editor: botão flutuante, prévia automática, rascunho, seleção e formatação, tabelas e assinatura.
 - [ ] Editor: limpar o fim de um modelo com uma folha vazia, conferir a prévia e usar Desfazer para restaurar as linhas removidas.

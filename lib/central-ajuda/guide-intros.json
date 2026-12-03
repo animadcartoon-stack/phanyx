@@ -1,0 +1,247 @@
+{
+  "guide-admin-termos-autorizacoes": {
+    "pt-br": "Prepare pedidos de autorização para alunos e responsáveis, como o uso de fotos da escola. Escreva o termo, defina as opções de resposta e revise a prévia.",
+    "pt-pt": "Prepare pedidos de autorização para alunos e encarregados de educação, como a utilização de fotografias da escola. Redija o termo, escolha as opções de resposta e reveja a pré-visualização.",
+    "en": "Prepare permission forms for students and guardians, such as permission to use school photos. Write the form, add response options, and review the preview.",
+    "es": "Prepara solicitudes de autorización para estudiantes y responsables, como el uso de fotos de la escuela. Escribe el documento, define las respuestas y revisa la vista previa.",
+    "fr": "Préparez les demandes d’autorisation destinées aux élèves et à leurs responsables, par exemple pour l’utilisation de photos de l’école. Rédigez le document, définissez les réponses et vérifiez l’aperçu."
+  },
+  "courses": {
+    "pt-br": "Cadastre o que sua escola oferece. Informe duração, carga horária e forma de oferta de cada curso para que a secretaria possa organizar turmas, matrículas e certificados a partir do mesmo cadastro.",
+    "pt-pt": "Cadastre o que sua escola oferece. Informe duração, carga horária e forma de oferta de cada curso para que a secretaria possa organizar turmas, matrículas e certificados a partir do mesmo cadastro.",
+    "en": "Record what your school offers. Set the length, teaching hours, and delivery format for each course so staff can organize classes, enrollments, and certificates using one record.",
+    "es": "Registra lo que ofrece tu escuela. Define la duración, la carga horaria y la modalidad de cada curso para que la secretaría pueda organizar grupos, matrículas y certificados a partir de un mismo registro.",
+    "fr": "Enregistrez les cours proposés par votre école. Indiquez leur durée, leur volume horaire et leur format pour que le secrétariat puisse gérer les groupes, les inscriptions et les certificats à partir d’une même fiche."
+  },
+  "classes": {
+    "pt-br": "Uma turma é um grupo de alunos que estuda em determinado horário e período. Cadastre esse grupo, escolha o curso e indique a unidade, o turno e o número de vagas para organizar as matrículas e o trabalho dos professores.",
+    "pt-pt": "Uma turma é um grupo de alunos que estuda em determinado horário e período. Cadastre esse grupo, escolha o curso e indique a unidade, o turno e o número de vagas para organizar as matrículas e o trabalho dos professores.",
+    "en": "A class is a group of students who study on a set schedule and during a particular term. Create the group and set its course, campus, shift, and capacity to organize enrollments and teaching.",
+    "es": "Un grupo reúne a estudiantes que estudian en un horario y período determinados. Crea el grupo y define el curso, la sede, el turno y las plazas para organizar las matrículas y el trabajo docente.",
+    "fr": "Un groupe de classe réunit des élèves pour un horaire et une période donnés. Créez le groupe et définissez le cours, le site, le créneau et la capacité pour organiser les inscriptions et l’enseignement."
+  },
+  "enrollment": {
+    "pt-br": "É na matrícula que a escola registra quem vai estudar, em qual curso e, quando aplicável, em qual turma ou disciplina. Esse vínculo ajuda a secretaria a acompanhar o aluno e a conferir o que foi contratado.",
+    "pt-pt": "É na matrícula que a escola registra quem vai estudar, em qual curso e, quando aplicável, em qual turma ou disciplina. Esse vínculo ajuda a secretaria a acompanhar o aluno e a conferir o que foi contratado.",
+    "en": "Enrollment records who will study, in which course, and in which class or subject where applicable. This record lets the school office track the student and check what they signed up for.",
+    "es": "La matrícula registra quién va a estudiar, en qué curso y, cuando corresponda, en qué grupo o asignatura. Este vínculo permite que la secretaría haga seguimiento del estudiante y compruebe lo contratado.",
+    "fr": "L’inscription indique qui va étudier, dans quel cours et, le cas échéant, dans quel groupe ou quelle matière. Ce dossier aide le secrétariat à suivre l’élève et à vérifier ce qui a été convenu."
+  },
+  "guide-admin-matriculas-modalidades": {
+    "pt-br": "Veja como a escola matricula alunos em diferentes formas de oferta. Use este guia para identificar, por exemplo, se é preciso escolher uma turma, selecionar disciplinas ou contratar um período de curso livre.",
+    "pt-pt": "Veja como a escola matricula alunos em diferentes formas de oferta. Use este guia para identificar, por exemplo, se é preciso escolher uma turma, selecionar disciplinas ou contratar um período de curso livre.",
+    "en": "See how to enroll students in different types of courses. Use this guide to check whether to choose a class, select subjects, or enroll for a period in a non-degree course.",
+    "es": "Consulta cómo matricular estudiantes en distintos tipos de cursos. Usa esta guía para saber si debes elegir un grupo, seleccionar asignaturas o contratar un período de un curso libre.",
+    "fr": "Découvrez comment inscrire des élèves selon le type de cours. Vérifiez s’il faut choisir un groupe, sélectionner des matières ou inscrire l’élève pour une période dans un cours non diplômant."
+  },
+  "guide-admin-combos": {
+    "pt-br": "Use combos para agrupar cursos que a instituição oferece em conjunto. Defina quais fazem parte do pacote para que a secretaria confira a composição da oferta quando fizer a matrícula.",
+    "pt-pt": "Use combos para agrupar cursos que a instituição oferece em conjunto. Defina quais fazem parte do pacote para que a secretaria confira a composição da oferta quando fizer a matrícula.",
+    "en": "Use bundles to group courses your institution offers together. Set which courses are included so the school office can check the offer when enrolling a student.",
+    "es": "Usa paquetes para agrupar cursos que la institución ofrece juntos. Define cuáles se incluyen para que la secretaría pueda comprobar el contenido de la oferta al matricular a un estudiante.",
+    "fr": "Regroupez les cours proposés ensemble dans une formule. Définissez les cours inclus pour que le secrétariat puisse vérifier le contenu de l’offre au moment de l’inscription."
+  },
+  "guide-class-schedules": {
+    "pt-br": "Defina em que dias e horários uma disciplina acontece para uma turma. Isso permite que a equipe prepare a agenda de aulas e consulte a organização de cada disciplina dentro do curso.",
+    "pt-pt": "Defina em que dias e horários uma disciplina acontece para uma turma. Isso permite que a equipe prepare a agenda de aulas e consulte a organização de cada disciplina dentro do curso.",
+    "en": "Set the days and times when a class meets for a subject. Staff can use these times to prepare the timetable and check how each subject fits into the course.",
+    "es": "Define qué días y a qué horas se imparte una asignatura para un grupo. Así, el equipo puede preparar el horario y consultar cómo se organiza cada asignatura dentro del curso.",
+    "fr": "Définissez les jours et horaires d’une matière pour un groupe. L’équipe peut ainsi préparer l’emploi du temps et vérifier l’organisation de chaque matière dans le cursus."
+  },
+  "guide-first-setup": {
+    "pt-br": "Se a instituição está começando a usar o PHANYX, registre primeiro os dados que a identificam. Eles servem de base para os documentos e relatórios que a equipe vai emitir.",
+    "pt-pt": "Se a instituição está começando a usar o PHANYX, registre primeiro os dados que a identificam. Eles servem de base para os documentos e relatórios que a equipe vai emitir.",
+    "en": "If your institution is new to PHANYX, start by recording the details that identify it. Staff use these details as the basis for documents and reports.",
+    "es": "Si tu institución recién empieza a usar PHANYX, registra primero sus datos de identificación. Son la base de los documentos e informes que emitirá el equipo.",
+    "fr": "Si votre établissement découvre PHANYX, commencez par enregistrer ses informations d’identification. Elles servent de base aux documents et rapports produits par l’équipe."
+  },
+  "guide-institution-signature": {
+    "pt-br": "Configure a assinatura da direção usada nos modelos de documentos da instituição. Isso ajuda a secretaria a preparar documentos com a identificação da pessoa responsável pela emissão.",
+    "pt-pt": "Configure a assinatura da direção usada nos modelos de documentos da instituição. Isso ajuda a secretaria a preparar documentos com a identificação da pessoa responsável pela emissão.",
+    "en": "Set up the director’s signature used in institution document templates. This helps the school office prepare documents that identify the person responsible for issuing them.",
+    "es": "Configura la firma de la dirección que se usa en las plantillas de documentos. Así, la secretaría puede preparar documentos que identifiquen a la persona responsable de emitirlos.",
+    "fr": "Configurez la signature de la direction dans les modèles de document de l’établissement. Le secrétariat peut ainsi préparer des documents qui identifient la personne responsable de leur émission."
+  },
+  "guide-institution-letterhead": {
+    "pt-br": "Defina como a identificação visual da instituição aparece no papel. Escolha um layout e confira a prévia para que os documentos tenham a apresentação que a escola deseja usar.",
+    "pt-pt": "Defina como a identificação visual da instituição aparece no papel. Escolha um layout e confira a prévia para que os documentos tenham a apresentação que a escola deseja usar.",
+    "en": "Set how your institution’s visual identity appears on paper. Choose a layout and review the preview to check that documents look the way your school wants.",
+    "es": "Define cómo aparece en el papel la identidad visual de la institución. Elige un diseño y comprueba la vista previa para verificar la presentación de los documentos.",
+    "fr": "Définissez la présentation de l’identité visuelle de l’établissement sur papier. Choisissez une mise en page et vérifiez l’aperçu pour obtenir la présentation souhaitée."
+  },
+  "guide-roles": {
+    "pt-br": "Cadastre as funções que existem em cada departamento, como atendente da secretaria ou coordenador. Assim, a instituição identifica o papel de cada funcionário ao organizar a equipe.",
+    "pt-pt": "Cadastre as funções que existem em cada departamento, como atendente da secretaria ou coordenador. Assim, a instituição identifica o papel de cada funcionário ao organizar a equipe.",
+    "en": "Record the roles within each department, such as school office assistant or coordinator. This gives the institution a clear way to identify each staff member’s responsibilities.",
+    "es": "Registra los cargos de cada departamento, como auxiliar de secretaría o coordinador. Así puedes identificar el papel de cada empleado al organizar el equipo.",
+    "fr": "Enregistrez les postes de chaque service, par exemple assistant de secrétariat ou coordinateur. Vous pouvez ainsi identifier le rôle de chaque membre du personnel dans l’organisation de l’équipe."
+  },
+  "guide-permissions": {
+    "pt-br": "Defina quais telas e ações as pessoas de um setor podem acessar. Isso ajuda a escola a liberar o necessário para cada equipe e a restringir ações reservadas a outras funções.",
+    "pt-pt": "Defina quais telas e ações as pessoas de um setor podem acessar. Isso ajuda a escola a liberar o necessário para cada equipe e a restringir ações reservadas a outras funções.",
+    "en": "Set which pages and actions a department’s staff can access. This helps the school give each team the access it needs and restrict actions reserved for other roles.",
+    "es": "Define a qué pantallas y acciones puede acceder el personal de un área. Así la escuela puede dar a cada equipo el acceso que necesita y restringir las acciones reservadas a otros cargos.",
+    "fr": "Définissez les pages et actions accessibles au personnel d’un service. L’école peut ainsi donner à chaque équipe les accès nécessaires et réserver certaines actions à d’autres fonctions."
+  },
+  "guide-admin-alunos": {
+    "pt-br": "Consulte os cadastros dos alunos e veja a situação deles, como matriculado ou cancelado. A lista ajuda a secretaria a encontrar a ficha certa e acompanhar quem já está vinculado a uma turma.",
+    "pt-pt": "Consulte os cadastros dos alunos e veja a situação deles, como matriculado ou cancelado. A lista ajuda a secretaria a encontrar a ficha certa e acompanhar quem já está vinculado a uma turma.",
+    "en": "Find student records and check their status, such as enrolled or canceled. The list helps the school office find the right record and see who is already assigned to a class.",
+    "es": "Consulta las fichas de los estudiantes y su estado, como matriculado o cancelado. La lista ayuda a la secretaría a encontrar la ficha correcta y ver quién ya pertenece a un grupo.",
+    "fr": "Consultez les dossiers des élèves et leur statut, par exemple inscrit ou annulé. La liste aide le secrétariat à retrouver le bon dossier et à voir quels élèves sont déjà rattachés à un groupe."
+  },
+  "guide-admin-alunos-novo": {
+    "pt-br": "Crie a ficha de quem ainda não está cadastrado. A identificação e os contatos reunidos aqui ajudam a secretaria a reconhecer a pessoa e usar os dados corretos ao fazer a matrícula.",
+    "pt-pt": "Crie a ficha de quem ainda não está cadastrado. A identificação e os contatos reunidos aqui ajudam a secretaria a reconhecer a pessoa e usar os dados corretos ao fazer a matrícula.",
+    "en": "Create a record for a student who is new to the system. Their identification and contact details help the school office find the right person and use the correct information for enrollment.",
+    "es": "Crea la ficha de un estudiante que todavía no esté registrado. Los datos de identificación y de contacto permiten que la secretaría reconozca a la persona y use la información correcta al matricularla.",
+    "fr": "Créez le dossier d’un élève encore absent du système. Ses coordonnées et informations d’identification aident le secrétariat à retrouver la bonne personne et à utiliser les bonnes données lors de l’inscription."
+  },
+  "guide-admin-documentos-gerados": {
+    "pt-br": "Encontre documentos que já foram emitidos, como uma declaração ou um comprovante. Isso ajuda a recuperar a via correta sem precisar montar o documento novamente.",
+    "pt-pt": "Encontre documentos que já foram emitidos, como uma declaração ou um comprovante. Isso ajuda a recuperar a via correta sem precisar montar o documento novamente.",
+    "en": "Find documents already issued, such as a statement or a receipt. This lets you retrieve the correct copy without preparing the document again.",
+    "es": "Encuentra documentos que ya se han emitido, como una declaración o un comprobante. Así puedes recuperar la copia correcta sin preparar de nuevo el documento.",
+    "fr": "Retrouvez les documents déjà émis, comme une attestation ou un justificatif. Vous pouvez ainsi récupérer le bon exemplaire sans préparer à nouveau le document."
+  },
+  "guide-admin-leads": {
+    "pt-br": "Registre pessoas interessadas na escola e acompanhe o atendimento de cada contato. Saber quem ficou responsável e o que já foi conversado ajuda a equipe a dar continuidade ao atendimento.",
+    "pt-pt": "Registre pessoas interessadas na escola e acompanhe o atendimento de cada contato. Saber quem ficou responsável e o que já foi conversado ajuda a equipe a dar continuidade ao atendimento.",
+    "en": "Record people interested in your school and track the follow-up for each contact. Knowing who is responsible and what has been discussed helps staff continue the conversation.",
+    "es": "Registra a las personas interesadas en la escuela y haz seguimiento de cada contacto. Saber quién es responsable y qué se ha hablado ayuda al equipo a continuar la atención.",
+    "fr": "Enregistrez les personnes intéressées par l’école et suivez chaque contact. Connaître la personne responsable et les échanges précédents aide l’équipe à assurer le suivi."
+  },
+  "guide-admin-comercial-captacao-submissoes": {
+    "pt-br": "Veja o que os interessados enviaram pelos formulários da escola. Use essa lista para conferir os dados recebidos e identificar o contato que precisa de atendimento.",
+    "pt-pt": "Veja o que os interessados enviaram pelos formulários da escola. Use essa lista para conferir os dados recebidos e identificar o contato que precisa de atendimento.",
+    "en": "See what prospective students sent through the school’s forms. Use the list to check incoming details and identify contacts that need a response.",
+    "es": "Consulta lo que enviaron las personas interesadas mediante los formularios de la escuela. Usa la lista para revisar los datos recibidos e identificar quién necesita respuesta.",
+    "fr": "Consultez les réponses envoyées dans les formulaires de l’école. La liste permet de vérifier les informations reçues et d’identifier les personnes qui attendent un retour."
+  },
+  "guide-admin-visitantes": {
+    "pt-br": "Consulte os registros de visitantes da instituição. A lista ajuda a localizar uma visita e a conferir as informações que a equipe registrou.",
+    "pt-pt": "Consulte os registros de visitantes da instituição. A lista ajuda a localizar uma visita e a conferir as informações que a equipe registrou.",
+    "en": "Look up visitor records for your institution. The list helps you find a visit and check the information staff recorded.",
+    "es": "Consulta los registros de visitantes de la institución. La lista ayuda a localizar una visita y comprobar lo que registró el equipo.",
+    "fr": "Consultez les registres de visiteurs de l’établissement. La liste vous aide à retrouver une visite et à vérifier les informations saisies par l’équipe."
+  },
+  "guide-admin": {
+    "pt-br": "O painel é o ponto de partida da equipe administrativa. Use-o para se orientar e abrir a área em que precisa trabalhar, como cadastros acadêmicos ou financeiro.",
+    "pt-pt": "O painel é o ponto de partida da equipe administrativa. Use-o para se orientar e abrir a área em que precisa trabalhar, como cadastros acadêmicos ou financeiro.",
+    "en": "The dashboard is the starting point for administrative staff. Use it to find the area where you need to work, such as academic records or finance.",
+    "es": "El panel es el punto de partida del equipo administrativo. Úsalo para encontrar el área donde necesitas trabajar, como registros académicos o finanzas.",
+    "fr": "Le tableau de bord est le point de départ de l’équipe administrative. Il permet de retrouver l’espace de travail voulu, comme les dossiers scolaires ou les finances."
+  },
+  "guide-aluno-notas": {
+    "pt-br": "Veja as notas disponíveis no seu perfil. Elas ajudam a identificar em quais disciplinas você está avançando e quais conteúdos merecem mais atenção.",
+    "pt-pt": "Veja as notas disponíveis no seu perfil. Elas ajudam a identificar em quais disciplinas você está avançando e quais conteúdos merecem mais atenção.",
+    "en": "Check the grades available in your profile. They help you see where you are making progress and which subjects need more attention.",
+    "es": "Consulta las calificaciones disponibles en tu perfil. Te ayudan a ver en qué asignaturas avanzas y qué contenidos necesitan más atención.",
+    "fr": "Consultez les notes disponibles dans votre profil. Elles vous aident à voir dans quelles matières vous progressez et lesquelles demandent davantage d’attention."
+  },
+  "guide-aluno-historico": {
+    "pt-br": "Consulte seu percurso na instituição e os registros acadêmicos disponíveis no seu perfil. Isso ajuda a conferir o que já consta no sistema ao longo do curso.",
+    "pt-pt": "Consulte seu percurso na instituição e os registros acadêmicos disponíveis no seu perfil. Isso ajuda a conferir o que já consta no sistema ao longo do curso.",
+    "en": "Review your time at the institution and the academic records available in your profile. This helps you check what has been recorded during your course.",
+    "es": "Consulta tu recorrido en la institución y los registros académicos disponibles en tu perfil. Así puedes verificar qué consta en el sistema a lo largo del curso.",
+    "fr": "Consultez votre parcours dans l’établissement et les dossiers scolaires disponibles dans votre profil. Vous pouvez ainsi vérifier les informations enregistrées pendant votre cursus."
+  },
+  "guide-aluno-desenvolvimento": {
+    "pt-br": "Veja os registros de desenvolvimento que a instituição publicou para você. Use-os para entender os avanços observados e retomar as orientações da escola.",
+    "pt-pt": "Veja os registros de desenvolvimento que a instituição publicou para você. Use-os para entender os avanços observados e retomar as orientações da escola.",
+    "en": "See the development records your institution has published for you. Use them to understand the progress staff have noted and revisit the school’s guidance.",
+    "es": "Consulta los registros de desarrollo que la institución publicó para ti. Te permiten entender los avances observados y volver a leer las orientaciones de la escuela.",
+    "fr": "Consultez les observations de développement publiées pour vous par l’établissement. Elles vous permettent de comprendre les progrès relevés et de relire les conseils de l’école."
+  },
+  "guide-admin-financeiro-boletos-ibe": {
+    "pt-br": "Consulte e acompanhe as cobranças da área Boletos IBE. Use esta tela para localizar o boleto de uma mensalidade e conferir emissão, vencimento e pagamento.",
+    "pt-pt": "Consulte e acompanhe as cobranças da área Boletos IBE. Use esta tela para localizar o boleto de uma mensalidade e conferir emissão, vencimento e pagamento.",
+    "en": "Find and track charges in the IBE payment slips area. Use it to locate a tuition payment slip and check when it was issued, when it is due, and whether it was paid.",
+    "es": "Consulta y sigue los cobros en el área Boletos IBE. Localiza el comprobante de una mensualidad y verifica su emisión, vencimiento y pago.",
+    "fr": "Consultez et suivez les paiements dans l’espace Boletos IBE. Retrouvez le bordereau d’une mensualité et vérifiez son émission, son échéance et son paiement."
+  },
+  "guide-admin-rh-documentos-gerar": {
+    "pt-br": "Prepare um documento de RH a partir de um modelo ou de um texto no editor. Os dados do funcionário ajudam a criar o documento para a pessoa certa e reduzir o preenchimento repetido.",
+    "pt-pt": "Prepare um documento de RH a partir de um modelo ou de um texto no editor. Os dados do funcionário ajudam a criar o documento para a pessoa certa e reduzir o preenchimento repetido.",
+    "en": "Prepare an HR document from a template or write it in the editor. Employee details let you create it for the right person and reduce repeated data entry.",
+    "es": "Prepara un documento de RR. HH. desde una plantilla o en el editor. Los datos del empleado permiten crearlo para la persona correcta y evitar escribir la misma información varias veces.",
+    "fr": "Préparez un document RH à partir d’un modèle ou dans l’éditeur. Les données du salarié permettent de choisir la bonne personne et d’éviter les saisies répétées."
+  },
+  "guide-commission-plan": {
+    "pt-br": "Defina como a comissão será calculada para uma equipe ou vendedor. Ao escolher a vigência e as regras do plano, a escola deixa claro quais vendas entram no cálculo.",
+    "pt-pt": "Defina como a comissão será calculada para uma equipe ou vendedor. Ao escolher a vigência e as regras do plano, a escola deixa claro quais vendas entram no cálculo.",
+    "en": "Set how commission is calculated for a team or salesperson. By defining the plan dates and rules, the school makes clear which sales count toward commission.",
+    "es": "Define cómo se calcula la comisión de un equipo o vendedor. Al indicar la vigencia y las reglas del plan, la escuela deja claro qué ventas se incluyen en el cálculo.",
+    "fr": "Définissez le calcul de la commission d’une équipe ou d’un commercial. Les dates et règles du plan indiquent quelles ventes entrent dans le calcul."
+  },
+  "guide-professor-turmas-avulsas": {
+    "pt-br": "Encontre as turmas cujos encontros têm horários avulsos. Escolha a turma e a data do encontro para registrar a presença na aula em que ela realmente ocorreu.",
+    "pt-pt": "Encontre as turmas cujos encontros têm horários avulsos. Escolha a turma e a data do encontro para registrar a presença na aula em que ela realmente ocorreu.",
+    "en": "Find classes whose meetings are scheduled individually. Choose the class and meeting date to record attendance for the lesson that actually took place.",
+    "es": "Encuentra los grupos con encuentros en horarios puntuales. Elige el grupo y la fecha del encuentro para registrar la asistencia de la clase que se realizó.",
+    "fr": "Retrouvez les groupes dont les séances sont planifiées individuellement. Sélectionnez le groupe et la date pour enregistrer les présences à la séance qui a eu lieu."
+  },
+  "guide-professor-turmas-optativas-avulsas": {
+    "pt-br": "Consulte as turmas de atividades optativas que têm encontros avulsos. Localize o encontro certo para acompanhar os participantes e registrar a presença da atividade.",
+    "pt-pt": "Consulte as turmas de atividades optativas que têm encontros avulsos. Localize o encontro certo para acompanhar os participantes e registrar a presença da atividade.",
+    "en": "Find elective activity groups whose meetings are scheduled individually. Open the correct meeting to see the participants and record attendance.",
+    "es": "Consulta los grupos de actividades optativas con encuentros puntuales. Abre el encuentro correcto para ver quién participa y registrar la asistencia de la actividad.",
+    "fr": "Consultez les groupes d’activités facultatives dont les séances sont planifiées individuellement. Ouvrez la séance voulue pour voir les participants et enregistrer les présences."
+  },
+  "guide-professor-planejamento": {
+    "pt-br": "Antes da aula, registre o que pretende ensinar, de que forma e como vai verificar a aprendizagem. Assim, a coordenação consegue revisar o planejamento e enviar orientações quando necessário.",
+    "pt-pt": "Antes da aula, registre o que pretende ensinar, de que forma e como vai verificar a aprendizagem. Assim, a coordenação consegue revisar o planejamento e enviar orientações quando necessário.",
+    "en": "Before class, record what you intend to teach, how you will teach it, and how you will check learning. The academic team can review the plan and send feedback when needed.",
+    "es": "Antes de la clase, registra qué enseñarás, cómo lo harás y cómo comprobarás el aprendizaje. Así, la coordinación puede revisar la planificación y enviar orientaciones si hace falta.",
+    "fr": "Avant le cours, notez ce que vous prévoyez d’enseigner, votre méthode et la façon de vérifier les acquis. La coordination peut ainsi examiner le plan et faire un retour si nécessaire."
+  },
+  "guide-professor-relatorios": {
+    "pt-br": "Depois da aula, registre o que foi trabalhado e como a atividade ocorreu. O relatório ajuda a coordenação a acompanhar o que de fato aconteceu e a orientar os próximos encontros.",
+    "pt-pt": "Depois da aula, registre o que foi trabalhado e como a atividade ocorreu. O relatório ajuda a coordenação a acompanhar o que de fato aconteceu e a orientar os próximos encontros.",
+    "en": "After class, record what you covered and how the lesson went. The report helps the academic team follow what happened and offer guidance for upcoming lessons.",
+    "es": "Después de la clase, registra los contenidos trabajados y cómo se desarrolló la actividad. El informe ayuda a la coordinación a seguir lo ocurrido y orientar los próximos encuentros.",
+    "fr": "Après le cours, notez les contenus abordés et le déroulement de l’activité. Le rapport aide la coordination à suivre ce qui s’est passé et à orienter les prochaines séances."
+  },
+  "guide-external-transport-providers": {
+    "pt-br": "Cadastre as empresas ou pessoas que prestam o serviço de transporte. Isso ajuda a equipe a identificar quem vai atender a atividade antes de vincular veículos e condutores.",
+    "pt-pt": "Cadastre as empresas ou pessoas que prestam o serviço de transporte. Isso ajuda a equipe a identificar quem vai atender a atividade antes de vincular veículos e condutores.",
+    "en": "Record the companies or people providing transport. Staff can use these records to identify the provider before assigning vehicles and drivers.",
+    "es": "Registra las empresas o personas que prestan el transporte. Así el equipo puede identificar quién prestará el servicio antes de vincular vehículos y conductores.",
+    "fr": "Enregistrez les entreprises ou personnes qui assurent le transport. L’équipe peut ainsi identifier le prestataire avant d’associer les véhicules et les conducteurs."
+  },
+  "guide-external-transport-vehicles": {
+    "pt-br": "Cadastre os veículos disponíveis para o transporte da atividade. Identificar o veículo antes de atribuí-lo ao trajeto ajuda a equipe a conferir qual foi escolhido para cada trecho.",
+    "pt-pt": "Cadastre os veículos disponíveis para o transporte da atividade. Identificar o veículo antes de atribuí-lo ao trajeto ajuda a equipe a conferir qual foi escolhido para cada trecho.",
+    "en": "Record vehicles available for the activity. Identifying them before assigning them to routes helps staff check which vehicle is scheduled for each leg.",
+    "es": "Registra los vehículos disponibles para la actividad. Identificarlos antes de asignar cada trayecto ayuda al equipo a comprobar qué vehículo se eligió para cada tramo.",
+    "fr": "Enregistrez les véhicules disponibles pour l’activité. Les identifier avant de les affecter à un trajet aide l’équipe à vérifier le véhicule prévu pour chaque étape."
+  },
+  "guide-external-transport-drivers": {
+    "pt-br": "Cadastre os condutores e associe-os aos trechos em que vão atuar. Assim, a organização sabe quem é responsável por dirigir em cada parte do percurso.",
+    "pt-pt": "Cadastre os condutores e associe-os aos trechos em que vão atuar. Assim, a organização sabe quem é responsável por dirigir em cada parte do percurso.",
+    "en": "Record the drivers and assign them to the legs they will cover. The organizers can then see who is responsible for driving each part of the route.",
+    "es": "Registra a los conductores y asígnalos a los tramos correspondientes. Así, la organización sabe quién conducirá en cada parte del recorrido.",
+    "fr": "Enregistrez les conducteurs et associez-les aux étapes qu’ils effectueront. L’équipe sait ainsi qui conduit sur chaque partie du parcours."
+  },
+  "guide-external-boarding": {
+    "pt-br": "Abra o embarque para conferir os participantes que estão entrando no veículo. O registro ajuda a equipe a saber quem já embarcou antes da saída.",
+    "pt-pt": "Abra o embarque para conferir os participantes que estão entrando no veículo. O registro ajuda a equipe a saber quem já embarcou antes da saída.",
+    "en": "Start boarding to check participants as they enter the vehicle. The record helps staff see who has boarded before departure.",
+    "es": "Inicia el embarque para comprobar quién sube al vehículo. El registro ayuda al equipo a saber quién ya embarcó antes de salir.",
+    "fr": "Démarrez l’embarquement pour vérifier quels participants montent dans le véhicule. Le registre aide l’équipe à voir qui est déjà à bord avant le départ."
+  },
+  "guide-external-emergency": {
+    "pt-br": "Planeje como a equipe vai agir se houver um incidente na atividade. Registre as orientações e os responsáveis para que todos saibam a quem recorrer e o que fazer.",
+    "pt-pt": "Planeje como a equipe vai agir se houver um incidente na atividade. Registre as orientações e os responsáveis para que todos saibam a quem recorrer e o que fazer.",
+    "en": "Plan how staff will respond to an incident during the activity. Record instructions and responsibilities so the team knows whom to contact and what to do.",
+    "es": "Planifica cómo actuará el equipo si ocurre un incidente durante la actividad. Registra las instrucciones y los responsables para que todos sepan a quién acudir y qué hacer.",
+    "fr": "Prévoyez la réaction de l’équipe en cas d’incident pendant l’activité. Consignez les consignes et les responsables pour que chacun sache qui contacter et quoi faire."
+  },
+  "guide-external-checkpoints": {
+    "pt-br": "Cadastre pontos de verificação do percurso, como saída, chegada e desembarque. Eles ajudam a equipe a acompanhar as etapas da atividade e conferir os momentos previstos.",
+    "pt-pt": "Cadastre pontos de verificação do percurso, como saída, chegada e desembarque. Eles ajudam a equipe a acompanhar as etapas da atividade e conferir os momentos previstos.",
+    "en": "Set checkpoints along the route, such as departure, arrival, and getting off the vehicle. They help staff track the activity and check its planned stages.",
+    "es": "Registra puntos de control del recorrido, como salida, llegada y desembarque. Ayudan al equipo a seguir la actividad y comprobar las etapas previstas.",
+    "fr": "Enregistrez des points de contrôle, comme le départ, l’arrivée et le débarquement. Ils permettent à l’équipe de suivre l’activité et de vérifier les étapes prévues."
+  }
+}
