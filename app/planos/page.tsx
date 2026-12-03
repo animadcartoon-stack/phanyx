@@ -363,6 +363,7 @@ const custoAlunoProfissional = totalProfissional / alunosSimulacao;
 const custoAlunoEnterprise = totalEnterprise / alunosSimulacao;
 
 useEffect(() => {
+  if (window.location.hash) return;
   const timer = setTimeout(() => {
     const alvo = document.getElementById("calculadora-planos");
     if (alvo) {
@@ -415,6 +416,13 @@ useEffect(() => {
   >
     Falar com especialista
   </ContatoEmailLink>
+
+  <a
+    href="#programa-migracao-phanyx"
+    className="inline-flex items-center justify-center rounded-2xl border border-sky-300/40 bg-sky-400/15 px-6 py-3 text-sm font-bold text-sky-100 transition hover:bg-sky-400/25"
+  >
+    Quero migrar para a PHANYX
+  </a>
 </div>
 
               <div className="mt-12 grid gap-4 text-left sm:grid-cols-2 xl:grid-cols-4">
@@ -523,7 +531,6 @@ useEffect(() => {
           </div>
         </section>
 
-        {/* Oferta especial: somente comunicação comercial; NÃO altera o faturamento automático. */}
         <section id="programa-migracao-phanyx" className="scroll-mt-24 border-y border-blue-200 bg-blue-50/70">
           <div className="mx-auto max-w-7xl px-6 py-16 md:px-10 lg:px-12">
             <div className="overflow-hidden rounded-[30px] bg-gradient-to-br from-slate-950 via-blue-950 to-slate-900 p-7 text-white shadow-xl md:p-10">
@@ -548,7 +555,7 @@ useEffect(() => {
                   <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-7 text-blue-100">
                     <li>Informe o nome da instituição e qual sistema de gestão educacional utiliza atualmente.</li>
                     <li>Nossa equipe orientará como comprovar a utilização do sistema anterior, sem solicitar senhas ou dados de alunos.</li>
-                    <li>Após análise e aprovação, você receberá a proposta com as condições e os valores da migração.</li>
+                    <li>Após a aprovação, você receberá a proposta e as instruções para aderir com os valores contratados.</li>
                   </ol>
                 </div>
                 <div className="rounded-2xl border border-white/15 bg-white/10 p-5">
@@ -560,7 +567,7 @@ useEffect(() => {
                     Solicitar oferta de migração
                   </ContatoEmailLink>
                   <p className="mt-4 text-xs leading-6 text-blue-100">
-                    Oferta exclusiva para instituições que já utilizam outro sistema e tenham a migração validada. A aprovação não é automática. O desconto vale para as mensalidades e os itens elegíveis definidos na proposta comercial. Após as 12 mensalidades promocionais, aplicam-se as condições regulares contratadas.
+                    Oferta exclusiva para instituições que já utilizam outro sistema e tenham a migração validada. A aprovação não é automática. O desconto vale para as mensalidades e os itens elegíveis definidos na proposta comercial. A partir da 13ª mensalidade, vale o preço regular do plano, com os alunos ativos e os polos excedentes previstos no contrato.
                   </p>
                 </div>
               </div>

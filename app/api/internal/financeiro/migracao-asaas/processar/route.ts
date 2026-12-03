@@ -26,7 +26,9 @@ export async function GET(req: Request) {
     // A seleção diária é determinística; erros são retornados para monitoramento.
     const registros = await prisma.solicitacaoMigracaoPhanyx.findMany({
       where: { status: "ATIVA" },
-      select: { id: true }, orderBy: { ultimaSincronizacaoEm: "asc" }, take: 5,
+      select: { id: true },
+      orderBy: [{ ultimaSincronizacaoEm: { sort: "asc", nulls: "first" } }, { id: "asc" }],
+      take: 5,
     });
     const resultados = [];
     for (const item of registros) {

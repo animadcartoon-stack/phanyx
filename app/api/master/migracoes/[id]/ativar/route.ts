@@ -43,9 +43,9 @@ export async function POST(req: Request, { params }: { params: { id: string } })
     });
     if (concorrente) return responder({ error: "Assinatura já vinculada a outra promoção." }, 409);
     const alteracao = await prisma.solicitacaoMigracaoPhanyx.updateMany({
-      where: { id: s.id, status: "APROVADA", assinaturaPhanyxId: null },
+      where: { id: s.id, status: "APROVADA", assinaturaPhanyxId: null, adesaoInstituicaoId: null, conviteUsadoEm: null },
       data: {
-        status: "ATIVA", assinaturaPhanyxId: assinatura.id,
+        status: "ATIVA", assinaturaPhanyxId: assinatura.id, conviteHash: null, conviteExpiraEm: null,
         adesaoInstituicaoId: adesao.id, primeiraCobrancaEm: primeiro,
         itensElegiveis: { base: elegiveis.base as boolean, alunos: elegiveis.alunos as boolean, polos: elegiveis.polos as boolean },
       },

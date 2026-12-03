@@ -714,6 +714,13 @@ async function iniciarAcessoDeSuporte() {
             >
               Atualizar painel
             </button>
+
+            <Link
+              href="/master/migracoes"
+              className="rounded-2xl border border-cyan-600 bg-slate-950 px-4 py-2 text-sm font-semibold text-cyan-200 transition hover:bg-slate-800"
+            >
+              Solicitações de migração
+            </Link>
           </div>
         </section>
 

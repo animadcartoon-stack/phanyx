@@ -55,6 +55,8 @@ function AdesaoContent() {
   const [formaPagamento, setFormaPagamento] =
     useState<FormaPagamento>("CREDIT_CARD");
 
+  const [conviteMigracao, setConviteMigracao] = useState<string | null>(null);
+  const [leuConvite, setLeuConvite] = useState(false);
   const [loading, setLoading] = useState(false);
   const [erro, setErro] = useState("");
   const [adesaoId, setAdesaoId] = useState<string | null>(null);
@@ -71,6 +73,12 @@ function AdesaoContent() {
   cepTitular: "",
   numeroEnderecoTitular: "",
 });
+
+  useEffect(() => {
+    const fragmento = new URLSearchParams(window.location.hash.slice(1));
+    setConviteMigracao(fragmento.get("migracao"));
+    setLeuConvite(true);
+  }, []);
 
   useEffect(() => {
     setAdesaoId(null);
@@ -126,6 +134,7 @@ function AdesaoContent() {
   plano,
   formaPagamento,
   trialDias,
+  conviteMigracao: conviteMigracao ?? undefined,
   cartao:
     formaPagamento === "CREDIT_CARD"
       ? cartao
@@ -268,9 +277,15 @@ function AdesaoContent() {
             <p className="mt-2 text-sm text-slate-400">
               Plano selecionado:{" "}
               <strong className="text-white">{plano}</strong> • {trialDias}{" "}
-              dias grátis. Depois: {getValorPlano(plano)} / mês + cobrança por
-              aluno ativo e polos adicionais.
+              dias grátis.
+              {conviteMigracao === null && ` Depois: ${getValorPlano(plano)} / mês + cobrança por aluno ativo e polos adicionais.`}
             </p>
+
+            {conviteMigracao !== null && (
+              <p className="mt-4 rounded-xl border border-sky-400/40 bg-sky-500/10 p-4 text-sm text-sky-100">
+                Adesão por convite de migração. Após os 60 dias grátis, o Asaas aplica 70% de desconto aos itens elegíveis das 12 primeiras mensalidades. A partir da 13ª vale o preço regular conforme a proposta, os alunos ativos e os polos excedentes. Informe o CNPJ e o e-mail da instituição aprovados.
+              </p>
+            )}
 
             <div className="mt-8 grid gap-4">
               <input
@@ -305,7 +320,7 @@ function AdesaoContent() {
               <input
                 value={cpfCnpj}
                 onChange={(e) => setCpfCnpj(e.target.value)}
-                placeholder="CPF ou CNPJ"
+                placeholder={conviteMigracao === null ? "CPF ou CNPJ" : "CNPJ aprovado"}
                 className="rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-white outline-none focus:border-blue-500"
               />
 
@@ -326,9 +341,9 @@ function AdesaoContent() {
                 </p>
 
                 <div className="mt-4 rounded-2xl border border-amber-400/30 bg-amber-400/10 p-4 text-sm leading-6 text-amber-100">
-                  <strong>Atenção:</strong> o valor exibido no ambiente seguro de pagamento corresponde à mensalidade base do plano. Antes da
-                  primeira cobrança, o PHANYX deverá recalcular o valor conforme
-                  alunos ativos e polos cadastrados.
+                  {conviteMigracao !== null
+                    ? "A assinatura é cadastrada com os valores promocionais da proposta. O cálculo mensal acompanha os alunos ativos e os polos excedentes."
+                    : "O valor exibido no ambiente de pagamento corresponde à mensalidade base do plano. Antes da primeira cobrança, o PHANYX recalcula o valor conforme os alunos ativos e polos cadastrados."}
                 </div>
 
                 <div className="mt-5 grid gap-3">
@@ -523,7 +538,7 @@ A primeira cobrança só ocorrerá após os 60 dias gratuitos.
             <button
               type="button"
               onClick={criarAdesao}
-              disabled={loading}
+              disabled={loading || !leuConvite}
               className="mt-8 w-full rounded-2xl bg-blue-600 px-6 py-4 text-sm font-semibold text-white transition hover:bg-blue-500 disabled:opacity-60"
             >
               {loading
@@ -565,10 +580,9 @@ A primeira cobrança só ocorrerá após os 60 dias gratuitos.
                 </p>
 
                 <p className="mt-3 text-sm leading-6 text-slate-300">
-                  Depois dos {trialDias} dias gratuitos, se a instituição não
-                  cancelar antes da primeira cobrança, será cobrada a
-                  mensalidade do plano escolhido. O valor poderá incluir{" "}
-                  {getDetalhePlano(plano)}.
+                  {conviteMigracao !== null
+                    ? "O Asaas cobra as 12 mensalidades promocionais após o período gratuito. A partir da 13ª, o preço volta automaticamente ao valor regular do plano."
+                    : `Depois dos ${trialDias} dias gratuitos, se a instituição não cancelar antes da primeira cobrança, será cobrada a mensalidade do plano escolhido. O valor poderá incluir ${getDetalhePlano(plano)}.`}
                 </p>
               </div>
 

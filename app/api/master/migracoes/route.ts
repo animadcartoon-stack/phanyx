@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getUserFromToken } from "@/lib/server-auth";
+import { migracaoHabilitada } from "@/lib/migracao/asaas-automatico";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -51,11 +52,13 @@ export async function GET(req: Request) {
         motivoDecisao: true, aprovadaEm: true, aprovadaPorId: true,
         descontoPercentual: true, quantidadeMensalidades: true,
         assinaturaPhanyxId: true, createdAt: true,
+        adesaoInstituicaoId: true, conviteExpiraEm: true, conviteUsadoEm: true,
+        ultimaSincronizacaoEm: true, ultimoErroSincronizacao: true,
       },
       orderBy: { createdAt: "desc" },
       take: 100,
     });
-    return responder({ registros });
+    return responder({ registros, automacaoHabilitada: migracaoHabilitada() });
   } catch (error) {
     console.error("Erro ao consultar solicitações de migração:", error instanceof Error ? error.name : "Falha desconhecida");
     return responder({ error: "Não foi possível consultar as solicitações." }, 500);

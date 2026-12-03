@@ -95,3 +95,10 @@ A captura automática do navegador retornou imagens incorretas e não foi usada.
 - [ ] Confirmar todos os períodos (nulo), filtros de curso/polo, ausência de duplicados e rejeição de período não disponível na API.
 - [ ] Reabrir termo com período antigo indisponível; conferir aviso e exigir escolha explícita antes de nova versão, sem modificar versões publicadas.
 - [ ] Conferir cinco idiomas, temas, celular, regressão completa, TypeScript, lint e Preview antes do merge.
+
+## Oferta de migração PHANYX
+
+- [ ] Abrir o link da página inicial e o atalho de Planos e conferir o foco visual na oferta.
+- [ ] Validar aprovação, vínculo por CNPJ/e-mail/plano, expiração e reaproveitamento do convite em testes com dados fictícios e API Asaas simulada localmente.
+- [ ] Conferir a criação da assinatura mensal com valor inicial promocional, primeiro vencimento após os 60 dias e a transição da 12ª para a 13ª mensalidade com alunos e polos.
+- [ ] Conferir migrations, ambiente de produção, execução agendada e limites da integração de cartão antes de habilitar convites reais.
