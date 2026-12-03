@@ -1,13 +1,13 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getUserFromToken } from "@/lib/server-auth";
-import { executarPromocaoSandbox, sandboxHabilitado } from "@/lib/migracao/asaas-automatico";
+import { executarPromocaoMigracao, migracaoHabilitada, modoExecucaoMigracao } from "@/lib/migracao/asaas-automatico";
 
 export const dynamic = "force-dynamic";
 const responder = (dados: unknown, status = 200) => NextResponse.json(dados, { status, headers: { "Cache-Control": "no-store" } });
 
 export async function POST(req: Request, { params }: { params: { id: string } }) {
-  if (!sandboxHabilitado()) return responder({ error: "Ativação disponível exclusivamente no Asaas Sandbox e em banco de homologação." }, 403);
+  if (!migracaoHabilitada()) return responder({ error: "Automação desativada. Requer autorização explícita do ambiente financeiro." }, 403);
   const sessao = await getUserFromToken();
   if (!sessao || sessao.impersonacao) return responder({ error: "Master não autenticado." }, 401);
   const master = await prisma.user.findUnique({ where: { id: sessao.id }, select: { ativo: true, isMasterAdmin: true } });
@@ -52,9 +52,9 @@ export async function POST(req: Request, { params }: { params: { id: string } })
     });
     if (alteracao.count !== 1) return responder({ error: "Promoção alterada simultaneamente." }, 409);
     // Primeira conciliação antes de responder: evita deixar a assinatura no valor integral sem aviso.
-    const result = await executarPromocaoSandbox(s.id);
-    if (!result.ok) return responder({ ok: false, status: "ATIVA_COM_PENDENCIA", error: "Não foi possível validar a cobrança promocional no Asaas Sandbox; bloqueie a publicação.", codigo: result.observacao }, 409);
-    return responder({ ok: true, status: "ATIVA", alteracoesSandbox: result.alteracoes });
+    const result = await executarPromocaoMigracao(s.id);
+    if (!result.ok) return responder({ ok: false, status: "ATIVA_COM_PENDENCIA", error: "Não foi possível conciliar a cobrança promocional no Asaas; revise antes de prosseguir.", codigo: result.observacao }, 409);
+    return responder({ ok: true, status: "ATIVA", modo: modoExecucaoMigracao(), alteracoesAsaas: result.alteracoes });
   } catch (e) {
     console.error("Ativação promocional falhou", e instanceof Error ? e.name : "erro");
     return responder({ error: "Ativação não concluída. Revise a assinatura." }, 503);

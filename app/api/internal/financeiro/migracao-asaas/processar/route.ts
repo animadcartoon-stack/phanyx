@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { timingSafeEqual } from "node:crypto";
 import { prisma } from "@/lib/prisma";
-import { executarPromocaoSandbox, sandboxHabilitado } from "@/lib/migracao/asaas-automatico";
+import { executarPromocaoMigracao, migracaoHabilitada, modoExecucaoMigracao } from "@/lib/migracao/asaas-automatico";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -18,7 +18,7 @@ export async function GET(req: Request) {
   if (!segredo || !comparar(autent, `Bearer ${segredo}`)) {
     return NextResponse.json({ ok: false, error: "Sem autorização" }, { status: 401 });
   }
-  if (!sandboxHabilitado()) {
+  if (!migracaoHabilitada()) {
     return NextResponse.json({ ok: true, habilitado: false, executados: 0 });
   }
   try {
@@ -30,11 +30,11 @@ export async function GET(req: Request) {
     });
     const resultados = [];
     for (const item of registros) {
-      resultados.push(await executarPromocaoSandbox(item.id));
+      resultados.push(await executarPromocaoMigracao(item.id));
     }
     const falhas = resultados.filter(x => !x.ok);
     return NextResponse.json({
-      ok: falhas.length === 0, habilitado: true,
+      ok: falhas.length === 0, habilitado: true, modo: modoExecucaoMigracao(),
       processados: resultados.length, falhas: falhas.length,
       itens: resultados.map(x => ({ id: x.id, ok: x.ok, observacao: x.observacao, alteracoes: x.alteracoes })),
     }, { status: falhas.length ? 503 : 200, headers: { "Cache-Control": "no-store" } });

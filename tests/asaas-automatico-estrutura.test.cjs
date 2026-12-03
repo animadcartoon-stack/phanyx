@@ -40,9 +40,9 @@ test('recalculo normal não altera assinatura promocional ativa',()=>{
  const c=ler('lib/recalcular-assinatura-phanyx.ts');
  assert.match(c,/status: "ATIVA"/); assert.match(c,/!migracaoAtiva/);
 });
-test('ativacao exige Master, assinatura vinculada, sandbox e match por CNPJ/email',()=>{
+test('ativacao exige Master, assinatura vinculada, ambiente autorizado e match por CNPJ/email',()=>{
  const c=ler('app/api/master/migracoes/[id]/ativar/route.ts');
- for(const s of ['sandboxHabilitado','isMasterAdmin','cpfCnpj: s.cnpj','email: s.emailContato','itensElegiveis','executarPromocaoSandbox'])assert.ok(c.includes(s),s);
+ for(const s of ['migracaoHabilitada','isMasterAdmin','cpfCnpj: s.cnpj','email: s.emailContato','itensElegiveis','executarPromocaoMigracao'])assert.ok(c.includes(s),s);
 });
 test('cron está protegido e registrado em Vercel para execução programada',()=>{
  const cfg=JSON.parse(ler('vercel.json'));

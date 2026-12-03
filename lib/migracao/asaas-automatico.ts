@@ -24,6 +24,12 @@ const { planejarCobrancas } = require("./planejar-cobrancas.cjs") as {
 };
 
 export const MODO_SANDBOX = "sandbox";
+export const MODO_PRODUCAO = "production";
+const CONFIRMACAO_OPERACOES_REAIS = "CONFIRMO_OPERACOES_REAIS";
+const API_ASAAS_PRODUCAO = "https://api.asaas.com/v3";
+const API_ASAAS_SANDBOX = "https://api-sandbox.asaas.com/v3";
+// A ausência de qualquer sinal de autorização mantém as cobranças desligadas.
+
 const PAGINAS_MAXIMAS = 20;
 const ID_USUARIO = /^\w[\w-]*$/;
 const HEADER_SEM_CACHE = { "Cache-Control": "no-store" };
@@ -64,19 +70,36 @@ export function sandboxHabilitado() {
   );
 }
 
-function configuracaoSandbox() {
-  if (!sandboxHabilitado()) {
-    throw new Error("Automação de migração bloqueada fora do Asaas Sandbox.");
-  }
-  const conf = getAsaasConfig();
-  if (new URL(conf.baseUrl).host !== "api-sandbox.asaas.com") {
-    throw new Error("Host Asaas inesperado. Execução bloqueada.");
+export function producaoHabilitada() {
+  return (
+    process.env.PHANYX_MIGRACAO_ASAAS_EXECUCAO === MODO_PRODUCAO &&
+    process.env.PHANYX_MIGRACAO_PRODUCAO_APROVADA === CONFIRMACAO_OPERACOES_REAIS &&
+    process.env.VERCEL_ENV === "production" &&
+    process.env.ASAAS_ENV === "production" &&
+    (!process.env.ASAAS_BASE_URL || process.env.ASAAS_BASE_URL.replace(/\/+$/, "") === API_ASAAS_PRODUCAO)
+  );
+}
+
+export function modoExecucaoMigracao(): "sandbox" | "production" | null {
+  if (sandboxHabilitado()) return MODO_SANDBOX;
+  if (producaoHabilitada()) return MODO_PRODUCAO;
+  return null;
+}
+export function migracaoHabilitada() { return modoExecucaoMigracao() !== null; }
+
+function configuracaoAsaasPromocao() {
+  const modo = modoExecucaoMigracao();
+  if (!modo) throw new Error("Automação de migração desabilitada por configuração.");
+  const conf = getAsaasConfig(); // usa chave e configuração existentes na PHANYX
+  const esperado = modo === MODO_PRODUCAO ? API_ASAAS_PRODUCAO : API_ASAAS_SANDBOX;
+  if (conf.baseUrl.replace(/\/+$/, "") !== esperado) {
+    throw new Error("Host Asaas incompatível com ambiente autorizado. Operação bloqueada.");
   }
   return conf;
 }
 
 async function chamarAsaas<T>(path: string, metodo: "GET" | "PUT" = "GET", body?: object): Promise<T> {
-  const { apiKey, baseUrl } = configuracaoSandbox();
+  const { apiKey, baseUrl } = configuracaoAsaasPromocao();
   const resposta = await fetch(`${baseUrl}${path}`, {
     method: metodo,
     headers: {
@@ -137,8 +160,8 @@ export async function verificarCobrancasJaPagas(asaasSubscriptionId: string) {
 }
 
 export async function executarPromocaoSandbox(id: string): Promise<Resultado> {
-  if (!sandboxHabilitado()) {
-    return { id, ok: false, executado: false, observacao: "SANDBOX_DESABILITADO", alteracoes: 0, problemas: ["MODO_DESABILITADO"] };
+  if (!migracaoHabilitada()) {
+    return { id, ok: false, executado: false, observacao: "AUTOMACAO_DESABILITADA", alteracoes: 0, problemas: ["MODO_DESABILITADO"] };
   }
   const token = randomUUID();
   const agora = new Date();
@@ -288,3 +311,6 @@ export async function executarPromocaoSandbox(id: string): Promise<Resultado> {
     }).catch(() => undefined);
   }
 }
+
+// Nome genérico para novas rotas; alias antigo preservado nos testes existentes.
+export const executarPromocaoMigracao = executarPromocaoSandbox;
