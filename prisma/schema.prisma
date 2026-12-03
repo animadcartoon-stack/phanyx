@@ -3128,6 +3128,7 @@ model AdesaoInstituicao {
 
   instituicao      Instituicao?      @relation(fields: [instituicaoId], references: [id])
   assinaturaPhanyx AssinaturaPhanyx?
+  solicitacaoMigracaoPhanyx SolicitacaoMigracaoPhanyx?
 }
 
 model CertificadoModelo {
@@ -5116,12 +5117,62 @@ model AssinaturaPhanyx {
 
   instituicao       Instituicao        @relation(fields: [instituicaoId], references: [id], onDelete: Cascade)
   adesaoInstituicao AdesaoInstituicao? @relation(fields: [adesaoInstituicaoId], references: [id], onDelete: SetNull)
+  solicitacaoMigracaoPhanyx SolicitacaoMigracaoPhanyx?
 
   @@index([status])
   @@index([plano])
   @@index([testeGratisFimEm])
   @@index([primeiraCobrancaEm])
   @@index([asaasCustomerId])
+}
+
+model SolicitacaoMigracaoPhanyx {
+  id                          String    @id @default(cuid())
+  cnpj                        String    @db.VarChar(14)
+  nomeInstituicao             String
+  emailContato                String
+  sistemaAnterior             String
+  comprovanteChave            String?   // Referencia privada do arquivo, nunca URL publica ou dados de alunos.
+  status                      String    @default("PENDENTE") // PENDENTE | APROVADA | REPROVADA | ATIVA | ENCERRADA | CANCELADA
+  aprovadaPorId               Int?
+  aprovadaEm                  DateTime?
+  motivoDecisao               String?   @db.Text
+  descontoPercentual          Decimal   @default(70.00) @db.Decimal(5, 2)
+  quantidadeMensalidades      Int       @default(12)
+  itensElegiveis              Json?     // Definicao contratual pendente de aprovacao.
+  primeiraCobrancaEm          DateTime?
+  conviteHash                 String?   @unique
+  conviteExpiraEm             DateTime?
+  conviteUsadoEm              DateTime?
+  adesaoInstituicaoId         String?   @unique
+  assinaturaPhanyxId          Int?      @unique
+  createdAt                   DateTime  @default(now())
+  updatedAt                   DateTime  @updatedAt
+
+  adesaoInstituicao AdesaoInstituicao? @relation(fields: [adesaoInstituicaoId], references: [id], onDelete: SetNull)
+  assinaturaPhanyx  AssinaturaPhanyx?  @relation(fields: [assinaturaPhanyxId], references: [id], onDelete: SetNull)
+  ciclos            CicloPromocaoMigracaoPhanyx[]
+
+  @@index([cnpj, status])
+  @@index([status, createdAt])
+}
+
+model CicloPromocaoMigracaoPhanyx {
+  id                Int       @id @default(autoincrement())
+  solicitacaoId     String
+  numeroCiclo       Int
+  dataVencimento    DateTime  @db.Date
+  asaasPaymentId    String?   @unique
+  valorRegular      Decimal   @db.Decimal(10, 2)
+  valorPromocional  Decimal   @db.Decimal(10, 2)
+  status            String    @default("PREVISTO") // PREVISTO | GERADO | PAGO | CANCELADO | ESTORNADO
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  solicitacao       SolicitacaoMigracaoPhanyx @relation(fields: [solicitacaoId], references: [id], onDelete: Restrict)
+
+  @@unique([solicitacaoId, numeroCiclo])
+  @@index([solicitacaoId, dataVencimento])
+  @@index([status, dataVencimento])
 }
 
 model Visitante {
