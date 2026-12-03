@@ -246,22 +246,25 @@ export async function executarPromocaoSandbox(id: string): Promise<Resultado> {
       const statusPago = ["CONFIRMED", "RECEIVED", "RECEIVED_IN_CASH"].includes(pagamento.status);
       const precoHistorico = existente && statusPago ? dinheiroEmCentavos(existente.valorPromocional, "cicloPago") : planejada.pagar;
       if (centavos !== precoHistorico) throw new Error(`Pagamento do ciclo ${planejada.ciclo} continua divergente.`);
-      await prisma.cicloPromocaoMigracaoPhanyx.upsert({
-        where: { solicitacaoId_numeroCiclo: { solicitacaoId: id, numeroCiclo: planejada.ciclo } },
-        create: {
-          solicitacaoId: id, numeroCiclo: planejada.ciclo,
-          dataVencimento: new Date(`${planejada.vencimento}T12:00:00Z`),
-          asaasPaymentId: pagamento.id,
-          valorRegular: reais(planejada.regular), valorPromocional: reais(centavos),
-          status: statusPago ? "PAGO" : "GERADO",
-        },
-        update: {
-          asaasPaymentId: pagamento.id,
-          status: statusPago ? "PAGO" : "GERADO",
-          // Ciclos pagos preservam os valores originalmente registrados.
-          ...(statusPago ? {} : { valorRegular: reais(planejada.regular), valorPromocional: reais(centavos) }),
-        },
-      });
+      // Apenas os ciclos 1 a 12 pertencem ao histórico promocional; 13+ é preço regular.
+      if (planejada.ciclo >= 1 && planejada.ciclo <= 12) {
+        await prisma.cicloPromocaoMigracaoPhanyx.upsert({
+          where: { solicitacaoId_numeroCiclo: { solicitacaoId: id, numeroCiclo: planejada.ciclo } },
+          create: {
+            solicitacaoId: id, numeroCiclo: planejada.ciclo,
+            dataVencimento: new Date(`${planejada.vencimento}T12:00:00Z`),
+            asaasPaymentId: pagamento.id,
+            valorRegular: reais(planejada.regular), valorPromocional: reais(centavos),
+            status: statusPago ? "PAGO" : "GERADO",
+          },
+          update: {
+            asaasPaymentId: pagamento.id,
+            status: statusPago ? "PAGO" : "GERADO",
+            // Ciclos pagos preservam os valores originalmente registrados.
+            ...(statusPago ? {} : { valorRegular: reais(planejada.regular), valorPromocional: reais(centavos) }),
+          },
+        });
+      }
     }
     const ciclo13 = pagamentosConfirmados.find(p => p.dueDate === plano.precos[12]?.vencimento);
     const ciclo13Pago = ciclo13 && ["CONFIRMED", "RECEIVED", "RECEIVED_IN_CASH"].includes(ciclo13.status);
