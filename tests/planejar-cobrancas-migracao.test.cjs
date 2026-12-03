@@ -1,0 +1,37 @@
+'use strict';
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const { planejarCobrancas,cobrar }=require('../lib/migracao/planejar-cobrancas.cjs');
+const sol={id:'sol_1',status:'ATIVA',aprovadaEm:'2026-12-01',aprovadaPorId:7,comprovanteChave:'privado/prova1',assinaturaPhanyxId:1,descontoPercentual:70,quantidadeMensalidades:12,primeiraCobrancaEm:'2027-02-01'};
+const sub={id:1,asaasSubscriptionId:'sub_teste',asaasCycle:'MONTHLY'};
+const cmp={base:10000,alunos:5000,polos:2000};
+const eleg={base:true,alunos:true,polos:true};
+const p=(status='PENDING',dueDate='2027-02-01',valorCentavos=5100,id='pay_fake')=>({subscription:'sub_teste',id,status,dueDate,valorCentavos});
+const calc=(changes={})=>planejarCobrancas({solicitacao:{...sol,...changes.solicitacao},assinatura:{...sub,...changes.assinatura},pagamentos:changes.pagamentos||[],componentesCentavos:changes.componentesCentavos||cmp,itensElegiveis:changes.itensElegiveis||eleg});
+test('motor gera 12 mensalidades promocionais e 13a integral',()=>{const out=calc();assert.equal(out.seguro,true);assert.equal(out.precos.length,13);assert.equal(out.precos[0].pagar,5100);assert.equal(out.precos[11].pagar,5100);assert.equal(out.precos[12].pagar,17000);});
+test('sem aprovacao nao planeja nenhuma alteracao',()=>{const a=calc({solicitacao:{status:'PENDENTE'}});assert.equal(a.seguro,false);assert.deepEqual(a.acoes,[])});
+test('sem comprovante e aprovador bloqueia',()=>{const a=calc({solicitacao:{comprovanteChave:null,aprovadaPorId:null}});assert.equal(a.seguro,false)});
+test('assinatura nao vinculada bloqueia',()=>{assert.equal(calc({solicitacao:{assinaturaPhanyxId:20}}).seguro,false)});
+test('assinatura Asaas ausente bloqueia',()=>{assert.equal(calc({assinatura:{asaasSubscriptionId:null}}).seguro,false)});
+test('plano nao mensal bloqueia',()=>{assert.equal(calc({assinatura:{asaasCycle:'YEARLY'}}).seguro,false)});
+test('itens elegiveis precisam ser expressos',()=>{assert.equal(calc({itensElegiveis:{base:true}}).seguro,false)});
+test('desconto permite excluir unidades adicionais',()=>{const x=cobrar(cmp,{base:true,alunos:true,polos:false},1);assert.equal(x.pagar,6500);assert.equal(x.regular,17000)});
+test('pode impedir descontos nos alunos ativos',()=>{const x=cobrar(cmp,{base:true,alunos:false,polos:true},1);assert.equal(x.pagar,8600)});
+test('mudanca no numero de alunos altera valor promocional',()=>{const x=calc({componentesCentavos:{base:10000,alunos:20000,polos:0}});assert.equal(x.precos[0].pagar,9000)});
+test('cobranca pendente divergente vira proposta de alteracao especifica',()=>{const x=calc({pagamentos:[p('PENDING','2027-02-01',17000)]});assert.equal(x.seguro,true);assert.equal(x.acoes[0].paymentId,'pay_fake');assert.equal(x.acoes[0].valorEsperadoCentavos,5100)});
+test('cobranca recebida divergente bloqueia tudo',()=>{const x=calc({pagamentos:[p('RECEIVED','2027-02-01',17000)]});assert.equal(x.seguro,false);assert.deepEqual(x.acoes,[])});
+test('cobranca overdue divergente bloqueia para revisao humana',()=>{const x=calc({pagamentos:[p('OVERDUE','2027-02-01',17000)]});assert.equal(x.seguro,false)});
+test('pagamento de outra assinatura nunca e alterado',()=>{const x=calc({pagamentos:[{...p(),subscription:'sub_alheia'}]});assert.equal(x.seguro,false)});
+test('status desconhecido bloqueia',()=>{const x=calc({pagamentos:[p('INVENTADO')]});assert.equal(x.seguro,false)});
+test('pagamentos duplicados no vencimento bloqueiam',()=>{const x=calc({pagamentos:[p(),p('PENDING','2027-02-01',5100,'pay_outro')]});assert.equal(x.seguro,false)});
+test('apos 12 ciclos gerados a proxima assinatura deve ser preco normal',()=>{const pagos=Array.from({length:12},(_,i)=>p('PENDING',require('../lib/regras-migracao.cjs').addMonthsYYYYMMDD('2027-02-01',i),5100,`pay_${i}`));const x=calc({pagamentos:pagos});assert.equal(x.seguro,true);assert.equal(x.acoes.length,1);assert.equal(x.acoes[0].tipo,'AJUSTAR_PROXIMAS_COBRANCAS_ASSINATURA');assert.equal(x.acoes[0].primeiroCicloNaoGerado,13);assert.equal(x.acoes[0].valorEsperadoCentavos,17000)});
+test('nunca usa updatePendingPayments em massa',()=>{const x=calc();assert.equal(x.acoes.at(-1).updatePendingPayments,false)});
+test('cobranca correta nao gera proposta de alteracao individual',()=>{const x=calc({pagamentos:[p()]});assert.equal(x.acoes.some(a=>a.tipo==='ALTERAR_COBRANCA_PENDENTE'),false)});
+test('nao inventa renovacao de ciclos se data estiver incorreta',()=>{const x=calc({solicitacao:{primeiraCobrancaEm:'2027-02-30'}});assert.equal(x.seguro,false)});
+
+test('cobranca da 13a gerada: futura 14a continua integral',()=>{const add=require('../lib/regras-migracao.cjs').addMonthsYYYYMMDD;const pagos=Array.from({length:13},(_,i)=>p('PENDING',add('2027-02-01',i),i<12?5100:17000,`pay_${i}`));const x=calc({pagamentos:pagos});assert.equal(x.seguro,true);assert.equal(x.acoes.at(-1).primeiroCicloNaoGerado,14);assert.equal(x.acoes.at(-1).valorEsperadoCentavos,17000)});
+test('ciclos ausentes intermediarios bloqueiam; nao mudam valor do Asaas',()=>{const x=calc({pagamentos:[p('PENDING','2027-03-01',5100)]});assert.equal(x.seguro,false);assert.deepEqual(x.acoes,[])});
+test('vencimento estranho nao corresponde a recorrencia',()=>{const x=calc({pagamentos:[p('PENDING','2027-02-10',5100)]});assert.equal(x.seguro,false)});
+test('cobranca atrasada criada com status CANCELLED divergente bloqueia',()=>{const x=calc({pagamentos:[p('CANCELLED','2027-02-01',17000)]});assert.equal(x.seguro,false)});
+
+test('aprovada sem ativacao nao gera plano',()=>{const x=calc({solicitacao:{status:'APROVADA'}});assert.equal(x.seguro,false);assert.equal(x.acoes.length,0)});
