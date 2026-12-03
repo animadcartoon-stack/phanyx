@@ -23,6 +23,8 @@ Fontes conferidas: page.tsx, MelhoriasTermos.tsx e ConteudoTermo.tsx da página 
 
 ## Imagens e privacidade
 
+O exemplo introdutório combina um documento A4 fictício com uma captura do componente real `app/assinatura/[token]/page.tsx`, renderizado localmente com respostas simuladas. O recorte mostra a opção negativa, a assinatura digitada e o botão de assinatura. Os nomes são fictícios, e os campos de identificação ficam fora da imagem. A captura ensina o fluxo de contratos com anexo interativo. A prévia do termo permanece uma simulação.
+
 Dez JPEGs recortados dos prints enviados pela responsável, com 16 associações anotadas. terms-screenshots.json registra dimensões, hash e tratamento; terms-figures.json guarda passo, recorte, retângulos e descrições em cinco idiomas. Cada recorte mostrado tem largura até 700 px. Não se distribuem as imagens originais com identificação institucional ou barras de navegação do computador.
 
 Na figura de cursos, os nomes de origem foram substituídos por Administração e Direito. Nas duas prévias, o parágrafo de origem foi substituído por texto claramente fictício da Universidade Horizonte. Não há vínculo com uma universidade real; os controles da interface foram preservados. Demais recortes mostram apenas controles. Todos os dez recortes foram inspecionados visualmente antes do registro dos hashes de revisão.

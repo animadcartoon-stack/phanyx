@@ -27,6 +27,8 @@ A Segoe Script solicitada no editor é substituída por Open Sans no Chromium do
 
 ## Central de Ajuda — navegação (25/11/2026)
 
+Cada artigo começa com a finalidade da tela no idioma selecionado, antes do caminho de menu e do passo a passo. A introdução de Termos e autorizações é acompanhada de um exemplo A4 e de um recorte da assinatura eletrônica de contratos, com dados fictícios e zoom. O exemplo distingue a prévia do termo do fluxo de contrato com anexo interativo.
+
 Preservar os guias dos três perfis, os cinco idiomas, as imagens já existentes e o visualizador com zoom. A seção inicial de cada artigo informa o menu e seus rótulos, os botões dentro das páginas e o acesso por celular quando disponível. Os mapas são representações visuais, sem dados de clientes. Acesso direto é indicado quando não há caminho completo identificado no menu. A cobertura por artigo está em `central-ajuda-caminhos-auditoria.md`.
 
 Cobertura: 10 testes de navegação, incluindo 1.045 versões dos artigos e checagem das rotas nos arquivos de origem. Verificação visual no navegador e novas capturas reais dos menus permanecem pendentes; os mapas não substituem a homologação de cada tela protegida.

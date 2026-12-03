@@ -1,4 +1,11 @@
 {
+  "purpose": {
+    "en": "What it is for",
+    "pt-br": "Para que serve",
+    "pt-pt": "Para que serve",
+    "es": "Para qué sirve",
+    "fr": "À quoi sert cette page"
+  },
   "before": {
     "en": "Before you begin",
     "pt-br": "Antes de começar",
