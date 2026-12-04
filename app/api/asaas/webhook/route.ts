@@ -8,6 +8,9 @@ import {
   enviarEmailPrimeiroAcesso,
   enviarEmailAssinaturaContrato,
 } from "@/lib/email";
+import { anexarResumoPrecoIntegral } from "@/lib/contratos/resumo-preco-integral";
+import { congelarPlanoContratado } from "@/lib/matriculas/plano-contratado";
+import { lerPrecoIntegralOnline, planoPrecoIntegralAVista } from "@/lib/matriculas/preco-integral-curso";
 import { processarWebhookBibliotecaAsaas } from "@/lib/biblioteca-webhook-asaas";
 import { OFERTA_PROFETAS_MENORES as ofertaProfetas } from "@/lib/ibe/profetas-menores-oferta";
 import { eventoFinanceiroProfetasMenores, processarAsaasProfetasMenores } from "@/lib/ibe/profetas-menores-compensacao";
@@ -1493,8 +1496,20 @@ if (resultadoBiblioteca.reconhecido) {
           );
         }
 
-        const instituicaoIdIbe =
-          IBE_INSTITUICAO_ID;
+        const instituicaoIdIbe = IBE_INSTITUICAO_ID;
+        const precoRegistrado = lerPrecoIntegralOnline(preMatricula.precoIntegralContratado, preMatricula.valorTotal);
+        if (preMatricula.precoIntegralContratado && (!precoRegistrado || preMatricula.instituicaoId !== instituicaoIdIbe)) {
+          throw new Error("Preço da matrícula incompatível com o curso da instituição.");
+        }
+        const cotacaoIbe = precoRegistrado?.cotacao;
+        const agoraContrato = new Date();
+        const planoIbe = precoRegistrado
+          ? congelarPlanoContratado(planoPrecoIntegralAVista(precoRegistrado.cotacao), precoRegistrado.cursoId, agoraContrato)
+          : null;
+        const turmaComPrecoIntegral = precoRegistrado ? await prisma.turma.findFirst({
+          where: { instituicaoId: instituicaoIdIbe, ativa: true, cursoId: precoRegistrado.cursoId },
+          orderBy: { id: "asc" },
+        }) : null;
 
 
         let senhaTempIbe = "";
@@ -1566,7 +1581,19 @@ if (resultadoBiblioteca.reconhecido) {
             status: "ATIVA",
             realizadaPeloAluno: true,
             confirmadaEm: new Date(),
-            valorMatricula: preMatricula.valorTotal,
+            ...(planoIbe && cotacaoIbe ? {
+              cursoId: planoIbe.cursoId,
+              ...(turmaComPrecoIntegral && {
+                turmaPrincipalId: turmaComPrecoIntegral.id,
+                poloId: turmaComPrecoIntegral.poloId,
+              }),
+              valorMatricula: cotacaoIbe.taxaSeparadaCentavos / 100,
+              valorMensalidade: cotacaoIbe.valorFinalCentavos / 100,
+              quantidadeParcelas: 1,
+              quantidadeMensalidades: 1,
+              primeiroVencimento: agoraContrato,
+              planoPagamentoContratado: planoIbe,
+            } : { valorMatricula: preMatricula.valorTotal }),
           },
         });
 
@@ -1580,7 +1607,7 @@ if (resultadoBiblioteca.reconhecido) {
           },
         });
 
-        const turmaIbe = await prisma.turma.findFirst({
+        const turmaIbe = turmaComPrecoIntegral ?? await prisma.turma.findFirst({
           where: {
             instituicaoId: instituicaoIdIbe,
             ativa: true,
@@ -1613,7 +1640,8 @@ if (resultadoBiblioteca.reconhecido) {
           data: {
             tipo: "MATRICULA",
             descricao: "Matrícula online IBE - Bacharel Livre em Teologia",
-            valorOriginal: Number(preMatricula.valorTotal || 0),
+            valorOriginal: cotacaoIbe ? (cotacaoIbe.valorIntegralCentavos + cotacaoIbe.taxaSeparadaCentavos) / 100 : Number(preMatricula.valorTotal || 0),
+            ...(cotacaoIbe && { descontoValor: cotacaoIbe.descontoCentavos / 100 }),
             valorFinal: Number(preMatricula.valorTotal || 0),
             valorPago: Number(preMatricula.valorTotal || 0),
             vencimento: new Date(),
@@ -1763,14 +1791,14 @@ if (resultadoBiblioteca.reconhecido) {
             instituicaoId: instituicaoIdIbe,
             matriculaId: matriculaIbe.id,
             status: "PENDENTE",
-            conteudo: `
+            conteudo: await anexarResumoPrecoIntegral(`
         CONTRATO DE MATRÍCULA - IBE
 
         Aluno: ${alunoIbe.nome}
         Matrícula: ${alunoIbe.matricula || ""}
         Curso: Bacharel Livre em Teologia
-        Valor: R$ ${String(preMatricula.valorTotal)}
-      `,
+        ${planoIbe ? "" : `Valor: R$ ${String(preMatricula.valorTotal)}`}
+      `, planoIbe, "pt-BR", true),
           },
         });
 

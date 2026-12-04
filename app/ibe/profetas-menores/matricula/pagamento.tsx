@@ -21,6 +21,7 @@ const mensagens: Record<string, string> = {
 };
 
 type Props = {
+  valorTotal: number;
   nome: string;
   status: string;
   ofertaAberta: boolean;
@@ -35,7 +36,7 @@ type Props = {
 };
 
 export function PagamentoProfetasMenores({
-  nome, status, ofertaAberta, acessoEnviado, pagamento, forma, selecionarForma, preparar, atualizar, aguardando, erro,
+  valorTotal, nome, status, ofertaAberta, acessoEnviado, pagamento, forma, selecionarForma, preparar, atualizar, aguardando, erro,
 }: Props) {
   const expirada = status === "AGUARDANDO_PAGAMENTO" && pagamento?.expiraEm && Date.parse(pagamento.expiraEm) <= Date.now();
   const estado = expirada ? "EXPIRADO" : status;
@@ -57,7 +58,7 @@ export function PagamentoProfetasMenores({
           <div className={styles.priceBox}>
             <h1>Pagamento da matrícula</h1>
             <p className={styles.regular}>Profetas Menores · Curso completo</p>
-            <p className={styles.price}>{formatarPrecoProfetasMenores(oferta.precoCentavos)}</p>
+            <p className={styles.price}>{formatarPrecoProfetasMenores(Math.round(valorTotal * 100))}</p>
             <p className={styles.package}>Pagamento único pelos três módulos</p>
           </div>
           <div className={styles.formBox}>

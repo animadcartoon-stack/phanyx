@@ -1,3 +1,4 @@
+import { lerCotacaoPrecoIntegral } from "@/lib/matriculas/preco-integral-curso";
 import { descontoPontualidadeAposCredito, faixasDescontoPontualidade } from "@/lib/financeiro/desconto-pontualidade";
 import { vencimentoMensal } from "@/lib/matriculas/combos";
 
@@ -73,7 +74,8 @@ export function montarDadosAnuidadeContrato(
   const avulso = registro(calculo?.avulso);
   const taxa = Math.round(Number(matricula.valorMatricula ?? 0) * 100);
   const antecipacaoCombo = plano?.tipo === "ANTECIPACAO_COMBO";
-  const taxaSeparada = antecipacaoCombo ? Number(plano.taxaSeparadaCentavos) : plano ? 0 : taxa;
+  const precoIntegral = lerCotacaoPrecoIntegral(plano?.precoIntegral);
+  const taxaSeparada = precoIntegral?.taxaSeparadaCentavos ?? (antecipacaoCombo ? Number(plano.taxaSeparadaCentavos) : plano ? 0 : taxa);
   if (!Number.isSafeInteger(taxa) || taxa < 0 ||
       !Number.isSafeInteger(taxaSeparada) || taxaSeparada < 0 || taxaSeparada > taxa) {
     return erroAnuidade("Confira o valor da taxa de matrícula registrado.");
@@ -120,7 +122,12 @@ export function montarDadosAnuidadeContrato(
     base = nominais.reduce((total, valor) => total + valor, 0);
     if (base !== plano.totalCentavos) return erroAnuidade("O total do plano contratado diverge das parcelas registradas.");
     parcelas = exigiveis;
-    if (antecipacaoCombo) {
+    if (precoIntegral) {
+      if (precoIntegral.valorFinalCentavos !== base || precoIntegral.taxaSeparadaCentavos !== taxa)
+        return erroAnuidade("Os valores do curso integral divergem do cronograma registrado.");
+      descontoComercial = precoIntegral.descontoCentavos;
+      base = precoIntegral.valorIntegralCentavos;
+    } else if (antecipacaoCombo) {
       const mensalidade = Math.round(Number(matricula.valorMensalidade) * 100);
       const avulsa = Number(avulso?.mensalidadeCentavos);
       const baseMensal = Math.max(mensalidade, Number.isSafeInteger(avulsa) ? avulsa : mensalidade);

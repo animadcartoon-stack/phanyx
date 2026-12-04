@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { lerPrecoIntegralOnline } from "@/lib/matriculas/preco-integral-curso";
 import { OFERTA_PROFETAS_MENORES as oferta, ofertaProfetasMenoresAberta } from "@/lib/ibe/profetas-menores-oferta";
 import { ErroInscricaoProfetasMenores, reservarVagaProfetasMenores } from "@/lib/ibe/profetas-menores-inscricao";
 
@@ -942,7 +943,9 @@ export async function POST(
     if (pacoteProfetas && (
       modoPagamento !== "UNICO" || partesInformadas.length !== 1 ||
       (parte1.forma !== "PIX" && parte1.forma !== "CREDIT_CARD") ||
-      total !== oferta.precoCentavos / 100
+      !(preMatricula.precoIntegralContratado
+        ? lerPrecoIntegralOnline(preMatricula.precoIntegralContratado, total)
+        : total === oferta.precoCentavos / 100)
     )) {
       throw new ErroInscricaoProfetasMenores("Selecione Pix ou cartão de crédito à vista para pagar o valor integral.", 400);
     }

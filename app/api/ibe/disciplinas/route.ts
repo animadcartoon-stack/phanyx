@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
+import { cotarPrecoIntegralCurso, normalizarPrecoIntegralCurso } from "@/lib/matriculas/preco-integral-curso";
 import { calcularValorDisciplina } from "@/lib/ibe/matricula-precos";
 
 export async function GET(req: NextRequest) {
@@ -140,11 +141,13 @@ export async function GET(req: NextRequest) {
       })
 );
 
+    const precoIntegral = normalizarPrecoIntegralCurso(curso.precoIntegral);
     return NextResponse.json({
       curso: {
         id: curso.id,
         nome: curso.nome,
         descricao: curso.descricao,
+        precoIntegral: precoIntegral ? cotarPrecoIntegralCurso(precoIntegral, curso.valorMatricula) : null,
       },
       modulos,
     });

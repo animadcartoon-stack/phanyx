@@ -23752,6 +23752,28 @@
     "yearCurriculum": "Programme de l’année / étape",
     "semesterCurriculum": "Programme du semestre"
   },
+  "CourseFullPrice": {
+    "title": "Prix du cours complet",
+    "enable": "Configurer le prix du cours complet",
+    "help": "Sélectionnez cette option pour les nouvelles inscriptions au cours complet. Laissez le nombre de mensualités vide pour proposer uniquement un paiement comptant.",
+    "gross": "Prix initial du cours",
+    "discountType": "Type de remise",
+    "percentage": "Pourcentage (%)",
+    "fixed": "Montant fixe (BRL)",
+    "installmentsOptional": "Nombre de mensualités (facultatif)",
+    "discount": "Remise commerciale",
+    "net": "Prix final du cours",
+    "fee": "Frais d’inscription séparés",
+    "total": "Total à payer",
+    "installmentsEqual": "{count} × {value}",
+    "installmentsRange": "{count} mensualités de {min} à {max}",
+    "invalid": "Vérifiez le prix initial, la remise, les frais d’inscription et le nombre de mensualités.",
+    "cash": "Cours complet au comptant",
+    "monthlyOption": "Cours complet en {count} mensualités",
+    "payment": "Modalités de paiement",
+    "contractTitle": "Conditions financières du cours",
+    "percentAndValue": "{percent} ({value})"
+  },
   "CourseMonthlyDiscount": {
     "label": "Réduction de la mensualité (%)",
     "placeholder": "Facultatif — aucune réduction",

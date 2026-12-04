@@ -13,9 +13,17 @@ function carregar(arquivo, dependencias = {}) {
   return exports;
 }
 
-const regras = () => carregar('lib/ibe/profetas-menores-oferta.ts');
+const planosPagamento = carregar('lib/matriculas/planos-pagamento.ts');
+const precoIntegral = carregar('lib/matriculas/preco-integral-curso.ts', {
+  './planos-pagamento': planosPagamento,
+  './desconto-curso': carregar('lib/matriculas/desconto-curso.ts'),
+});
+const regras = () => carregar('lib/ibe/profetas-menores-oferta.ts', {
+  '@/lib/matriculas/planos-pagamento': planosPagamento,
+  '@/lib/matriculas/preco-integral-curso': precoIntegral,
+});
 
-test('a oferta tem preço fixo e expira à meia-noite de Brasília', () => {
+test('a oferta preserva o preço padrão e expira à meia-noite de Brasília', () => {
   const { OFERTA_PROFETAS_MENORES, ofertaProfetasMenoresAberta } = regras();
   assert.equal(OFERTA_PROFETAS_MENORES.precoCentavos, 4990);
   assert.equal(OFERTA_PROFETAS_MENORES.precoRegularCentavos, 168000);
@@ -38,4 +46,19 @@ test('a cobrança só libera a matrícula quando a sessão, a forma e os 4.990 c
   assert.equal(classificar({ billingType: 'BOLETO' }), null);
   assert.equal(classificar({ checkoutSession: 'outro-checkout' }), null);
   assert.equal(classificar({ externalReference: 'outra-matricula' }), null);
+});
+
+test('o preço configurado no curso é usado sem reprecificar pagamentos anteriores', () => {
+  const { cotarOfertaProfetasMenores, classificarPagamentoProfetasMenores } = regras();
+  assert.equal(cotarOfertaProfetasMenores().totalCentavos, 4990);
+  const novo = cotarOfertaProfetasMenores({
+    valorMatricula: 0,
+    precoIntegral: { valorIntegral: '1680', tipoDesconto: 'VALOR', desconto: '1580', quantidadeMensalidades: 10 },
+  });
+  assert.equal(novo.totalCentavos, 10000);
+  const parte = { formaSolicitada: 'PIX', asaasCheckoutId: 'ck', externalReference: 'ref' };
+  const pagamento = { id: 'pay', billingType: 'PIX', checkoutSession: 'ck', value: 49.9, status: 'RECEIVED' };
+  assert.equal(classificarPagamentoProfetasMenores(parte, pagamento, 49.9), 'PAGO');
+  assert.equal(classificarPagamentoProfetasMenores(parte, pagamento, 100), null);
+  assert.equal(classificarPagamentoProfetasMenores(parte, { ...pagamento, value: 100 }, 100), 'PAGO');
 });

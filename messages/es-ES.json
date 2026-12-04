@@ -23752,6 +23752,28 @@
     "yearCurriculum": "Plan del año / etapa",
     "semesterCurriculum": "Plan del semestre"
   },
+  "CourseFullPrice": {
+    "title": "Precio del curso completo",
+    "enable": "Configurar el precio del curso completo",
+    "help": "Elige esta opción para nuevas matrículas del curso completo. Deja las mensualidades en blanco para ofrecer solo pago único.",
+    "gross": "Precio íntegro del curso",
+    "discountType": "Tipo de descuento",
+    "percentage": "Porcentaje (%)",
+    "fixed": "Importe fijo (BRL)",
+    "installmentsOptional": "Número de mensualidades (opcional)",
+    "discount": "Descuento comercial",
+    "net": "Precio final del curso",
+    "fee": "Tasa de matrícula por separado",
+    "total": "Total a pagar",
+    "installmentsEqual": "{count} × {value}",
+    "installmentsRange": "{count} mensualidades de {min} a {max}",
+    "invalid": "Revisa el precio íntegro, el descuento, la tasa de matrícula y el número de mensualidades.",
+    "cash": "Curso completo en un pago",
+    "monthlyOption": "Curso completo en {count} mensualidades",
+    "payment": "Forma de pago",
+    "contractTitle": "Condiciones económicas del curso",
+    "percentAndValue": "{percent} ({value})"
+  },
   "CourseMonthlyDiscount": {
     "label": "Descuento de la mensualidad (%)",
     "placeholder": "Opcional — sin descuento",

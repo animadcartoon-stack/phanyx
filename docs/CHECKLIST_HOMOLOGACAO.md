@@ -113,3 +113,12 @@ A captura automática do navegador retornou imagens incorretas e não foi usada.
 - [ ] Publicar o link do curso no domínio do PHANYX após revisão e homologação. Conferir no celular os acessos pelo site do IBE.
 
 Teste local com PostgreSQL descartável, Asaas simulado e caixa de e-mail de teste. Confirmados Pix, cartão sem parcelamento, rejeição de valor divergente, disputa pela última vaga, reentrega do webhook, recuperação de falha de e-mail, troca de senha, assinatura e acesso aos três módulos. A página e a confirmação foram verificadas em Chromium a 1.440 e 390 px. A turma de produção já tem as três disciplinas de 64 h/a, mas as datas acadêmicas de início e fim ainda precisam ser conferidas antes da divulgação.
+
+## Preço integral, matrícula e contrato
+
+- [ ] Aplicar a migração aditiva no banco de Preview antes de iniciar a aplicação e usar alunos e cursos fictícios.
+- [ ] Criar e editar cursos nos cinco idiomas e conferir valor integral, desconto percentual e fixo, taxa separada e valor final. Limpar a configuração e conferir o retorno às condições anteriores.
+- [ ] Na matrícula administrativa, testar à vista e em mensalidades com diferença de centavos. Conferir parcelas e taxa no financeiro, no contrato enviado para assinatura e na reemissão depois de alterar o preço no curso.
+- [ ] No Bacharel, testar curso completo, módulo, disciplinas avulsas e pré-requisitos. Conferir o preço apresentado e a rejeição da cotação desatualizada no servidor.
+- [ ] Em Profetas Menores, conferir o preço padrão, o preço configurado e as cobranças Asaas em ambiente de teste. Repetir o webhook após editar o cadastro e verificar valor, contrato, e-mail e ausência de duplicidade.
+- [ ] Conferir emissão de contrato e PDF, CI e Preview antes de solicitar autorização para o merge.

@@ -23539,6 +23539,28 @@
     "yearCurriculum": "Grade do ano / etapa",
     "semesterCurriculum": "Grade do semestre"
   },
+  "CourseFullPrice": {
+    "title": "Preço do curso completo",
+    "enable": "Configurar preço para o curso completo",
+    "help": "Escolha esta condição nas novas matrículas de curso completo. Deixe as mensalidades em branco para oferecer somente pagamento à vista.",
+    "gross": "Valor integral do curso",
+    "discountType": "Tipo de desconto",
+    "percentage": "Percentagem (%)",
+    "fixed": "Valor em reais (R$)",
+    "installmentsOptional": "Quantidade de mensalidades (opcional)",
+    "discount": "Desconto comercial",
+    "net": "Valor final do curso",
+    "fee": "Taxa de matrícula separada",
+    "total": "Total a pagar",
+    "installmentsEqual": "{count} × {value}",
+    "installmentsRange": "{count} mensalidades de {min} a {max}",
+    "invalid": "Confira o valor integral, o desconto, a taxa de matrícula e a quantidade de mensalidades.",
+    "cash": "Curso completo à vista",
+    "monthlyOption": "Curso completo em {count} mensalidades",
+    "payment": "Forma de pagamento",
+    "contractTitle": "Condições financeiras do curso",
+    "percentAndValue": "{percent} ({value})"
+  },
   "CourseMonthlyDiscount": {
     "label": "Desconto da mensalidade (%)",
     "placeholder": "Opcional — sem desconto",

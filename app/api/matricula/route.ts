@@ -2,6 +2,7 @@ import { dadosEdicaoMatricula, diferencasEdicao, registrarEdicaoMatricula } from
 import { possuiOptativasContratadas, verificarVagasOptativasParaRetorno, vinculoOptativaOcupante } from "@/lib/matriculas/optativas-avulsas-servidor";
 import { mensagensOptativas } from "@/lib/matriculas/optativas-avulsas";
 import { condicoesPontualidadeMatricula } from "@/lib/financeiro/desconto-pontualidade-servidor";
+import { chaveCotacaoPrecoIntegral } from "@/lib/matriculas/preco-integral-curso";
 import { ErroPlanosPagamento } from "@/lib/matriculas/planos-pagamento";
 import { selecionarPlanoContratado, validarValoresRecebidosDoPlano, congelarPlanoContratado } from "@/lib/matriculas/plano-contratado";
 import { carregarRegrasSelecao, conferirSelecaoContratada, respostaErroSelecao } from "@/lib/matriculas/selecao-disciplinas-servidor";
@@ -563,6 +564,7 @@ type MatriculaBody = {
   quantidadeParcelas?: number | string | null;
   quantidadeMensalidades?: number | string | null;
   planoPagamentoId?: string | null;
+  precoIntegralCotacao?: string | null;
   tipoContratacao?: "CURSO_COMPLETO" | "PARCIAL";
   disciplinaIdsContratadas?: Array<number | string>;
   dataPrimeiroVencimento?: string | null;
@@ -2253,7 +2255,10 @@ export async function POST(request: Request) {
       );
     }
 
-    const planoEscolhido = selecionarPlanoContratado(curso?.planosPagamento, body.planoPagamentoId);
+    const planoEscolhido = selecionarPlanoContratado(curso?.planosPagamento, body.planoPagamentoId, curso?.precoIntegral, curso?.valorMatricula);
+    if (planoEscolhido?.precoIntegral && body.precoIntegralCotacao !== chaveCotacaoPrecoIntegral(planoEscolhido.precoIntegral)) {
+      return NextResponse.json({ error: "O preço do curso mudou. Atualize a página e confira os novos valores." }, { status: 409 });
+    }
     if (planoEscolhido && (curso?.organizacaoCurricular === "LIVRE" || curso?.matriculaDiretaTurma ||
         Boolean(curso?.regrasPrecoDisciplinas) || Boolean(curso?.regrasSelecaoDisciplinas)))
       throw new ErroPlanosPagamento("Este tipo de curso requer integracao financeira especifica antes de oferecer planos personalizados.");
@@ -2563,7 +2568,7 @@ export async function POST(request: Request) {
       }
     }
 
-    const valorMatricula = planoEscolhido ? planoEscolhido.cotacao.antecipacaoCentavos / 100 : Number(
+    const valorMatricula = planoEscolhido ? (planoEscolhido.precoIntegral?.taxaSeparadaCentavos ?? planoEscolhido.cotacao.antecipacaoCentavos) / 100 : Number(
       body.valorMatricula ??
       body.valorPagoMatricula ??
       curso?.valorMatricula ??
@@ -2771,11 +2776,13 @@ export async function POST(request: Request) {
           // A verificacao usa a versao bloqueada do curso dentro da transacao.
           const cursoRotaLegada = await tx.curso.findFirst({
             where: { id: cursoIdFinal!, instituicaoId: user.instituicaoId },
-            select: { matriculaDiretaTurma: true, planosPagamento: true },
+            select: { matriculaDiretaTurma: true, planosPagamento: true, precoIntegral: true, valorMatricula: true, regrasPrecoDisciplinas: true },
           });
           if (planoEscolhido) {
-            const atual = selecionarPlanoContratado(cursoRotaLegada?.planosPagamento, body.planoPagamentoId);
-            if (JSON.stringify(atual?.plano) !== JSON.stringify(planoEscolhido.plano))
+            const atual = selecionarPlanoContratado(cursoRotaLegada?.planosPagamento, body.planoPagamentoId, cursoRotaLegada?.precoIntegral, cursoRotaLegada?.valorMatricula);
+            if (JSON.stringify(atual?.plano) !== JSON.stringify(planoEscolhido.plano) ||
+                JSON.stringify(atual?.precoIntegral) !== JSON.stringify(planoEscolhido.precoIntegral) ||
+                (atual?.precoIntegral && cursoRotaLegada?.regrasPrecoDisciplinas))
               throw new ErroPlanosPagamento("Plano alterado durante a matricula. Atualize a pagina e escolha novamente.");
           }
           exigirCursoComGradeNaRotaLegada(cursoRotaLegada);
@@ -3050,7 +3057,7 @@ export async function POST(request: Request) {
                 tipo: "MATRICULA",
 
                 descricao:
-                  snapshotPlano ? `Antecipação do plano (abatida da primeira parcela) - ${curso?.nome || "Curso"}` :
+                  snapshotPlano && !snapshotPlano.precoIntegral ? `Antecipação do plano (abatida da primeira parcela) - ${curso?.nome || "Curso"}` :
                   `Taxa de matrícula - ${curso?.nome || "Curso"
                   }`,
 
@@ -3132,6 +3139,7 @@ export async function POST(request: Request) {
                     "PENDENTE",
 
                   observacao:
+                    snapshotPlano?.precoIntegral ? "Valor da parcela definido na contratação do curso completo." :
                     snapshotPlano ? `Plano personalizado ${snapshotPlano.nome}. Parcela conforme cronograma contratado; antecipação lançada à parte e abatida somente da primeira parcela. Sem baixa automática.` : "Gerado automaticamente na matrícula",
 
                   alunoId,

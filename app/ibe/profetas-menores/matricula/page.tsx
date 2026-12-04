@@ -1,20 +1,26 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import {
-  OFERTA_PROFETAS_MENORES as oferta, formatarPrecoProfetasMenores, ofertaProfetasMenoresAberta,
+  OFERTA_PROFETAS_MENORES as oferta, formatarPrecoProfetasMenores, ofertaProfetasMenoresAberta, cotarOfertaProfetasMenores,
 } from "@/lib/ibe/profetas-menores-oferta";
+import { obterTurmaProfetasMenores } from "@/lib/ibe/profetas-menores-inscricao";
+import { chaveCotacaoPrecoIntegral } from "@/lib/matriculas/preco-integral-curso";
 import { FormularioMatricula } from "./formulario";
 import styles from "./matricula.module.css";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Profetas Menores | Curso de Verão Online do IBE",
-  description: "Estude os 12 Profetas Menores em três módulos online do Instituto Batista de Educação. Promoção de Natal de R$ 49,90 pelo curso completo.",
+  description: "Estude os 12 Profetas Menores em três módulos online do Instituto Batista de Educação. Consulte a promoção de Natal para o curso completo.",
 };
 
-export default function MatriculaProfetasMenores() {
+export default async function MatriculaProfetasMenores() {
   const aberta = ofertaProfetasMenoresAberta();
-  const preco = formatarPrecoProfetasMenores(oferta.precoCentavos);
+  const turma = aberta ? await obterTurmaProfetasMenores() : null;
+  const cotacao = cotarOfertaProfetasMenores(turma?.curso);
+  const preco = formatarPrecoProfetasMenores(cotacao.totalCentavos);
+  const campanhaOriginal = cotacao.valorIntegralCentavos === oferta.precoRegularCentavos &&
+    cotacao.valorFinalCentavos === oferta.precoCentavos && cotacao.taxaSeparadaCentavos === 0;
   return (
     <main className={styles.page}>
       <header className={styles.top}>
@@ -41,13 +47,22 @@ export default function MatriculaProfetasMenores() {
         <aside id="inscricao" className={styles.checkout} aria-labelledby="promocao">
           <div className={styles.priceBox}>
             <h2 id="promocao">Promoção especial de Natal</h2>
-            <p className={styles.regular}>Preço normal <s>{formatarPrecoProfetasMenores(oferta.precoRegularCentavos)}</s></p>
+            <p className={styles.regular}>Valor integral do curso {cotacao.descontoCentavos > 0
+              ? <s>{formatarPrecoProfetasMenores(cotacao.valorIntegralCentavos)}</s>
+              : formatarPrecoProfetasMenores(cotacao.valorIntegralCentavos)}</p>
+            {cotacao.descontoCentavos > 0 && <p className={styles.regular}>Desconto de {formatarPrecoProfetasMenores(cotacao.descontoCentavos)}</p>}
+            {cotacao.taxaSeparadaCentavos > 0 && <p className={styles.regular}>
+              Valor final do curso {formatarPrecoProfetasMenores(cotacao.valorFinalCentavos)}
+              {" · "}Taxa de matrícula {formatarPrecoProfetasMenores(cotacao.taxaSeparadaCentavos)}
+            </p>}
             <p className={styles.price}>{preco}</p>
             <p className={styles.package}>Pagamento único pelos três módulos</p>
             <p className={styles.deadline}>Inscrições até <time dateTime="2026-12-13">{oferta.inscricoesAte}</time>.</p>
           </div>
           <div className={styles.formBox}>
-            {aberta ? <FormularioMatricula /> : <><h3>Inscrições encerradas</h3><p>A promoção de Natal terminou em {oferta.inscricoesAte}.</p></>}
+            {aberta ? turma
+              ? <FormularioMatricula precoCotacao={chaveCotacaoPrecoIntegral(cotacao)} />
+              : <p>As inscrições estão temporariamente indisponíveis.</p> : <><h3>Inscrições encerradas</h3><p>A promoção de Natal terminou em {oferta.inscricoesAte}.</p></>}
           </div>
         </aside>
 
@@ -69,10 +84,10 @@ export default function MatriculaProfetasMenores() {
               </li>
             ))}
           </ol>
-          <details className={styles.art}>
+          {campanhaOriginal && <details className={styles.art}>
             <summary>Ver arte da campanha de Natal</summary>
             <Image src="/ibe/profetas-menores-natal.webp" alt="Cartaz da promoção de Natal do curso Profetas Menores do IBE" width={1672} height={941} sizes="(max-width: 740px) 100vw, 620px" />
-          </details>
+          </details>}
         </section>
       </div>
       <footer className={styles.footer}>Instituto Batista de Educação <span aria-hidden="true">·</span> Matrícula e acesso pelo PHANYX</footer>

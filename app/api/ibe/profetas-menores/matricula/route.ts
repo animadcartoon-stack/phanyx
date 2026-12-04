@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { OFERTA_PROFETAS_MENORES as oferta } from "@/lib/ibe/profetas-menores-oferta";
+import { chaveCotacaoPrecoIntegral } from "@/lib/matriculas/preco-integral-curso";
+import { OFERTA_PROFETAS_MENORES as oferta, cotarOfertaProfetasMenores } from "@/lib/ibe/profetas-menores-oferta";
 import {
   ErroInscricaoProfetasMenores, obterTurmaProfetasMenores, validarCpfProfetasMenores,
   verificarCadastroProfetasMenores, verificarOfertaProfetasMenoresAberta,
@@ -40,12 +41,18 @@ export async function POST(req: Request) {
     await verificarCadastroProfetasMenores(prisma, { instituicaoId: turma.instituicaoId, turmaId: turma.id, email, cpf });
     verificarOfertaProfetasMenoresAberta();
 
+    const cotacao = cotarOfertaProfetasMenores(turma.curso);
+    if (dados.precoCotacao !== chaveCotacaoPrecoIntegral(cotacao)) {
+      throw new ErroInscricaoProfetasMenores("O valor da inscrição mudou. Recarregue a página e confira o preço atualizado.");
+    }
+
     const externalReference = `${oferta.prefixoReferencia}${randomUUID()}`;
     await prisma.matriculaOnlineIbe.create({
       data: {
         nome, email, whatsapp, cpf, externalReference,
         instituicaoId: turma.instituicaoId, origem: oferta.origem, descricao: oferta.curso,
-        valorTotal: oferta.precoCentavos / 100,
+        valorTotal: cotacao.totalCentavos / 100,
+        precoIntegralContratado: { versao: 1, cursoId: turma.cursoId, cotacao },
         disciplinasIds: JSON.stringify(turma.disciplinasIds),
         modoPagamento: "NAO_DEFINIDO", quantidadePartes: 0,
         status: "AGUARDANDO_ESCOLHA_PAGAMENTO",

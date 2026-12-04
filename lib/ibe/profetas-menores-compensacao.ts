@@ -3,10 +3,12 @@ import bcrypt from "bcryptjs";
 import type { MatriculaOnlineIbePagamento, Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { enviarEmailMatriculaProfetasMenores } from "@/lib/email";
+import { congelarPlanoContratado } from "@/lib/matriculas/plano-contratado";
+import { lerPrecoIntegralOnline, planoPrecoIntegralAVista } from "@/lib/matriculas/preco-integral-curso";
 import { criarContratoPendenteMatricula } from "@/lib/contratos/contrato-matricula";
 import { obterTurmaProfetasMenores, verificarCadastroProfetasMenores } from "./profetas-menores-inscricao";
 import {
-  OFERTA_PROFETAS_MENORES as oferta, classificarPagamentoProfetasMenores, type CobrancaProfetasMenores,
+  OFERTA_PROFETAS_MENORES as oferta, classificarPagamentoProfetasMenores, cotarOfertaProfetasMenores, formatarPrecoProfetasMenores, type CobrancaProfetasMenores,
 } from "./profetas-menores-oferta";
 
 const EVENTOS_COMPENSACAO = new Set([
@@ -78,6 +80,7 @@ async function notificarAluno(id: string) {
       : process.env.NEXT_PUBLIC_APP_URL?.trim() || "https://www.phanyx.com.br";
     await enviarEmailMatriculaProfetasMenores({
       instituicaoId: inscricao.instituicaoId, nome: aluno.nome, email: aluno.user.email, senhaTemporaria,
+      valorPago: formatarPrecoProfetasMenores(Math.round(Number(inscricao.valorPago) * 100)),
       linkPortal: new URL("/login?portal=aluno", base).href,
       linkAssinatura: new URL(`/assinatura/${contrato.tokenAssinatura}`, base).href,
     });
@@ -102,7 +105,7 @@ export async function processarAsaasProfetasMenores(parte: MatriculaOnlineIbePag
   if (!eventoFinanceiroProfetasMenores(evento)) return { ignorado: true };
 
   const cobranca = await consultarCobranca(parte, asaasPaymentId);
-  const estado = classificarPagamentoProfetasMenores(parte, cobranca);
+  const estado = classificarPagamentoProfetasMenores(parte, cobranca, Number(parte.valor));
   if (!estado) {
     if (evento === "PAYMENT_RECEIVED") throw new Error("Cobrança compensada incompatível com a oferta de Profetas Menores.");
     return { ignorado: true };
@@ -111,10 +114,13 @@ export async function processarAsaasProfetasMenores(parte: MatriculaOnlineIbePag
   const status = await prisma.$transaction(async (db) => {
     await bloquearInscricao(db, id);
     const inscricao = await db.matriculaOnlineIbe.findUniqueOrThrow({ where: { id } });
+    const precoRegistrado = lerPrecoIntegralOnline(inscricao.precoIntegralContratado, inscricao.valorTotal);
+    const cotacao = precoRegistrado?.cotacao ?? cotarOfertaProfetasMenores();
     if (
+      (inscricao.precoIntegralContratado && !precoRegistrado) ||
       inscricao.origem !== oferta.origem || !inscricao.instituicaoId ||
-      Number(inscricao.valorTotal) !== oferta.precoCentavos / 100 ||
-      inscricao.quantidadePartes !== 1 || Number(parte.valor) !== oferta.precoCentavos / 100 ||
+      Number(inscricao.valorTotal) !== cotacao.totalCentavos / 100 ||
+      inscricao.quantidadePartes !== 1 || Number(parte.valor) !== cotacao.totalCentavos / 100 ||
       (inscricao.asaasPaymentId && inscricao.asaasPaymentId !== cobranca.id)
     ) throw new Error("Inscrição incompatível com a cobrança de Profetas Menores.");
 
@@ -168,23 +174,30 @@ export async function processarAsaasProfetasMenores(parte: MatriculaOnlineIbePag
     if (userExistente?.aluno && !aluno.cpf) {
       await db.aluno.update({ where: { id: aluno.id }, data: { cpf } });
     }
+    if (precoRegistrado && precoRegistrado.cursoId !== turma.cursoId) {
+      throw new Error("Curso da matrícula diverge do preço registrado na inscrição.");
+    }
+    const plano = congelarPlanoContratado(planoPrecoIntegralAVista(cotacao), turma.cursoId, agora);
     const matricula = await db.matricula.create({ data: {
       alunoId: aluno.id, instituicaoId, poloId, cursoId: turma.cursoId, turmaPrincipalId: turma.id,
       modalidade: turma.modalidade, periodoLetivo: turma.periodoLetivo, organizacaoCurricular: turma.organizacaoCurricular,
       etapaNumero: turma.etapaNumero ?? 1, semestre: turma.etapaNumero ?? 1,
       status: "ATIVA", realizadaPeloAluno: true, confirmadaEm: agora,
       dataInicioCurso: turma.dataInicio ?? new Date(`${oferta.inicioCurso}T00:00:00Z`),
-      valorMatricula: 0, valorMensalidade: inscricao.valorTotal, quantidadeParcelas: 1, quantidadeMensalidades: 1,
+      valorMatricula: cotacao.taxaSeparadaCentavos / 100,
+      valorMensalidade: cotacao.valorFinalCentavos / 100,
+      quantidadeParcelas: 1, quantidadeMensalidades: 1, primeiroVencimento: agora,
+      planoPagamentoContratado: plano,
     } });
     await db.itemMatricula.createMany({ data: turma.disciplinasIds.map((disciplinaId) => ({
       matriculaId: matricula.id, instituicaoId, turmaId: turma.id, disciplinaId,
       tipoItem: "GRADE_PRINCIPAL", status: "EM_CURSO",
     })) });
 
-    const valor = oferta.precoCentavos / 100;
+    const valor = cotacao.totalCentavos / 100;
     const lancamento = await db.lancamentoFinanceiro.create({ data: {
       tipo: "MATRICULA", descricao: `Matrícula online IBE - ${oferta.curso}`,
-      valorOriginal: oferta.precoRegularCentavos / 100, descontoValor: (oferta.precoRegularCentavos - oferta.precoCentavos) / 100,
+      valorOriginal: (cotacao.valorIntegralCentavos + cotacao.taxaSeparadaCentavos) / 100, descontoValor: cotacao.descontoCentavos / 100,
       valorFinal: valor, valorPago: valor, vencimento: agora, pagoEm: agora, status: "PAGO",
       observacao: `Pagamento compensado pelo Asaas. Referência: ${inscricao.externalReference}`,
       instituicaoId, poloId, alunoId: aluno.id, matriculaId: matricula.id,
