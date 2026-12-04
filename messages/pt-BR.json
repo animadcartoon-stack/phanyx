@@ -23524,6 +23524,14 @@
     "semesterCurriculum": "Grade do semestre"
   },
   "CourseFullPrice": {
+    "regularPrice": "Preço normal do curso",
+    "chargeMode": "Forma de cobrança",
+    "singlePayment": "Pagamento único",
+    "monthlyPayments": "Em mensalidades",
+    "bothPaymentModes": "Pagamento único ou mensalidades",
+    "monthlyPaymentCount": "Quantidade de mensalidades",
+    "promotionPrice": "Preço promocional a cobrar",
+    "courseCharge": "Valor do curso a cobrar",
     "title": "Preço do curso completo",
     "enable": "Configurar preço para o curso completo",
     "help": "Escolha esta condição nas novas matrículas de curso completo. Deixe as mensalidades em branco para oferecer somente pagamento à vista.",

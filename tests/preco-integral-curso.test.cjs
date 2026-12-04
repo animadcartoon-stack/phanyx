@@ -8,8 +8,8 @@ const resolver = Module._resolveFilename;
 Module._resolveFilename = function (id, parent, ...args) {
   return resolver.call(this, id.startsWith("@/") ? path.resolve(__dirname, "..", id.slice(2)) : id, parent, ...args);
 };
-Module._extensions[".ts"] = (mod, file) => mod._compile(ts.transpileModule(fs.readFileSync(file, "utf8"), {
-  compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, esModuleInterop: true },
+Module._extensions[".ts"] = Module._extensions[".tsx"] = (mod, file) => mod._compile(ts.transpileModule(fs.readFileSync(file, "utf8"), {
+  compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, esModuleInterop: true, jsx: ts.JsxEmit.ReactJSX },
 }).outputText, file);
 
 const p = require("../lib/matriculas/preco-integral-curso.ts");
@@ -148,6 +148,51 @@ test("a cláusula financeira aparece no contrato e usa parcelas do registro acei
     assert.match(html, /<\/section><\/body>/);
     assert.equal(await anexarResumoPrecoIntegral("<p>Contrato legado</p>", null), "<p>Contrato legado</p>");
     await assert.rejects(anexarResumoPrecoIntegral("", { ...snapshot, parcelasExigiveisCentavos: [1] }), /diverge/);
+  } finally {
+    Module._load = carregar;
+  }
+});
+
+test("a forma escolhida no cadastro limita o plano nas novas matrículas administrativas", () => {
+  const ids = (oferta) => p.opcoesPrecoIntegralCurso(oferta, 0).map(opcao => opcao.plano.id);
+  const unica = normalizar({ formaCobranca: "UNICO" });
+  const mensal = normalizar({ formaCobranca: "MENSAL" });
+  assert.equal(unica.quantidadeMensalidades, null);
+  assert.deepEqual(ids(unica), [p.PLANO_PRECO_INTEGRAL_AVISTA]);
+  assert.deepEqual(ids(mensal), [p.PLANO_PRECO_INTEGRAL_MENSAL]);
+  assert.deepEqual(ids(normalizar()), [p.PLANO_PRECO_INTEGRAL_AVISTA, p.PLANO_PRECO_INTEGRAL_MENSAL]);
+  assert.throws(() => selecionarPlanoContratado(null, p.PLANO_PRECO_INTEGRAL_AVISTA, mensal, 0));
+  assert.equal(selecionarPlanoContratado(null, p.PLANO_PRECO_INTEGRAL_MENSAL, mensal, 0).plano.valorParcela, "270.00");
+  assert.throws(() => normalizar({ formaCobranca: "MENSAL", quantidadeMensalidades: "" }));
+  assert.throws(() => normalizar({ formaCobranca: "OUTRA" }));
+  assert.deepEqual(p.cotarPrecoIntegralCurso(unica), p.cotarPrecoIntegralCurso(mensal));
+});
+
+test("o cadastro mostra preço normal e preço promocional sem somar a taxa de matrícula", () => {
+  const carregar = Module._load;
+  const React = require("react");
+  const { renderToStaticMarkup } = require("react-dom/server");
+  const mensagens = JSON.parse(fs.readFileSync(path.resolve(__dirname, "../messages/pt-BR.json"), "utf8")).CourseFullPrice;
+  Module._load = function (id, parent, ...args) {
+    if (id === "next-intl") return {
+      useLocale: () => "pt-BR",
+      useTranslations: () => (key, values = {}) => mensagens[key].replace(/\{(\w+)\}/g, (_, nome) => values[nome]),
+    };
+    return carregar.call(this, id, parent, ...args);
+  };
+  try {
+    const Campos = require("../components/admin/CamposPrecoIntegralCurso.tsx").default;
+    const mostrar = (formaCobranca) => renderToStaticMarkup(React.createElement(Campos, {
+      preco: { valorIntegral: "3600", tipoDesconto: "PERCENTUAL", desconto: "10", quantidadeMensalidades: "12", formaCobranca },
+      taxa: "35", quantidadeParcelas: "12", onChange() {},
+    }));
+    const unica = mostrar("UNICO");
+    assert.match(unica, /Preço normal do curso/);
+    assert.match(unica, /Preço promocional a cobrar: R\$\s*3\.240,00/);
+    assert.doesNotMatch(unica, /Quantidade de mensalidades|R\$\s*3\.275,00/);
+    const mensal = mostrar("MENSAL");
+    assert.match(mensal, /Quantidade de mensalidades/);
+    assert.match(mensal, /12 × R\$\s*270,00/);
   } finally {
     Module._load = carregar;
   }

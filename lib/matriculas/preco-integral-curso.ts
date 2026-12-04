@@ -6,6 +6,7 @@ export type PrecoIntegralCurso = {
   tipoDesconto: "PERCENTUAL" | "VALOR";
   desconto: string;
   quantidadeMensalidades: number | null;
+  formaCobranca?: "UNICO" | "MENSAL";
 };
 
 export type CotacaoPrecoIntegral = {
@@ -44,18 +45,28 @@ export function normalizarPrecoIntegralCurso(bruto: unknown): PrecoIntegralCurso
     throw new ErroPlanosPagamento("Informe um desconto válido, com até duas casas decimais.");
   }
 
-  const quantidadeBruta = valor.quantidadeMensalidades;
+  const formaCobranca = valor.formaCobranca === "UNICO" || valor.formaCobranca === "MENSAL" ? valor.formaCobranca : undefined;
+  if (valor.formaCobranca != null && formaCobranca === undefined) {
+    throw new ErroPlanosPagamento("Selecione pagamento único ou mensalidades.");
+  }
+
+  const quantidadeBruta = formaCobranca === "UNICO" ? null : valor.quantidadeMensalidades;
   const quantidadeMensalidades = quantidadeBruta == null || quantidadeBruta === "" ? null : Number(quantidadeBruta);
   if (quantidadeMensalidades != null && (
     (typeof quantidadeBruta !== "string" && typeof quantidadeBruta !== "number") ||
     !/^\d+$/.test(String(quantidadeBruta).trim()) || quantidadeMensalidades < 2 || quantidadeMensalidades > 120
   )) throw new ErroPlanosPagamento("Informe entre 2 e 120 mensalidades ou deixe o campo vazio.");
 
+  if (formaCobranca === "MENSAL" && quantidadeMensalidades == null) {
+    throw new ErroPlanosPagamento("Informe a quantidade de mensalidades.");
+  }
+
   const preco = {
     valorIntegral: dinheiroTexto(entradaMonetaria(valor.valorIntegral)),
     tipoDesconto: valor.tipoDesconto,
     desconto,
     quantidadeMensalidades,
+    ...(formaCobranca && { formaCobranca }),
   } satisfies PrecoIntegralCurso;
   const cotacao = cotarPrecoIntegralCurso(preco);
   if (quantidadeMensalidades && quantidadeMensalidades > cotacao.valorFinalCentavos) {
@@ -107,7 +118,7 @@ export function opcoesPrecoIntegralCurso(bruto: unknown, taxa: unknown) {
   if (!preco) return [];
   const cotacao = cotarPrecoIntegralCurso(preco, taxa);
   return [
-    planoPrecoIntegralAVista(cotacao),
+    ...(preco.formaCobranca === "MENSAL" ? [] : [planoPrecoIntegralAVista(cotacao)]),
     ...(preco.quantidadeMensalidades ? [montarPlanoPrecoIntegral(cotacao, preco.quantidadeMensalidades)] : []),
   ];
 }

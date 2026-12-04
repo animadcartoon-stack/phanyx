@@ -915,6 +915,12 @@ export default function CursoDetalhePage() {
                     />
                   </div>
 
+          {formCurso.organizacaoCurricular !== "LIVRE" && <CamposPrecoIntegralCurso
+            preco={formCurso.precoIntegral}
+            taxa={formCurso.valorMatricula}
+            quantidadeParcelas={formCurso.quantidadeParcelas}
+            onChange={precoIntegral => setFormCurso(prev => ({ ...prev, precoIntegral }))}
+          />}
           {formCurso.organizacaoCurricular === "LIVRE" && <CamposCursoLivre valorSemanal={formCurso.valorSemanal} valorMensal={formCurso.valorMensalidade} onChangeMensal={valor => setFormCurso({ ...formCurso, valorMensalidade: valor })} onChange={valor => setFormCurso({ ...formCurso, valorSemanal: valor })} />}
                   {formCurso.organizacaoCurricular !== "LIVRE" && <CamposPrecoDisciplinas ativo={formCurso.precoPorDisciplina} faixas={formCurso.faixasDisciplinas} onChange={dados => setFormCurso(prev => ({ ...prev, precoPorDisciplina: dados.ativo ?? prev.precoPorDisciplina, faixasDisciplinas: dados.faixas ?? prev.faixasDisciplinas, ...(dados.ativo ? { participaCombo: false } : {}) }))} />}
           {curso.matriculaDiretaTurma ? <>
@@ -937,7 +943,6 @@ export default function CursoDetalhePage() {
             onOcupadoChange={setConvertendoCurso}
             onConcluido={async () => { await Promise.all([carregarCurso(), carregarDisciplinas(), carregarSemestres()]); setEditandoCurso(false); setErroExclusao(null); setEtapaParaExcluir(null); }} />}
           <CamposCursosAdicionais permite={formCurso.permiteCursosAdicionais} disponivel={formCurso.disponivelComoAdicional} incompativel={formCurso.precoPorDisciplina || formCurso.organizacaoCurricular === "LIVRE" || Boolean(curso?.regrasSelecaoDisciplinas)} disabled={cursoRecebidoDaRede} onChange={dados => setFormCurso(prev => ({ ...prev, ...dados }))} />
-          {formCurso.organizacaoCurricular !== "LIVRE" && <CamposPrecoIntegralCurso preco={formCurso.precoIntegral} taxa={formCurso.valorMatricula} onChange={precoIntegral => setFormCurso(prev => ({ ...prev, precoIntegral }))} />}
           {!formCurso.precoPorDisciplina && <CamposDescontoMensalidade valorMensalidade={formCurso.valorMensalidade} percentual={formCurso.descontoMensalidadePercentual} onChange={valor => setFormCurso({ ...formCurso, descontoMensalidadePercentual: valor })} />}
           {!formCurso.precoPorDisciplina && <CamposComboCurso participaCombo={formCurso.participaCombo} valorMensalidadeCombo={formCurso.valorMensalidadeCombo} precosComboPorQuantidade={formCurso.precosComboPorQuantidade}
                     onChange={dados => setFormCurso(prev => ({ ...prev, ...dados }))} />}

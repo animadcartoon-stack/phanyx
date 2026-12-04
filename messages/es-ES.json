@@ -23753,6 +23753,14 @@
     "semesterCurriculum": "Plan del semestre"
   },
   "CourseFullPrice": {
+    "regularPrice": "Precio normal del curso",
+    "chargeMode": "Forma de cobro",
+    "singlePayment": "Pago único",
+    "monthlyPayments": "En mensualidades",
+    "bothPaymentModes": "Pago único o mensualidades",
+    "monthlyPaymentCount": "Número de mensualidades",
+    "promotionPrice": "Precio promocional a cobrar",
+    "courseCharge": "Importe del curso a cobrar",
     "title": "Precio del curso completo",
     "enable": "Configurar el precio del curso completo",
     "help": "Elige esta opción para nuevas matrículas del curso completo. Deja las mensualidades en blanco para ofrecer solo pago único.",
