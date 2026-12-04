@@ -791,10 +791,15 @@ if (!termoTexto) return cursosPorStatus;
             }
           />
 
+          {form.organizacaoCurricular !== "LIVRE" && <CamposPrecoIntegralCurso
+            preco={form.precoIntegral}
+            taxa={form.valorMatricula}
+            quantidadeParcelas={form.quantidadeParcelas}
+            onChange={precoIntegral => setForm(prev => ({ ...prev, precoIntegral }))}
+          />}
           {form.organizacaoCurricular === "LIVRE" && <CamposCursoLivre valorSemanal={form.valorSemanal} valorMensal={form.valorMensalidade} onChangeMensal={valor => setForm({ ...form, valorMensalidade: valor })} onChange={valor => setForm({ ...form, valorSemanal: valor })} />}
           {form.organizacaoCurricular !== "LIVRE" && <CamposPrecoDisciplinas ativo={form.precoPorDisciplina} faixas={form.faixasDisciplinas} onChange={dados => setForm(prev => ({ ...prev, precoPorDisciplina: dados.ativo ?? prev.precoPorDisciplina, faixasDisciplinas: dados.faixas ?? prev.faixasDisciplinas, ...(dados.ativo ? { participaCombo: false } : {}) }))} />}
           <CamposCursosAdicionais permite={form.permiteCursosAdicionais} disponivel={form.disponivelComoAdicional} incompativel={form.precoPorDisciplina || form.organizacaoCurricular === "LIVRE"} onChange={dados => setForm(prev => ({ ...prev, ...dados }))} />
-          {form.organizacaoCurricular !== "LIVRE" && <CamposPrecoIntegralCurso preco={form.precoIntegral} taxa={form.valorMatricula} onChange={precoIntegral => setForm(prev => ({ ...prev, precoIntegral }))} />}
           {!form.precoPorDisciplina && <CamposDescontoMensalidade valorMensalidade={form.valorMensalidade} percentual={form.descontoMensalidadePercentual} onChange={valor => setForm({ ...form, descontoMensalidadePercentual: valor })} />}
           {!form.precoPorDisciplina && <CamposComboCurso participaCombo={form.participaCombo} valorMensalidadeCombo={form.valorMensalidadeCombo} precosComboPorQuantidade={form.precosComboPorQuantidade}
             onChange={dados => setForm(prev => ({ ...prev, ...dados }))} />}

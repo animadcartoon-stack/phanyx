@@ -122,3 +122,4 @@ Teste local com PostgreSQL descartável, Asaas simulado e caixa de e-mail de tes
 - [ ] No Bacharel, testar curso completo, módulo, disciplinas avulsas e pré-requisitos. Conferir o preço apresentado e a rejeição da cotação desatualizada no servidor.
 - [ ] Em Profetas Menores, conferir o preço padrão, o preço configurado e as cobranças Asaas em ambiente de teste. Repetir o webhook após editar o cadastro e verificar valor, contrato, e-mail e ausência de duplicidade.
 - [ ] Conferir emissão de contrato e PDF, CI e Preview antes de solicitar autorização para o merge.
+- [ ] No cadastro de curso, alternar entre pagamento único e mensalidades. Conferir preço normal, desconto e preço promocional sem somar a taxa separada no resumo do curso. Reabrir um cadastro anterior com duas opções e conferir que ambas continuam disponíveis na matrícula administrativa.

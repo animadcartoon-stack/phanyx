@@ -23753,6 +23753,14 @@
     "semesterCurriculum": "Programme du semestre"
   },
   "CourseFullPrice": {
+    "regularPrice": "Prix normal du cours",
+    "chargeMode": "Mode de facturation",
+    "singlePayment": "Paiement unique",
+    "monthlyPayments": "En mensualités",
+    "bothPaymentModes": "Paiement unique ou mensualités",
+    "monthlyPaymentCount": "Nombre de mensualités",
+    "promotionPrice": "Prix promotionnel à facturer",
+    "courseCharge": "Montant du cours à facturer",
     "title": "Prix du cours complet",
     "enable": "Configurer le prix du cours complet",
     "help": "Sélectionnez cette option pour les nouvelles inscriptions au cours complet. Laissez le nombre de mensualités vide pour proposer uniquement un paiement comptant.",

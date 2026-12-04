@@ -23754,6 +23754,14 @@
     "semesterCurriculum": "Semester curriculum"
   },
   "CourseFullPrice": {
+    "regularPrice": "Regular course price",
+    "chargeMode": "Billing option",
+    "singlePayment": "One-time payment",
+    "monthlyPayments": "Monthly installments",
+    "bothPaymentModes": "One-time payment or monthly installments",
+    "monthlyPaymentCount": "Number of monthly installments",
+    "promotionPrice": "Promotional course price",
+    "courseCharge": "Course amount due",
     "title": "Full course price",
     "enable": "Set the full course price",
     "help": "Select this option for new full-course enrollments. Leave the number of installments blank to offer a single payment only.",

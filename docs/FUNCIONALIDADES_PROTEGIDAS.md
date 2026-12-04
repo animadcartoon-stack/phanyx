@@ -61,3 +61,5 @@ A oferta de Natal tem link próprio, uma cobrança de R$ 49,90 e três disciplin
 O cadastro opcional fornece valor integral, desconto comercial em porcentagem ou reais, valor final, taxa de matrícula separada e pagamento à vista ou em mensalidades. A matrícula administrativa só usa a condição quando ela é selecionada para o curso completo. As parcelas fecham em centavos e os valores aceitos acompanham o contrato e os lançamentos.
 
 O checkout do Bacharel usa esta configuração para a seleção completa, preservando os preços de módulos e disciplinas e os pré-requisitos. O checkout de Profetas Menores mantém pagamento único, com os valores da promoção original quando o curso vinculado ao polo ainda não tem configuração. As inscrições guardam a condição aceita para o processamento do Asaas, o financeiro e o contrato.
+
+Na criação e na edição de cursos, o preço normal e o preço promocional são identificados no cadastro. O preço promocional exibido considera apenas o curso. A forma escolhida oferece pagamento único ou mensalidades na matrícula administrativa. Cadastros anteriores com as duas opções conservam ambas enquanto a forma de cobrança não for escolhida.
