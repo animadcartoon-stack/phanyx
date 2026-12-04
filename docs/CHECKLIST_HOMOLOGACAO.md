@@ -102,3 +102,14 @@ A captura automática do navegador retornou imagens incorretas e não foi usada.
 - [ ] Validar aprovação, vínculo por CNPJ/e-mail/plano, expiração e reaproveitamento do convite em testes com dados fictícios e API Asaas simulada localmente.
 - [ ] Conferir a criação da assinatura mensal com valor inicial promocional, primeiro vencimento após os 60 dias e a transição da 12ª para a 13ª mensalidade com alunos e polos.
 - [ ] Conferir migrations, ambiente de produção, execução agendada e limites da integração de cartão antes de habilitar convites reais.
+
+## Matrícula pública IBE — Profetas Menores
+
+- [ ] Conferir calendário de 14/12/2026 a 25/01/2027, turma CV-PM-T01, polo SEDE e oferta de 200 vagas no ambiente de homologação, com registros fictícios.
+- [ ] Conferir inscrições até 13/12/2026 às 23h59 no horário de Brasília. Sessões já geradas preservam a validade de 60 minutos. Reservas de sessões pendentes vencem ao fim de 70 minutos ou após expiração/cancelamento informado pelo Asaas. Pagamentos confirmados preservam a vaga até a compensação ou o estorno.
+- [ ] Homologar Pix e cartão à vista de R$ 49,90 no Sandbox, com entrega de `PAYMENT_RECEIVED`, valor e sessão corretos, e retorno do navegador sem baixa financeira.
+- [ ] Repetir eventos e simular falha no envio. Conferir três itens na turma de verão, um aluno, uma matrícula, um lançamento, um caixa online fechado com uma entrada e contrato disponível na página de assinatura.
+- [ ] Validar o contrato institucional, o acesso do aluno às três disciplinas e a política do IBE para estornos e disputas. A reversão de caixa, o cancelamento contratual e a revogação de acesso seguem a conciliação da secretaria.
+- [ ] Publicar o link do curso no domínio do PHANYX após revisão e homologação. Conferir no celular os acessos pelo site do IBE.
+
+Teste local com PostgreSQL descartável, Asaas simulado e caixa de e-mail de teste. Confirmados Pix, cartão sem parcelamento, rejeição de valor divergente, disputa pela última vaga, reentrega do webhook, recuperação de falha de e-mail, troca de senha, assinatura e acesso aos três módulos. A página e a confirmação foram verificadas em Chromium a 1.440 e 390 px. A turma de produção já tem as três disciplinas de 64 h/a, mas as datas acadêmicas de início e fim ainda precisam ser conferidas antes da divulgação.

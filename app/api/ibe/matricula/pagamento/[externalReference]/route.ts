@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { OFERTA_PROFETAS_MENORES as oferta, ofertaProfetasMenoresAberta } from "@/lib/ibe/profetas-menores-oferta";
+import { ErroInscricaoProfetasMenores, reservarVagaProfetasMenores } from "@/lib/ibe/profetas-menores-inscricao";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -293,18 +295,22 @@ async function obterOuCriarClienteAsaas({
   return String(cliente.id);
 }
 
+class CheckoutProfetasRecusado extends Error {}
+
 async function criarRecursoAsaas({
   parte,
   matriculaExternalReference,
   quantidadePartes,
   clienteAsaasId,
   origin,
+  pacoteProfetas,
 }: {
   parte: PartePagamento;
   matriculaExternalReference: string;
   quantidadePartes: number;
   clienteAsaasId: string | null;
   origin: string;
+  pacoteProfetas: boolean;
 }): Promise<RecursoAsaas> {
   const externalReference =
     `${matriculaExternalReference}_P${parte.ordem}`;
@@ -348,14 +354,14 @@ async function criarRecursoAsaas({
       ],
 
       chargeTypes:
-        parte.forma === "CREDIT_CARD"
+        parte.forma === "CREDIT_CARD" && !pacoteProfetas
           ? [
               "DETACHED",
               "INSTALLMENT",
             ]
           : ["DETACHED"],
 
-      minutesToExpire: 60,
+      minutesToExpire: pacoteProfetas ? oferta.minutosCheckout : 60,
 
       externalReference,
 
@@ -373,7 +379,7 @@ async function criarRecursoAsaas({
               : "Matrícula online IBE",
 
           description:
-            "Bacharel Livre em Teologia",
+            pacoteProfetas ? oferta.curso : "Bacharel Livre em Teologia",
 
           quantity: 1,
           value: parte.valor,
@@ -382,7 +388,7 @@ async function criarRecursoAsaas({
     };
 
     if (
-      parte.forma === "CREDIT_CARD"
+      parte.forma === "CREDIT_CARD" && !pacoteProfetas
     ) {
       payload.installment = {
         maxInstallmentCount: 12,
@@ -394,6 +400,7 @@ async function criarRecursoAsaas({
         `${ASAAS_API_URL}/checkouts`,
         {
           method: "POST",
+          ...(pacoteProfetas && { signal: AbortSignal.timeout(12_000) }),
           headers:
             obterHeadersAsaas(),
 
@@ -408,6 +415,9 @@ async function criarRecursoAsaas({
         .json()
         .catch(() => null);
 
+    if (pacoteProfetas && [400, 401, 403, 404, 422, 429].includes(checkoutRes.status)) {
+      throw new CheckoutProfetasRecusado("O Asaas recusou a criação do checkout.");
+    }
     if (
       !checkoutRes.ok ||
       !checkout?.id
@@ -424,7 +434,7 @@ async function criarRecursoAsaas({
       checkout.id
     );
 
-    const urlPagamento =
+    const urlPagamentoInformada =
       typeof checkout.link ===
         "string" &&
       checkout.link.trim()
@@ -432,6 +442,14 @@ async function criarRecursoAsaas({
         : `https://asaas.com/checkoutSession/show?id=${encodeURIComponent(
             checkoutId
           )}`;
+
+    const hostAsaas = ASAAS_API_URL.includes("api-sandbox.") ? "sandbox.asaas.com" : "asaas.com";
+    const urlProfetas = new URL(`https://${hostAsaas}/checkoutSession/show`);
+    urlProfetas.searchParams.set("id", checkoutId);
+    const linkAsaas = URL.canParse(urlPagamentoInformada) ? new URL(urlPagamentoInformada) : null;
+    const urlPagamento = pacoteProfetas && (!linkAsaas || linkAsaas.protocol !== "https:" || ![hostAsaas, `www.${hostAsaas}`].includes(linkAsaas.hostname))
+      ? urlProfetas.href
+      : urlPagamentoInformada;
 
     return {
       ordem: parte.ordem,
@@ -451,7 +469,7 @@ async function criarRecursoAsaas({
 
       expiraEm: new Date(
         Date.now() +
-          60 * 60 * 1000
+          (pacoteProfetas ? oferta.minutosCheckout : 60) * 60 * 1000
       ),
     };
   }
@@ -632,6 +650,9 @@ export async function GET(
 
         select: {
           externalReference: true,
+          origem: true,
+          emailAcessoEnviadoEm: true,
+          vencimentoEscolhido: true,
           nome: true,
           email: true,
 
@@ -699,14 +720,20 @@ export async function GET(
           preMatricula.externalReference,
 
         nome: preMatricula.nome,
-        email: preMatricula.email,
+        ...(preMatricula.origem === oferta.origem ? {
+          curso: oferta.curso,
+          ofertaAberta: ofertaProfetasMenoresAberta(),
+          acessoEnviado: Boolean(preMatricula.emailAcessoEnviadoEm),
+        } : { email: preMatricula.email }),
 
         valorTotal,
         valorPago,
         saldoRestante,
 
-        status:
-          preMatricula.status,
+        status: preMatricula.origem === oferta.origem && preMatricula.status === "PREPARANDO_PAGAMENTO" &&
+          preMatricula.vencimentoEscolhido && preMatricula.vencimentoEscolhido.getTime() <= Date.now()
+          ? "EXPIRADO"
+          : preMatricula.status,
 
         modoPagamento:
           preMatricula.modoPagamento,
@@ -780,6 +807,8 @@ export async function POST(
 
   let preMatriculaId:
     string | null = null;
+  let pacoteProfetas = false;
+  let checkoutProfetasTentado = false;
 
   try {
     if (!ASAAS_API_KEY) {
@@ -846,8 +875,8 @@ export async function POST(
       );
     }
 
-    preMatriculaId =
-      preMatricula.id;
+    pacoteProfetas = preMatricula.origem === oferta.origem;
+    if (!pacoteProfetas) preMatriculaId = preMatricula.id;
 
     if (
       preMatricula.status === "PAGO"
@@ -908,6 +937,14 @@ export async function POST(
         },
         { status: 400 }
       );
+    }
+
+    if (pacoteProfetas && (
+      modoPagamento !== "UNICO" || partesInformadas.length !== 1 ||
+      (parte1.forma !== "PIX" && parte1.forma !== "CREDIT_CARD") ||
+      total !== oferta.precoCentavos / 100
+    )) {
+      throw new ErroInscricaoProfetasMenores("Selecione Pix ou cartão de crédito à vista para pagar o valor integral.", 400);
     }
 
     let partesSeguras:
@@ -986,35 +1023,40 @@ export async function POST(
      * Impede dois cliques simultâneos de
      * criarem pagamentos duplicados.
      */
-    const bloqueio =
-      await prisma.matriculaOnlineIbe.updateMany({
-        where: {
-          id: preMatricula.id,
-          quantidadePartes: 0,
+    if (pacoteProfetas) {
+      await reservarVagaProfetasMenores(preMatricula);
+      preMatriculaId = preMatricula.id;
+    } else {
+      const bloqueio =
+        await prisma.matriculaOnlineIbe.updateMany({
+          where: {
+            id: preMatricula.id,
+            quantidadePartes: 0,
 
-          status:
-            "AGUARDANDO_ESCOLHA_PAGAMENTO",
-        },
+            status:
+              "AGUARDANDO_ESCOLHA_PAGAMENTO",
+          },
 
-        data: {
-          status:
-            "PREPARANDO_PAGAMENTO",
+          data: {
+            status:
+              "PREPARANDO_PAGAMENTO",
 
-          modoPagamento,
+            modoPagamento,
 
-          quantidadePartes:
-            partesSeguras.length,
-        },
-      });
+            quantidadePartes:
+              partesSeguras.length,
+          },
+        });
 
-    if (bloqueio.count !== 1) {
-      return NextResponse.json(
-        {
-          error:
-            "Os pagamentos desta matrícula já estão sendo preparados.",
-        },
-        { status: 409 }
-      );
+      if (bloqueio.count !== 1) {
+        return NextResponse.json(
+          {
+            error:
+              "Os pagamentos desta matrícula já estão sendo preparados.",
+          },
+          { status: 409 }
+        );
+      }
     }
 
     const precisaCliente =
@@ -1055,10 +1097,14 @@ export async function POST(
         });
     }
 
-    const origin =
-      new URL(req.url).origin;
+    const origin = pacoteProfetas && process.env.VERCEL_ENV === "preview" && process.env.VERCEL_URL
+      ? `https://${process.env.VERCEL_URL}`
+      : pacoteProfetas && process.env.NEXT_PUBLIC_APP_URL
+        ? new URL(process.env.NEXT_PUBLIC_APP_URL).origin
+        : new URL(req.url).origin;
 
     for (const parte of partesSeguras) {
+      checkoutProfetasTentado = pacoteProfetas;
       const recurso =
         await criarRecursoAsaas({
           parte,
@@ -1072,6 +1118,7 @@ export async function POST(
           clienteAsaasId,
 
           origin,
+          pacoteProfetas,
         });
 
       recursosCriados.push(
@@ -1179,7 +1226,12 @@ export async function POST(
         ),
     });
   } catch (error: unknown) {
-    console.error(
+    if (error instanceof ErroInscricaoProfetasMenores) {
+      return NextResponse.json({ error: error.message }, { status: error.status });
+    }
+    if (pacoteProfetas) {
+      console.error("Falha ao preparar o Checkout Asaas de Profetas Menores.", error instanceof Error ? error.name : "Erro desconhecido");
+    } else console.error(
       "Erro ao preparar pagamentos da matrícula IBE:",
       error
     );
@@ -1188,7 +1240,8 @@ export async function POST(
       recursosCriados
     );
 
-    if (preMatriculaId) {
+    // Quando o Asaas pode ter recebido a solicitação, a reserva só é liberada após o prazo.
+    if (preMatriculaId && (!checkoutProfetasTentado || error instanceof CheckoutProfetasRecusado)) {
       try {
         await prisma.matriculaOnlineIbe.updateMany({
           where: {
@@ -1216,10 +1269,9 @@ export async function POST(
       }
     }
 
-    const mensagem =
-      error instanceof Error
-        ? error.message
-        : "Erro ao preparar os pagamentos.";
+    const mensagem = pacoteProfetas
+      ? "Não foi possível abrir o pagamento no Asaas. Se o erro persistir, procure a secretaria do IBE."
+      : error instanceof Error ? error.message : "Erro ao preparar os pagamentos.";
 
     return NextResponse.json(
       {

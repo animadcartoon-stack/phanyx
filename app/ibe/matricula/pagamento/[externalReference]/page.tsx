@@ -1,6 +1,8 @@
 "use client";
 
 import Image from "next/image";
+import { PagamentoProfetasMenores } from "@/app/ibe/profetas-menores/matricula/pagamento";
+import { OFERTA_PROFETAS_MENORES as ofertaProfetas } from "@/lib/ibe/profetas-menores-oferta";
 import { useParams } from "next/navigation";
 import {
   useCallback,
@@ -34,7 +36,10 @@ type PagamentoIbe = {
 type MatriculaIbe = {
   externalReference: string;
   nome: string;
-  email: string;
+  email?: string;
+  curso?: string;
+  ofertaAberta?: boolean;
+  acessoEnviado?: boolean;
   valorTotal: number;
   valorPago: number;
   saldoRestante: number;
@@ -320,7 +325,11 @@ export default function PagamentoMatriculaIbePage() {
           "AGUARDANDO_PAGAMENTO"
       );
 
-    if (!possuiPendente) return;
+    const aguardandoProfetas = dados.matricula.curso && (
+      ["PREPARANDO_PAGAMENTO", "AGUARDANDO_COMPENSACAO"].includes(dados.matricula.status) ||
+      (dados.matricula.status === "PAGO" && !dados.matricula.acessoEnviado)
+    );
+    if (!possuiPendente && !aguardandoProfetas) return;
 
     const intervalo = window.setInterval(
       () => {
@@ -567,7 +576,7 @@ export default function PagamentoMatriculaIbePage() {
           </p>
 
           <a
-            href="/ibe/matricula/checkout"
+            href={externalReference.startsWith(ofertaProfetas.prefixoReferencia) ? ofertaProfetas.caminho : "/ibe/matricula/checkout"}
             className="mt-6 inline-flex rounded-xl bg-slate-900 px-5 py-3 text-sm font-bold text-white hover:bg-slate-800"
           >
             Voltar para a matrícula
@@ -581,6 +590,22 @@ export default function PagamentoMatriculaIbePage() {
     matricula,
     pagamentos,
   } = dados;
+
+  if (matricula.curso) {
+    return <PagamentoProfetasMenores
+      nome={matricula.nome}
+      status={matricula.status}
+      ofertaAberta={Boolean(matricula.ofertaAberta)}
+      acessoEnviado={Boolean(matricula.acessoEnviado)}
+      pagamento={pagamentos[0]}
+      forma={formaPagamento1}
+      selecionarForma={setFormaPagamento1}
+      preparar={prepararPagamentos}
+      atualizar={() => carregarPagamentos(true)}
+      aguardando={atualizando || preparandoPagamento}
+      erro={erro}
+    />;
+  }
 
   const matriculaPaga =
     matricula.status === "PAGO";

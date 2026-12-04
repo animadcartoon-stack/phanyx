@@ -1,0 +1,219 @@
+import { createHmac } from "node:crypto";
+import bcrypt from "bcryptjs";
+import type { MatriculaOnlineIbePagamento, Prisma } from "@prisma/client";
+import { prisma } from "@/lib/prisma";
+import { enviarEmailMatriculaProfetasMenores } from "@/lib/email";
+import { criarContratoPendenteMatricula } from "@/lib/contratos/contrato-matricula";
+import { obterTurmaProfetasMenores, verificarCadastroProfetasMenores } from "./profetas-menores-inscricao";
+import {
+  OFERTA_PROFETAS_MENORES as oferta, classificarPagamentoProfetasMenores, type CobrancaProfetasMenores,
+} from "./profetas-menores-oferta";
+
+const EVENTOS_COMPENSACAO = new Set([
+  "CHECKOUT_PAID", "PAYMENT_CONFIRMED", "PAYMENT_RECEIVED", "PAYMENT_REFUNDED", "PAYMENT_PARTIALLY_REFUNDED",
+  "PAYMENT_REFUND_IN_PROGRESS", "PAYMENT_REFUND_DENIED", "PAYMENT_CHARGEBACK_REQUESTED", "PAYMENT_CHARGEBACK_DISPUTE",
+  "PAYMENT_AWAITING_CHARGEBACK_REVERSAL",
+]);
+
+export function eventoFinanceiroProfetasMenores(evento: string) {
+  return EVENTOS_COMPENSACAO.has(evento);
+}
+
+function gerarSenhaTemporaria(referencia: string) {
+  const segredo = process.env.ASAAS_WEBHOOK_TOKEN;
+  if (!segredo) throw new Error("Webhook Asaas não configurado.");
+  // Permite repetir o e-mail após falha do SMTP sem salvar a senha em texto puro.
+  return `Pm!${createHmac("sha256", segredo).update(`profetas-menores:${referencia}`).digest("base64url").slice(0, 18)}`;
+}
+
+async function consultarCobranca(
+  parte: MatriculaOnlineIbePagamento, asaasPaymentId: string,
+) {
+  const apiKey = process.env.ASAAS_API_KEY;
+  if (!apiKey || !parte.asaasCheckoutId) throw new Error("Checkout Asaas indisponível.");
+  const base = process.env.ASAAS_ENV === "production" ? "https://api.asaas.com/v3" : "https://api-sandbox.asaas.com/v3";
+  const url = new URL(`${base}/payments`);
+  url.searchParams.set("checkoutSession", parte.asaasCheckoutId);
+  url.searchParams.set("limit", "10");
+  const resposta = await fetch(url, {
+    headers: { accept: "application/json", access_token: apiKey, "User-Agent": "PHANYX/1.0" },
+    cache: "no-store", signal: AbortSignal.timeout(10_000),
+  });
+  if (!resposta.ok) throw new Error("Falha na consulta da cobrança no Asaas.");
+  const resultado: { data?: CobrancaProfetasMenores[] } = await resposta.json();
+  const id = asaasPaymentId || parte.asaasPaymentId;
+  const candidatas = Array.isArray(resultado.data) ? resultado.data : [];
+  const cobranca = id ? candidatas.find((item) => item.id === id) : candidatas.length === 1 ? candidatas[0] : undefined;
+  if (!cobranca?.id) throw new Error("Cobrança do checkout ainda não localizada no Asaas.");
+  return { ...cobranca, id: cobranca.id, checkoutSession: cobranca.checkoutSession ?? parte.asaasCheckoutId };
+}
+
+async function bloquearInscricao(db: Prisma.TransactionClient, id: string) {
+  await db.$queryRaw`SELECT 1 FROM "MatriculaOnlineIbe" WHERE id = ${id} FOR UPDATE`;
+}
+
+async function notificarAluno(id: string) {
+  await prisma.$transaction(async (db) => {
+    await bloquearInscricao(db, id);
+    const inscricao = await db.matriculaOnlineIbe.findUniqueOrThrow({ where: { id } });
+    if (inscricao.status !== "PAGO" || inscricao.emailAcessoEnviadoEm) return;
+    if (!inscricao.instituicaoId || !inscricao.alunoGeradoId || !inscricao.matriculaGeradaId) {
+      throw new Error("Matrícula paga sem vínculo acadêmico.");
+    }
+    const aluno = await db.aluno.findFirstOrThrow({
+      where: { id: inscricao.alunoGeradoId, instituicaoId: inscricao.instituicaoId },
+      include: { user: { select: { email: true, senha: true, precisaTrocarSenha: true } } },
+    });
+    const contrato = await db.contrato.findFirstOrThrow({
+      where: { matriculaId: inscricao.matriculaGeradaId, instituicaoId: inscricao.instituicaoId, alunoId: aluno.id },
+      select: { tokenAssinatura: true },
+    });
+    if (!contrato.tokenAssinatura || aluno.user.email !== inscricao.email) {
+      throw new Error("Dados de envio do contrato incompatíveis com a inscrição.");
+    }
+    const senha = gerarSenhaTemporaria(inscricao.externalReference);
+    const senhaTemporaria = aluno.user.precisaTrocarSenha && await bcrypt.compare(senha, aluno.user.senha) ? senha : undefined;
+    const base = process.env.VERCEL_ENV === "preview" && process.env.VERCEL_URL
+      ? `https://${process.env.VERCEL_URL}`
+      : process.env.NEXT_PUBLIC_APP_URL?.trim() || "https://www.phanyx.com.br";
+    await enviarEmailMatriculaProfetasMenores({
+      instituicaoId: inscricao.instituicaoId, nome: aluno.nome, email: aluno.user.email, senhaTemporaria,
+      linkPortal: new URL("/login?portal=aluno", base).href,
+      linkAssinatura: new URL(`/assinatura/${contrato.tokenAssinatura}`, base).href,
+    });
+    await db.matriculaOnlineIbe.update({ where: { id }, data: { emailAcessoEnviadoEm: new Date() } });
+  }, { timeout: 30_000 });
+}
+
+export async function processarAsaasProfetasMenores(parte: MatriculaOnlineIbePagamento, evento: string, asaasPaymentId: string) {
+  const id = parte.matriculaOnlineIbeId;
+  const encerrado = evento === "CHECKOUT_EXPIRED" || evento === "PAYMENT_OVERDUE" ? "EXPIRADO"
+    : evento === "CHECKOUT_CANCELED" || evento === "PAYMENT_DELETED" ? "CANCELADO" : null;
+  if (encerrado) {
+    await prisma.$transaction(async (db) => {
+      await bloquearInscricao(db, id);
+      const dados = await db.matriculaOnlineIbe.updateMany({
+        where: { id, status: "AGUARDANDO_PAGAMENTO" }, data: { status: encerrado },
+      });
+      if (dados.count) await db.matriculaOnlineIbePagamento.update({ where: { id: parte.id }, data: { status: encerrado } });
+    });
+    return { status: encerrado };
+  }
+  if (!eventoFinanceiroProfetasMenores(evento)) return { ignorado: true };
+
+  const cobranca = await consultarCobranca(parte, asaasPaymentId);
+  const estado = classificarPagamentoProfetasMenores(parte, cobranca);
+  if (!estado) {
+    if (evento === "PAYMENT_RECEIVED") throw new Error("Cobrança compensada incompatível com a oferta de Profetas Menores.");
+    return { ignorado: true };
+  }
+
+  const status = await prisma.$transaction(async (db) => {
+    await bloquearInscricao(db, id);
+    const inscricao = await db.matriculaOnlineIbe.findUniqueOrThrow({ where: { id } });
+    if (
+      inscricao.origem !== oferta.origem || !inscricao.instituicaoId ||
+      Number(inscricao.valorTotal) !== oferta.precoCentavos / 100 ||
+      inscricao.quantidadePartes !== 1 || Number(parte.valor) !== oferta.precoCentavos / 100 ||
+      (inscricao.asaasPaymentId && inscricao.asaasPaymentId !== cobranca.id)
+    ) throw new Error("Inscrição incompatível com a cobrança de Profetas Menores.");
+
+    if (inscricao.status === "ESTORNADO" || (estado === "AGUARDANDO_COMPENSACAO" && inscricao.matriculaGeradaId)) {
+      return inscricao.status;
+    }
+    if (estado !== "PAGO") {
+      await db.matriculaOnlineIbePagamento.update({ where: { id: parte.id }, data: {
+        status: estado, asaasPaymentId: cobranca.id, billingTypeAsaas: cobranca.billingType,
+      } });
+      await db.matriculaOnlineIbe.update({ where: { id }, data: { status: estado, asaasPaymentId: cobranca.id } });
+      return estado;
+    }
+    if (inscricao.matriculaGeradaId) {
+      if (inscricao.status === "PAGO") return "PAGO";
+      return inscricao.status;
+    }
+
+    const turma = await obterTurmaProfetasMenores(db, false);
+    if (!turma || turma.instituicaoId !== inscricao.instituicaoId || JSON.stringify(turma.disciplinasIds) !== inscricao.disciplinasIds) {
+      throw new Error("A oferta acadêmica mudou após a inscrição.");
+    }
+    const { instituicaoId, poloId } = turma;
+    await db.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(${instituicaoId}::int, ${turma.id}::int)`;
+    const ocupadas = await db.matricula.count({ where: {
+      instituicaoId, turmaPrincipalId: turma.id, excluidaEm: null, canceladaEm: null, status: { not: "CANCELADA" },
+    } });
+    const agora = new Date();
+    if (!turma.capacidadeMaxima || ocupadas >= turma.capacidadeMaxima) {
+      await db.matriculaOnlineIbePagamento.update({ where: { id: parte.id }, data: {
+        status: "EM_CONCILIACAO", asaasPaymentId: cobranca.id, billingTypeAsaas: cobranca.billingType, pagoEm: agora,
+      } });
+      await db.matriculaOnlineIbe.update({ where: { id }, data: {
+        status: "EM_CONCILIACAO", asaasPaymentId: cobranca.id, valorPago: inscricao.valorTotal,
+      } });
+      return "EM_CONCILIACAO";
+    }
+
+    const cpf = inscricao.cpf ?? "";
+    const userExistente = await verificarCadastroProfetasMenores(db, {
+      instituicaoId, email: inscricao.email, cpf, turmaId: turma.id,
+    });
+    const user = userExistente || await db.user.create({ data: {
+      nome: inscricao.nome, email: inscricao.email, instituicaoId, role: "ALUNO",
+      senha: await bcrypt.hash(gerarSenhaTemporaria(inscricao.externalReference), 10), precisaTrocarSenha: true,
+    } });
+    const aluno = userExistente?.aluno || await db.aluno.create({ data: {
+      nome: inscricao.nome, cpf, telefone: inscricao.whatsapp, instituicaoId, userId: user.id, poloId,
+      statusAluno: "ATIVO", matricula: `IBE-PM-${user.id}`,
+    } });
+    if (userExistente?.aluno && !aluno.cpf) {
+      await db.aluno.update({ where: { id: aluno.id }, data: { cpf } });
+    }
+    const matricula = await db.matricula.create({ data: {
+      alunoId: aluno.id, instituicaoId, poloId, cursoId: turma.cursoId, turmaPrincipalId: turma.id,
+      modalidade: turma.modalidade, periodoLetivo: turma.periodoLetivo, organizacaoCurricular: turma.organizacaoCurricular,
+      etapaNumero: turma.etapaNumero ?? 1, semestre: turma.etapaNumero ?? 1,
+      status: "ATIVA", realizadaPeloAluno: true, confirmadaEm: agora,
+      dataInicioCurso: turma.dataInicio ?? new Date(`${oferta.inicioCurso}T00:00:00Z`),
+      valorMatricula: 0, valorMensalidade: inscricao.valorTotal, quantidadeParcelas: 1, quantidadeMensalidades: 1,
+    } });
+    await db.itemMatricula.createMany({ data: turma.disciplinasIds.map((disciplinaId) => ({
+      matriculaId: matricula.id, instituicaoId, turmaId: turma.id, disciplinaId,
+      tipoItem: "GRADE_PRINCIPAL", status: "EM_CURSO",
+    })) });
+
+    const valor = oferta.precoCentavos / 100;
+    const lancamento = await db.lancamentoFinanceiro.create({ data: {
+      tipo: "MATRICULA", descricao: `Matrícula online IBE - ${oferta.curso}`,
+      valorOriginal: oferta.precoRegularCentavos / 100, descontoValor: (oferta.precoRegularCentavos - oferta.precoCentavos) / 100,
+      valorFinal: valor, valorPago: valor, vencimento: agora, pagoEm: agora, status: "PAGO",
+      observacao: `Pagamento compensado pelo Asaas. Referência: ${inscricao.externalReference}`,
+      instituicaoId, poloId, alunoId: aluno.id, matriculaId: matricula.id,
+    } });
+    const caixa = await db.caixa.create({ data: {
+      instituicaoId, origem: "ONLINE_ASAAS_IBE", identificadorOnline: `ONLINE_ASAAS_IBE_${inscricao.externalReference}`,
+      fechamentoAutomatico: true, status: "ABERTO", saldoInicial: 0, saldoSistema: 0, dataAbertura: agora,
+    } });
+    await db.movimentoCaixa.create({ data: {
+      tipo: "ENTRADA", descricao: `Recebimento online Asaas - ${oferta.curso}`, valor,
+      formaPagamento: cobranca.billingType === "PIX" ? "PIX" : "CARTAO",
+      origem: "ONLINE_ASAAS_IBE", externalReference: parte.externalReference, asaasPaymentId: cobranca.id,
+      instituicaoId, caixaId: caixa.id, alunoId: aluno.id, lancamentoId: lancamento.id,
+    } });
+    await db.caixa.update({ where: { id: caixa.id }, data: {
+      status: "FECHADO", dataFechamento: agora, saldoSistema: valor, saldoInformado: valor,
+      diferenca: 0, observacaoFechamento: "Fechamento automático após a compensação do pagamento pelo Asaas.",
+    } });
+    await criarContratoPendenteMatricula({ db, instituicaoId, matriculaId: matricula.id });
+    await db.matriculaOnlineIbePagamento.update({ where: { id: parte.id }, data: {
+      status: "PAGO", asaasPaymentId: cobranca.id, billingTypeAsaas: cobranca.billingType, pagoEm: agora,
+    } });
+    await db.matriculaOnlineIbe.update({ where: { id }, data: {
+      status: "PAGO", valorPago: valor, asaasPaymentId: cobranca.id, alunoGeradoId: aluno.id,
+      matriculaGeradaId: matricula.id, acessoLiberadoEm: agora,
+    } });
+    return "PAGO";
+  }, { timeout: 20_000 });
+
+  if (status === "PAGO") await notificarAluno(id);
+  return { status };
+}

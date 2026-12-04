@@ -1293,3 +1293,28 @@ export async function prepararEmailDocumentoDocente(instituicaoId: number) {
   const from = institucional ? montarRemetenteEmail(institucional.remetente) : process.env.EMAIL_FROM;
   return (opcoes: Omit<SendMailOptions, "from">) => transporter.sendMail({ ...opcoes, from });
 }
+
+export async function enviarEmailMatriculaProfetasMenores(dados: {
+  instituicaoId: number;
+  nome: string;
+  email: string;
+  senhaTemporaria?: string;
+  linkPortal: string;
+  linkAssinatura: string;
+}) {
+  await enviarEmailInstitucionalComFallback(dados.instituicaoId, {
+    to: dados.email,
+    subject: "IBE | Matrícula confirmada em Profetas Menores",
+    text: [
+      `Olá, ${dados.nome}!`,
+      "Seu pagamento de R$ 49,90 foi compensado. Sua matrícula no Curso de Verão Online — Profetas Menores está ativa, com os três módulos incluídos.",
+      `Acesse o Portal do Aluno: ${dados.linkPortal}`,
+      `Seu login é o e-mail ${dados.email}.`,
+      dados.senhaTemporaria
+        ? `Senha temporária: ${dados.senhaTemporaria}\nTroque a senha no primeiro acesso e complete seu cadastro no portal.`
+        : "Use a senha do seu cadastro. Se precisar redefini-la, use a opção Esqueci minha senha na página de login.",
+      `Assine digitalmente o contrato de matrícula para acessar as aulas: ${dados.linkAssinatura}`,
+      "Instituto Batista de Educação",
+    ].join("\n\n"),
+  });
+}

@@ -9,6 +9,8 @@ import {
   enviarEmailAssinaturaContrato,
 } from "@/lib/email";
 import { processarWebhookBibliotecaAsaas } from "@/lib/biblioteca-webhook-asaas";
+import { OFERTA_PROFETAS_MENORES as ofertaProfetas } from "@/lib/ibe/profetas-menores-oferta";
+import { eventoFinanceiroProfetasMenores, processarAsaasProfetasMenores } from "@/lib/ibe/profetas-menores-compensacao";
 
 const ASAAS_API_URL =
   process.env.ASAAS_ENV === "production"
@@ -1000,6 +1002,12 @@ if (resultadoBiblioteca.reconhecido) {
         asaasPaymentId,
       });
     }
+    if (typeof payment?.checkoutSession === "string" && payment.checkoutSession) {
+      filtrosPagamentoIbe.push({
+        asaasCheckoutId: payment.checkoutSession,
+        matriculaOnlineIbe: { origem: ofertaProfetas.origem },
+      });
+    }
 
     const pagamentoIbeLocalizado =
       filtrosPagamentoIbe.length > 0
@@ -1022,6 +1030,17 @@ if (resultadoBiblioteca.reconhecido) {
             },
           })
         : null;
+
+    if (pagamentoIbeLocalizado?.matriculaOnlineIbe.origem === ofertaProfetas.origem) {
+      const resultado = await processarAsaasProfetasMenores(pagamentoIbeLocalizado, event, asaasPaymentId);
+      return NextResponse.json({ ok: true, ...resultado });
+    }
+    if (externalReference.startsWith(ofertaProfetas.prefixoReferencia)) {
+      // O Asaas pode notificar antes que a sessão seja persistida pela API.
+      return eventoFinanceiroProfetasMenores(event)
+        ? NextResponse.json({ error: "Sessão da oferta de Profetas Menores ainda não localizada." }, { status: 503 })
+        : NextResponse.json({ ok: true, ignorado: true });
+    }
 
     const eventoMatriculaIbe =
       externalReference?.startsWith(
