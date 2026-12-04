@@ -1,3 +1,4 @@
+import { OFERTA_PROFETAS_MENORES as ofertaProfetas } from "@/lib/ibe/profetas-menores-oferta";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getUserFromToken } from "@/lib/server-auth";
@@ -104,6 +105,7 @@ export async function POST() {
     const matriculasPagasHoje = await prisma.matriculaOnlineIbe.findMany({
       where: {
         status: "PAGO",
+        origem: { not: ofertaProfetas.origem },
         updatedAt: {
           gte: inicioDoDia,
           lte: fimDoDia,

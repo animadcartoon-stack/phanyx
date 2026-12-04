@@ -13,7 +13,7 @@ function carregar(arquivo,imports={},iso='2026-10-27T15:00:00Z'){
    if(n==='@prisma/client')return require(n);
    if(n==='next-intl/server')return{getTranslations:async()=>key=>key};
    const resolved=n.startsWith('@/')?n.slice(2):n.startsWith('.')?path.posix.normalize(path.posix.join(path.posix.dirname(file),n)):null;
-   if(resolved&&['lib/cursos/estado-curso','lib/phanyx/feriados-brasil','lib/academico/integridade-ofertas','lib/academico/organizacao','lib/academico/grade-oferta','lib/master/resumo-dashboard'].includes(resolved))return load(resolved+'.ts');
+   if(resolved&&['lib/cursos/estado-curso','lib/phanyx/feriados-brasil','lib/academico/integridade-ofertas','lib/academico/organizacao','lib/academico/grade-oferta','lib/master/resumo-dashboard','lib/ibe/profetas-menores-oferta'].includes(resolved))return load(resolved+'.ts');
    return {};
   }});return exports;
  }

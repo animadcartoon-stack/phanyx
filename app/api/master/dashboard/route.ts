@@ -1,3 +1,4 @@
+import { OFERTA_PROFETAS_MENORES as ofertaProfetas } from "@/lib/ibe/profetas-menores-oferta";
 import { resumirDashboardMaster } from "@/lib/master/resumo-dashboard";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
@@ -112,6 +113,8 @@ export async function GET(req: Request) {
           whatsapp: true,
           valorTotal: true,
           disciplinasIds: true,
+          origem: true,
+          instituicaoId: true,
           status: true,
           externalReference: true,
           asaasPaymentId: true,
@@ -155,19 +158,19 @@ export async function GET(req: Request) {
     );
 
     const operacoesMatriculaIbe: OperacaoAsaasMaster[] = matriculasOnlineIbe
-      .filter((matricula) => matricula.asaasPaymentId)
+      .filter((matricula) => matricula.asaasPaymentId || matricula.origem === ofertaProfetas.origem)
       .map((matricula) => ({
         id: `MATRICULA-IBE-${matricula.id}`,
         tipo: "MATRICULA_IBE",
         nomeResponsavel: matricula.nome,
-        nomeInstituicao: "IBE • Bacharel Livre em Teologia",
+        nomeInstituicao: matricula.origem === ofertaProfetas.origem ? `IBE • ${ofertaProfetas.curso}` : "IBE • Bacharel Livre em Teologia",
         email: matricula.email,
         telefone: matricula.whatsapp || null,
-        plano: "Bacharel Livre em Teologia",
+        plano: matricula.origem === ofertaProfetas.origem ? ofertaProfetas.curso : "Bacharel Livre em Teologia",
         valor: Number(matricula.valorTotal || 0),
         status: matricula.status,
         createdAt: matricula.createdAt,
-        instituicaoId: null,
+        instituicaoId: matricula.origem === ofertaProfetas.origem ? matricula.instituicaoId : null,
         asaasId: matricula.asaasPaymentId || matricula.externalReference || null,
       }));
 

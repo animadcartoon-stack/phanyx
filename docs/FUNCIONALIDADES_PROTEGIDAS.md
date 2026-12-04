@@ -51,3 +51,7 @@ Preservar a opção de todos os períodos (valor nulo), o isolamento institucion
 ## Oferta de migração PHANYX
 
 A página inicial e Planos levam à oferta pública e ao canal comercial existente. O Master emite convite de adesão para uma proposta aprovada com CNPJ, e-mail, plano e componentes elegíveis. Preserve a adesão comum, Pix, boleto, cartão, os 60 dias gratuitos e o cálculo regular por alunos ativos e polos. A promoção aplica 70% aos componentes contratados nos ciclos 1 a 12 e o valor regular a partir do ciclo 13.
+
+## Matrícula pública IBE — Profetas Menores
+
+A oferta de Natal tem link próprio, uma cobrança de R$ 49,90 e três disciplinas na turma CV-PM-T01 do polo SEDE. Preservar as regras de seleção, preços e pagamentos do checkout de Teologia. O servidor resolve a oferta pelo vínculo da turma, inclusive quando disciplinas são compartilhadas entre cursos. O pagamento precisa estar recebido no Asaas para gerar matrícula, caixa fechado, lançamento e contrato. O e-mail de acesso e assinatura pode ser reenviado pelo reprocessamento do evento sem duplicar registros acadêmicos ou financeiros. Estornos e disputas ficam registrados para conciliação no Master.
