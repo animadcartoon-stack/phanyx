@@ -1,3 +1,4 @@
+import { chaveCotacaoPrecoIntegral, cotarPrecoIntegralCurso, normalizarPrecoIntegralCurso } from "@/lib/matriculas/preco-integral-curso";
 import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
@@ -913,11 +914,18 @@ export async function POST(req: Request) {
         )
       );
 
+    const precoIntegral = cursoCompletoSelecionado ? normalizarPrecoIntegralCurso(curso.precoIntegral) : null;
+    const cotacao = precoIntegral ? cotarPrecoIntegralCurso(precoIntegral, curso.valorMatricula) : null;
+    const precoCotacao = cotacao ? chaveCotacaoPrecoIntegral(cotacao) : null;
+    if ((body.precoCotacao ?? null) !== precoCotacao) {
+      return NextResponse.json({ error: "O preço do curso mudou. Atualize a página e confira o total antes de continuar." }, { status: 409 });
+    }
+
     let valorTotalSeguro = 0;
 
     if (cursoCompletoSelecionado) {
       valorTotalSeguro =
-        VALOR_CURSO_COMPLETO;
+        cotacao ? cotacao.totalCentavos / 100 : VALOR_CURSO_COMPLETO;
     } else {
       for (const modulo of modulos) {
         const idsDoModulo =
@@ -1000,6 +1008,10 @@ export async function POST(req: Request) {
         cpf,
 
         valorTotal: valorTotalSeguro,
+        ...(cotacao && {
+          instituicaoId: curso.instituicaoId,
+          precoIntegralContratado: { versao: 1, cursoId: curso.id, cotacao },
+        }),
         valorPago: 0,
 
         disciplinasIds: JSON.stringify(

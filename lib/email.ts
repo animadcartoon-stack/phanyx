@@ -1301,13 +1301,14 @@ export async function enviarEmailMatriculaProfetasMenores(dados: {
   senhaTemporaria?: string;
   linkPortal: string;
   linkAssinatura: string;
+  valorPago: string;
 }) {
   await enviarEmailInstitucionalComFallback(dados.instituicaoId, {
     to: dados.email,
     subject: "IBE | Matrícula confirmada em Profetas Menores",
     text: [
       `Olá, ${dados.nome}!`,
-      "Seu pagamento de R$ 49,90 foi compensado. Sua matrícula no Curso de Verão Online — Profetas Menores está ativa, com os três módulos incluídos.",
+      `Seu pagamento de ${dados.valorPago} foi compensado. Sua matrícula no Curso de Verão Online — Profetas Menores está ativa, com os três módulos incluídos.`,
       `Acesse o Portal do Aluno: ${dados.linkPortal}`,
       `Seu login é o e-mail ${dados.email}.`,
       dados.senhaTemporaria

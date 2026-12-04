@@ -1,6 +1,7 @@
 import { montarDadosAnuidadeContrato } from "@/lib/contratos/anuidade-contrato";
 import { resumoCursosDocumento } from "@/lib/documentos/cursos-contratados";
 import { valoresEtapaDocumento } from "@/lib/academico/organizacao";
+import { anexarResumoPrecoIntegral } from "./resumo-preco-integral";
 import { anexarResumoModalidades } from "./resumo-modalidades";
 import { nomeContratacaoModalidades } from "@/lib/matriculas/combos";
 import { prisma } from "@/lib/prisma";
@@ -692,7 +693,8 @@ E por estarem de pleno acordo, firmam o presente contrato.
       valores
     );
 
-  const conteudo = await anexarResumoModalidades(conteudoBase, matricula.contratacaoModalidades);
+  const conteudoComModalidades = await anexarResumoModalidades(conteudoBase, matricula.contratacaoModalidades);
+  const conteudo = await anexarResumoPrecoIntegral(conteudoComModalidades, matricula.planoPagamentoContratado);
   validarVariaveisContrato(conteudo, true);
 
   return {

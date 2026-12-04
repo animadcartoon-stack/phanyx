@@ -1,7 +1,9 @@
 "use client";
 import { ResumoDescontoPontualidade } from "@/components/admin/ResumoDescontoPontualidade";
 import SeletorPlanoPagamentoMatricula from "@/components/admin/SeletorPlanoPagamentoMatricula";
-import { cotarPlanoPagamento, normalizarPlanosPagamento } from "@/lib/matriculas/planos-pagamento";
+import { normalizarPlanosPagamento } from "@/lib/matriculas/planos-pagamento";
+import { selecionarPlanoContratado } from "@/lib/matriculas/plano-contratado";
+import { chaveCotacaoPrecoIntegral, opcoesPrecoIntegralCurso } from "@/lib/matriculas/preco-integral-curso";
 import AvisoConflitoHorarioMatricula, { useAvisoConflitoHorario } from "@/components/admin/AvisoConflitoHorarioMatricula";
 import SelecaoDisciplinasIncluidas from "@/components/admin/SelecaoDisciplinasIncluidas";
 import { normalizarSelecaoDisciplinas, validarSelecaoDisciplinas, type RegrasSelecaoDisciplinas } from "@/lib/matriculas/selecao-disciplinas";
@@ -48,6 +50,7 @@ type CursoOption = {
   regrasSelecaoDisciplinas?: unknown;
   quantidadeParcelas?: number | null;
   planosPagamento?: unknown;
+  precoIntegral?: unknown;
 };
 
 type AlunoOption = {
@@ -746,6 +749,7 @@ function AdminMatriculasPage() {
                 regrasSelecaoDisciplinas: curso?.regrasSelecaoDisciplinas ?? null,
                 quantidadeParcelas: curso?.quantidadeParcelas ?? null,
                 planosPagamento: curso?.planosPagamento ?? null,
+                precoIntegral: curso?.precoIntegral ?? null,
 
                 nome: String(
                   curso?.nome ??
@@ -930,18 +934,20 @@ function AdminMatriculasPage() {
   }
 
   const cursoSelecionadoObj = cursos.find(c => c.id === Number(cursoId)) ?? null;
+  const opcoesPrecoIntegral = opcoesPrecoIntegralCurso(cursoSelecionadoObj?.precoIntegral, cursoSelecionadoObj?.valorMatricula);
+  const precoIntegralSelecionado = opcoesPrecoIntegral.find(opcao => opcao.plano.id === planoPagamentoId)?.precoIntegral;
   const escolherPlanoPagamento = (novoId: string) => {
     setPlanoPagamentoId(novoId);
-    const plano = (normalizarPlanosPagamento(cursoSelecionadoObj?.planosPagamento)?.planos ?? []).find(p => p.ativo && p.id === novoId);
-    if (!plano) {
+    const escolhido = selecionarPlanoContratado(cursoSelecionadoObj?.planosPagamento, novoId, cursoSelecionadoObj?.precoIntegral, cursoSelecionadoObj?.valorMatricula);
+    if (!escolhido) {
       const padrao = financeiroPadraoCurso(cursoSelecionadoObj);
       setValorTaxaMatricula(padrao.valorMatricula);
       setValorMensalidade(padrao.valorMensalidade);
       setQuantidadeParcelas(padrao.quantidadeMensalidades);
       return;
     }
-    const cotacao = cotarPlanoPagamento(plano);
-    setValorTaxaMatricula(String(cotacao.antecipacaoCentavos / 100));
+    const { plano, cotacao, precoIntegral } = escolhido;
+    setValorTaxaMatricula(String((precoIntegral?.taxaSeparadaCentavos ?? cotacao.antecipacaoCentavos) / 100));
     setValorMensalidade(plano.valorParcela);
     setQuantidadeParcelas(String(plano.quantidadeParcelas));
     setBolsaPercentual("0");
@@ -2216,6 +2222,7 @@ function AdminMatriculasPage() {
           status: statusInicialMatricula,
 
           planoPagamentoId: planoPagamentoId || null,
+          ...(precoIntegralSelecionado && { precoIntegralCotacao: chaveCotacaoPrecoIntegral(precoIntegralSelecionado) }),
           valorMatricula: valorTaxaMatricula === "" ? null : Number(valorTaxaMatricula),
           valorPagoMatricula:
             Number(valorPagoMatricula || 0),
@@ -4193,6 +4200,8 @@ function AdminMatriculasPage() {
         </div>
         <SeletorPlanoPagamentoMatricula
           configuracao={cursoSelecionadoObj?.planosPagamento}
+          opcoesPrecoIntegral={opcoesPrecoIntegral}
+          aceitaPrecoIntegral={tipoContratacao === "CURSO_COMPLETO"}
           selecionadoId={planoPagamentoId}
           onChange={escolherPlanoPagamento}
           indisponivel={Boolean(cursoSemGrade || precoPorDisciplinas || regrasIncluidas || cursosAdicionaisEscolhidos.length > 0)}
@@ -4413,7 +4422,7 @@ function AdminMatriculasPage() {
             />
             {precoPorDisciplinas && <p id="ajuda-preco-disciplinas" className="mt-2 text-sm text-slate-700 dark:text-slate-200">{ta("subjectHelp", { value: new Intl.NumberFormat(locale, { style: "currency", currency: "BRL" }).format(Number(cursoSelecionadoObj?.valorMensalidade || 0)) })}</p>}
             {!planoPagamentoId && <ResumoDescontoMensalidade valorMensalidade={cursoSelecionadoObj?.valorMensalidade} percentual={cursoSelecionadoObj?.descontoMensalidadePercentual} />}
-            {!(planoPagamentoId && (normalizarPlanosPagamento(cursoSelecionadoObj?.planosPagamento)?.planos.find(p => p.id === planoPagamentoId)?.precoIncluiPontualidade)) && <ResumoDescontoPontualidade mensalidade={Number(valorMensalidade || 0)} bolsa={Number(bolsaPercentual || 0)} />}
+            {!precoIntegralSelecionado && !(planoPagamentoId && (normalizarPlanosPagamento(cursoSelecionadoObj?.planosPagamento)?.planos.find(p => p.id === planoPagamentoId)?.precoIncluiPontualidade)) && <ResumoDescontoPontualidade mensalidade={Number(valorMensalidade || 0)} bolsa={Number(bolsaPercentual || 0)} />}
           </div>
 
           <div>
@@ -4642,11 +4651,10 @@ function AdminMatriculasPage() {
                   tipoContratacao ===
                   "PARCIAL"
                 }
-                onChange={() =>
-                  setTipoContratacao(
-                    "PARCIAL"
-                  )
-                }
+                onChange={() => {
+                  if (precoIntegralSelecionado) escolherPlanoPagamento("");
+                  setTipoContratacao("PARCIAL");
+                }}
                 className="mt-1"
               />
 

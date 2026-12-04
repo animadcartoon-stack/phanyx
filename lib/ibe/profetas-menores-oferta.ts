@@ -1,3 +1,6 @@
+import { cotarPrecoIntegralCurso, normalizarPrecoIntegralCurso, type PrecoIntegralCurso } from "@/lib/matriculas/preco-integral-curso";
+import { dinheiroTexto } from "@/lib/matriculas/planos-pagamento";
+
 export const OFERTA_PROFETAS_MENORES = {
   origem: "CHECKOUT_PROFETAS_MENORES",
   prefixoReferencia: "IBE_MATRICULA_PROFETAS_MENORES_",
@@ -21,6 +24,18 @@ export const OFERTA_PROFETAS_MENORES = {
   ],
 } as const;
 
+export function cotarOfertaProfetasMenores(curso?: { precoIntegral: unknown; valorMatricula: unknown } | null) {
+  const preco = normalizarPrecoIntegralCurso(curso?.precoIntegral);
+  if (preco) return cotarPrecoIntegralCurso(preco, curso?.valorMatricula);
+  const precoPadrao: PrecoIntegralCurso = {
+    valorIntegral: dinheiroTexto(OFERTA_PROFETAS_MENORES.precoRegularCentavos),
+    tipoDesconto: "VALOR",
+    desconto: dinheiroTexto(OFERTA_PROFETAS_MENORES.precoRegularCentavos - OFERTA_PROFETAS_MENORES.precoCentavos),
+    quantidadeMensalidades: null,
+  };
+  return cotarPrecoIntegralCurso(precoPadrao);
+}
+
 export function ofertaProfetasMenoresAberta(agora = new Date()) {
   return agora.getTime() < Date.parse(OFERTA_PROFETAS_MENORES.terminaEm);
 }
@@ -41,6 +56,7 @@ export type CobrancaProfetasMenores = {
 export function classificarPagamentoProfetasMenores(
   parte: { formaSolicitada: string; asaasCheckoutId: string | null; externalReference: string },
   cobranca: CobrancaProfetasMenores,
+  valorEsperado = OFERTA_PROFETAS_MENORES.precoCentavos / 100,
 ) {
   if (
     !cobranca.id ||
@@ -48,7 +64,7 @@ export function classificarPagamentoProfetasMenores(
     cobranca.checkoutSession !== parte.asaasCheckoutId ||
     (cobranca.externalReference && cobranca.externalReference !== parte.externalReference) ||
     cobranca.billingType !== parte.formaSolicitada ||
-    cobranca.value !== OFERTA_PROFETAS_MENORES.precoCentavos / 100
+    cobranca.value !== valorEsperado
   ) return null;
 
   switch (cobranca.status) {

@@ -2,6 +2,7 @@ import { montarDadosAnuidadeContrato } from "@/lib/contratos/anuidade-contrato";
 import { ErroContratoMatricula, validarVariaveisContrato } from "@/lib/contratos/validacao-contrato";
 import { valoresEtapaDocumento } from "@/lib/academico/organizacao";
 import { resumoCursosDocumento } from "@/lib/documentos/cursos-contratados";
+import { anexarResumoPrecoIntegral } from "@/lib/contratos/resumo-preco-integral";
 import { anexarResumoModalidades } from "@/lib/contratos/resumo-modalidades";
 import { nomeContratacaoModalidades } from "@/lib/matriculas/combos";
 import { posicionarAssinaturasAntesDoAnexo, renderizarCamposEscolha, selecionarConteudoContrato } from "@/lib/documentos/campos-interativos";
@@ -994,7 +995,8 @@ E por estarem de pleno acordo, firmam o presente contrato.
         blocoAssinaturaDiretor: "",
       });
 
-    const contratoGerado = await anexarResumoModalidades(contratoBase, matricula.contratacaoModalidades, localeDocumento);
+    const contratoComModalidades = await anexarResumoModalidades(contratoBase, matricula.contratacaoModalidades, localeDocumento);
+    const contratoGerado = await anexarResumoPrecoIntegral(contratoComModalidades, matricula.planoPagamentoContratado, localeDocumento);
     validarVariaveisContrato(contratoGerado, true);
 
     let contratoExistente = matricula.contratos?.[0] || null;

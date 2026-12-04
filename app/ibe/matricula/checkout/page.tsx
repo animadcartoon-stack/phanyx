@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import PhanyxToast from "@/components/ui/PhanyxToast"; 
+import { chaveCotacaoPrecoIntegral, type CotacaoPrecoIntegral } from "@/lib/matriculas/preco-integral-curso";
 import {
   INSTITUICAO_ID_PADRAO,
   VALOR_CURSO_COMPLETO,
@@ -98,6 +99,7 @@ export default function IbeCheckoutPage() {
   const [cpf, setCpf] = useState("");
   const [disciplinas, setDisciplinas] = useState<number[]>([]);
   const [carregando, setCarregando] = useState(false);
+  const [precoIntegral, setPrecoIntegral] = useState<CotacaoPrecoIntegral | null>(null);
   const [modulos, setModulos] = useState<Modulo[]>([]);
   const [modulosAbertos, setModulosAbertos] = useState<number[]>([1]);
   const [modulosCompletos, setModulosCompletos] = useState<number[]>([]);
@@ -126,10 +128,11 @@ const [
 ] = useState("");
 
   useEffect(() => {
-    fetch(`/api/ibe/disciplinas?instituicaoId=${INSTITUICAO_ID_PADRAO}`)
+    fetch(`/api/ibe/disciplinas?instituicaoId=${INSTITUICAO_ID_PADRAO}`, { cache: "no-store" })
       .then((res) => res.json())
       .then((data) => {
         setModulos(Array.isArray(data?.modulos) ? data.modulos : []);
+        setPrecoIntegral(data?.curso?.precoIntegral ?? null);
       })
       .catch(() => setModulos([]));
   }, []);
@@ -209,8 +212,9 @@ function deselecionarModulo(numeroModulo: number, disciplinasDoModulo: Disciplin
   modulos.length > 0 &&
   modulos.every((m) => modulosCompletos.includes(m.numero));
 
+const cotacaoCursoCompleto = cursoCompletoSelecionado ? precoIntegral : null;
 const total = cursoCompletoSelecionado
-  ? VALOR_CURSO_COMPLETO
+  ? (cotacaoCursoCompleto ? cotacaoCursoCompleto.totalCentavos / 100 : VALOR_CURSO_COMPLETO)
   : modulos.reduce((acc, modulo) => {
       const idsDoModulo = modulo.disciplinas.map((d) => d.id);
 
@@ -381,6 +385,7 @@ function selecionarModoPagamento(
           cpf,
           disciplinas,
           modulosCompletos,
+          precoCotacao: cotacaoCursoCompleto ? chaveCotacaoPrecoIntegral(cotacaoCursoCompleto) : null,
           modoPagamento,
           partesPagamento,
         }),
@@ -721,6 +726,14 @@ Você pode avançar por módulos conforme sua disponibilidade.
           </div>
 
           <div className="mt-8 rounded-2xl bg-white/10 p-5">
+            {cotacaoCursoCompleto && <dl className="mb-3 grid grid-cols-[1fr_auto] gap-x-3 gap-y-1 text-sm">
+              <dt>Valor integral do curso</dt><dd>{formatarMoeda(cotacaoCursoCompleto.valorIntegralCentavos / 100)}</dd>
+              <dt>Desconto</dt><dd>{formatarMoeda(cotacaoCursoCompleto.descontoCentavos / 100)}</dd>
+              <dt>Valor final do curso</dt><dd>{formatarMoeda(cotacaoCursoCompleto.valorFinalCentavos / 100)}</dd>
+              {cotacaoCursoCompleto.taxaSeparadaCentavos > 0 && <>
+                <dt>Taxa de matrícula</dt><dd>{formatarMoeda(cotacaoCursoCompleto.taxaSeparadaCentavos / 100)}</dd>
+              </>}
+            </dl>}
             <p className="text-sm text-slate-300">Total</p>
             <p className="mt-1 text-3xl font-black text-white">
               R$ {total.toFixed(2).replace(".", ",")}

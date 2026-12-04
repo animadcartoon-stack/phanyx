@@ -23753,6 +23753,28 @@
     "yearCurriculum": "Year / stage curriculum",
     "semesterCurriculum": "Semester curriculum"
   },
+  "CourseFullPrice": {
+    "title": "Full course price",
+    "enable": "Set the full course price",
+    "help": "Select this option for new full-course enrollments. Leave the number of installments blank to offer a single payment only.",
+    "gross": "Full course price",
+    "discountType": "Discount type",
+    "percentage": "Percentage (%)",
+    "fixed": "Fixed amount (BRL)",
+    "installmentsOptional": "Number of monthly installments (optional)",
+    "discount": "Commercial discount",
+    "net": "Final course price",
+    "fee": "Separate enrollment fee",
+    "total": "Total due",
+    "installmentsEqual": "{count} × {value}",
+    "installmentsRange": "{count} monthly installments from {min} to {max}",
+    "invalid": "Check the full price, discount, enrollment fee and number of installments.",
+    "cash": "Full course in one payment",
+    "monthlyOption": "Full course in {count} monthly installments",
+    "payment": "Payment terms",
+    "contractTitle": "Course payment terms",
+    "percentAndValue": "{percent} ({value})"
+  },
   "CourseMonthlyDiscount": {
     "label": "Monthly fee discount (%)",
     "placeholder": "Optional — no discount",

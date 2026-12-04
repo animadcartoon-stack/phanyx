@@ -1,5 +1,6 @@
 import { Prisma } from "@prisma/client";
 import type { MatriculaOnlineIbe } from "@prisma/client";
+import { lerPrecoIntegralOnline } from "@/lib/matriculas/preco-integral-curso";
 import { prisma } from "@/lib/prisma";
 import { OFERTA_PROFETAS_MENORES as oferta, ofertaProfetasMenoresAberta } from "./profetas-menores-oferta";
 
@@ -49,6 +50,7 @@ export async function obterTurmaProfetasMenores(db: Prisma.TransactionClient = p
     },
     select: {
       id: true, instituicaoId: true, cursoId: true, poloId: true,
+      curso: { select: { precoIntegral: true, valorMatricula: true } },
       etapaNumero: true, modalidade: true, periodoLetivo: true,
       organizacaoCurricular: true, capacidadeMaxima: true, dataInicio: true,
       disciplinas: { select: { instituicaoId: true, disciplina: {
@@ -106,7 +108,9 @@ export async function verificarCadastroProfetasMenores(
 export async function reservarVagaProfetasMenores(preMatricula: MatriculaOnlineIbe) {
   await prisma.$transaction(async (db) => {
     const turma = await obterTurmaProfetasMenores(db);
-    if (!turma || turma.instituicaoId !== preMatricula.instituicaoId || JSON.stringify(turma.disciplinasIds) !== preMatricula.disciplinasIds) {
+    const precoRegistrado = lerPrecoIntegralOnline(preMatricula.precoIntegralContratado, preMatricula.valorTotal);
+    if (!turma || turma.instituicaoId !== preMatricula.instituicaoId || JSON.stringify(turma.disciplinasIds) !== preMatricula.disciplinasIds ||
+        (preMatricula.precoIntegralContratado && precoRegistrado?.cursoId !== turma.cursoId)) {
       throw new ErroInscricaoProfetasMenores("A turma está temporariamente indisponível.", 503);
     }
     await db.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(${turma.instituicaoId}::int, ${turma.id}::int)`;

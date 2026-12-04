@@ -9,6 +9,7 @@ import CamposRequisitosCursos, { type CursoOpcaoRequisito } from "@/components/a
 import CamposPrecoDisciplinas, { type FaixaDisciplinasFormulario } from "@/components/admin/CamposPrecoDisciplinas";
 import { normalizarRegrasDisciplinas } from "@/lib/matriculas/preco-disciplinas";
 import ResumoPrecosCursoLivre from "@/components/admin/ResumoPrecosCursoLivre";
+import CamposPrecoIntegralCurso, { precoIntegralParaFormulario, ResumoPrecoIntegralCurso, type PrecoIntegralFormulario } from "@/components/admin/CamposPrecoIntegralCurso";
 import CamposDescontoMensalidade, { ResumoDescontoMensalidade } from "@/components/admin/CamposDescontoMensalidade";
 import CamposCursoLivre from "@/components/admin/CamposCursoLivre";
 import { OrganizacaoCursoSelect } from "@/components/OrganizacaoCursoSelect";
@@ -88,6 +89,7 @@ type Curso = {
   valorMatricula?: number | null;
   valorSemanal?: string | number | null;
   valorMensalidade?: number | null;
+  precoIntegral?: unknown;
   descontoMensalidadePercentual?: string | number | null;
   permiteCursosAdicionais?: boolean;
   matriculaDiretaTurma?: boolean;
@@ -197,6 +199,7 @@ export default function CursoDetalhePage() {
     valorMatricula: "",
     valorMensalidade: "",
     valorSemanal: "",
+    precoIntegral: null as PrecoIntegralFormulario | null,
     descontoMensalidadePercentual: "",
     permiteCursosAdicionais: false,
     matriculaDiretaTurma: false,
@@ -278,6 +281,7 @@ export default function CursoDetalhePage() {
         disponivelComoAdicional: Boolean(encontrado.disponivelComoAdicional),
         precoPorDisciplina: Boolean(encontrado.regrasPrecoDisciplinas),
         faixasDisciplinas: normalizarRegrasDisciplinas(encontrado.regrasPrecoDisciplinas)?.faixas.map(f => ({ quantidade: String(f.quantidade), descontoPercentual: String(f.descontoPercentual) })) ?? [{ quantidade: "1", descontoPercentual: "0" }],
+        precoIntegral: precoIntegralParaFormulario(encontrado.precoIntegral),
         descontoMensalidadePercentual: encontrado.descontoMensalidadePercentual == null ? "" : String(encontrado.descontoMensalidadePercentual),
         valorSemanal: encontrado.valorSemanal == null ? "" : String(encontrado.valorSemanal),
         valorMensalidade:
@@ -401,6 +405,7 @@ export default function CursoDetalhePage() {
           quantidadeParcelas: formCurso.quantidadeParcelas
             ? Number(formCurso.quantidadeParcelas)
             : null,
+          precoIntegral: formCurso.organizacaoCurricular === "LIVRE" ? null : formCurso.precoIntegral,
           planosPagamento: { versao: 1, planos: formCurso.planosPagamento },
           ativo: formCurso.ativo,
         }),
@@ -932,6 +937,7 @@ export default function CursoDetalhePage() {
             onOcupadoChange={setConvertendoCurso}
             onConcluido={async () => { await Promise.all([carregarCurso(), carregarDisciplinas(), carregarSemestres()]); setEditandoCurso(false); setErroExclusao(null); setEtapaParaExcluir(null); }} />}
           <CamposCursosAdicionais permite={formCurso.permiteCursosAdicionais} disponivel={formCurso.disponivelComoAdicional} incompativel={formCurso.precoPorDisciplina || formCurso.organizacaoCurricular === "LIVRE" || Boolean(curso?.regrasSelecaoDisciplinas)} disabled={cursoRecebidoDaRede} onChange={dados => setFormCurso(prev => ({ ...prev, ...dados }))} />
+          {formCurso.organizacaoCurricular !== "LIVRE" && <CamposPrecoIntegralCurso preco={formCurso.precoIntegral} taxa={formCurso.valorMatricula} onChange={precoIntegral => setFormCurso(prev => ({ ...prev, precoIntegral }))} />}
           {!formCurso.precoPorDisciplina && <CamposDescontoMensalidade valorMensalidade={formCurso.valorMensalidade} percentual={formCurso.descontoMensalidadePercentual} onChange={valor => setFormCurso({ ...formCurso, descontoMensalidadePercentual: valor })} />}
           {!formCurso.precoPorDisciplina && <CamposComboCurso participaCombo={formCurso.participaCombo} valorMensalidadeCombo={formCurso.valorMensalidadeCombo} precosComboPorQuantidade={formCurso.precosComboPorQuantidade}
                     onChange={dados => setFormCurso(prev => ({ ...prev, ...dados }))} />}
@@ -1051,6 +1057,7 @@ export default function CursoDetalhePage() {
                       ? formatarMoeda(curso.valorMensalidade, locale)
                       : t("common.notInformed")}
                   </p>
+                  <ResumoPrecoIntegralCurso preco={curso.precoIntegral} taxa={curso.valorMatricula} />
                   <ResumoDescontoMensalidade valorMensalidade={curso.valorMensalidade} percentual={curso.descontoMensalidadePercentual} />
 <p>
                     {t("common.installments")}:{" "}

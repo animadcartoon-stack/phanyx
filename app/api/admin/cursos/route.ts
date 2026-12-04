@@ -1,4 +1,5 @@
 import { camposCursosAdicionais } from "@/lib/matriculas/cursos-adicionais";
+import { cotarPrecoIntegralCurso, normalizarPrecoIntegralCurso } from "@/lib/matriculas/preco-integral-curso";
 import { normalizarPlanosPagamento, ErroPlanosPagamento } from "@/lib/matriculas/planos-pagamento";
 import { normalizarSelecaoDisciplinas, validarModoSelecao } from "@/lib/matriculas/selecao-disciplinas";
 import { exclusaoCursoExpirada, filtroCursosRecuperaveis } from "@/lib/cursos/estado-curso";
@@ -268,6 +269,13 @@ export async function POST(req: Request) {
         body.valorMensalidade !== ""
         ? Number(body.valorMensalidade)
         : null;
+
+    const precoIntegral = normalizarPrecoIntegralCurso(body.precoIntegral);
+    if (precoIntegral) {
+      if (organizacaoCurricular === "LIVRE") throw new ErroPlanosPagamento("O valor integral não se aplica a cursos livres cobrados por período.");
+      cotarPrecoIntegralCurso(precoIntegral, valorMatricula);
+    }
+    const dadosPrecoIntegral = { precoIntegral: precoIntegral ?? Prisma.DbNull };
 
     const quantidadeParcelas =
       body.quantidadeParcelas !== null &&
@@ -589,6 +597,7 @@ export async function POST(req: Request) {
                 ...dadosDisciplinas,
                 ...dadosAdicionais,
                 ...dadosPlanos,
+                ...dadosPrecoIntegral,
 
                 quantidadeParcelas,
 
@@ -870,6 +879,7 @@ export async function PUT(req: Request) {
           regrasSelecaoDisciplinas: true,
           quantidadeParcelas: true,
           planosPagamento: true,
+          precoIntegral: true,
           ativo: true,
           excluidoEm: true,
           expiraExclusaoEm: true,
@@ -971,7 +981,7 @@ export async function PUT(req: Request) {
         body.valorMatricula !== undefined &&
         body.valorMatricula !== ""
         ? Number(body.valorMatricula)
-        : null;
+        : body.valorMatricula === undefined && cursoExistente.precoIntegral ? cursoExistente.valorMatricula : null;
 
     const valorMensalidade =
       body.valorMensalidade !== null &&
@@ -982,6 +992,13 @@ export async function PUT(req: Request) {
           body.valorMensalidade
         )
         : null;
+
+    const precoIntegral = normalizarPrecoIntegralCurso(body.precoIntegral === undefined ? cursoExistente.precoIntegral : body.precoIntegral);
+    if (precoIntegral) {
+      if (organizacaoCurricular === "LIVRE") throw new ErroPlanosPagamento("O valor integral não se aplica a cursos livres cobrados por período.");
+      cotarPrecoIntegralCurso(precoIntegral, valorMatricula);
+    }
+    const dadosPrecoIntegral = body.precoIntegral === undefined ? {} : { precoIntegral: precoIntegral ?? Prisma.DbNull };
 
     const quantidadeParcelas =
       body.quantidadeParcelas !== null &&
@@ -1060,8 +1077,9 @@ export async function PUT(req: Request) {
             ...dadosLivre,
                 ...dadosDesconto,
                 ...dadosDisciplinas,
-                ...dadosAdicionais,
-                ...dadosPlanos,
+            ...dadosAdicionais,
+            ...dadosPlanos,
+            ...dadosPrecoIntegral,
             quantidadeParcelas,
           },
           include: {
@@ -1235,7 +1253,8 @@ export async function PUT(req: Request) {
                 ...dadosDisciplinas,
                 ...dadosAdicionais,
                 ...dadosPlanos,
-                ...modoDireto,
+              ...dadosPrecoIntegral,
+              ...modoDireto,
 
               quantidadeParcelas,
 

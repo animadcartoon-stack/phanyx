@@ -13,7 +13,13 @@ const load = (name, customRequire) => {
   return exp;
 };
 const base = load('planos-pagamento.ts');
-const regras = load('plano-contratado.ts', p => p === './planos-pagamento' ? base : require(p));
+const dependencias = p => {
+  if (p === './planos-pagamento') return base;
+  if (p === './desconto-curso') return load('desconto-curso.ts');
+  if (p === './preco-integral-curso') return load('preco-integral-curso.ts', dependencias);
+  return require(p);
+};
+const regras = load('plano-contratado.ts', dependencias);
 const plano = (n, v, ajustes = [], antecipacao = '98.50') => ({
   id: 'p' + n, nome: n + ' parcelas', quantidadeParcelas: n, valorParcela: v, ajustes,
   valorAntecipacao: antecipacao, precoIncluiPontualidade: true, ativo: true,

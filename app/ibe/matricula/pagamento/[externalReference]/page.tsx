@@ -593,6 +593,7 @@ export default function PagamentoMatriculaIbePage() {
 
   if (matricula.curso) {
     return <PagamentoProfetasMenores
+      valorTotal={matricula.valorTotal}
       nome={matricula.nome}
       status={matricula.status}
       ofertaAberta={Boolean(matricula.ofertaAberta)}

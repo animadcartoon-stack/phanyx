@@ -6,6 +6,7 @@ import CamposRequisitosCursos from "@/components/admin/CamposRequisitosCursos";
 import CamposPrecoDisciplinas, { type FaixaDisciplinasFormulario } from "@/components/admin/CamposPrecoDisciplinas";
 import { normalizarRegrasDisciplinas } from "@/lib/matriculas/preco-disciplinas";
 import ResumoPrecosCursoLivre from "@/components/admin/ResumoPrecosCursoLivre";
+import CamposPrecoIntegralCurso, { ResumoPrecoIntegralCurso, type PrecoIntegralFormulario } from "@/components/admin/CamposPrecoIntegralCurso";
 import CamposDescontoMensalidade, { ResumoDescontoMensalidade } from "@/components/admin/CamposDescontoMensalidade";
 import CamposCursoLivre from "@/components/admin/CamposCursoLivre";
 import { OrganizacaoCursoSelect } from "@/components/OrganizacaoCursoSelect";
@@ -88,6 +89,7 @@ type Curso = {
   valorMatricula?: number | null;
   valorSemanal?: string | number | null;
   valorMensalidade?: number | null;
+  precoIntegral?: unknown;
   descontoMensalidadePercentual?: string | number | null;
   permiteCursosAdicionais?: boolean;
   disponivelComoAdicional?: boolean;
@@ -170,6 +172,7 @@ const [salvandoPolosCurso, setSalvandoPolosCurso] =
     valorMatricula: "",
     valorMensalidade: "",
     valorSemanal: "",
+    precoIntegral: null as PrecoIntegralFormulario | null,
     descontoMensalidadePercentual: "",
     permiteCursosAdicionais: false,
     disponivelComoAdicional: false,
@@ -459,6 +462,7 @@ async function salvarPolosDoCurso() {
           quantidadeParcelas: form.quantidadeParcelas
             ? Number(form.quantidadeParcelas)
             : null,
+          precoIntegral: form.organizacaoCurricular === "LIVRE" ? null : form.precoIntegral,
           planosPagamento: { versao: 1, planos: form.planosPagamento },
           poloIds: polosSelecionados,
         }),
@@ -489,6 +493,7 @@ async function salvarPolosDoCurso() {
         valorMatricula: "",
         valorMensalidade: "",
     valorSemanal: "",
+        precoIntegral: null,
     descontoMensalidadePercentual: "",
     permiteCursosAdicionais: false,
     disponivelComoAdicional: false,
@@ -789,6 +794,7 @@ if (!termoTexto) return cursosPorStatus;
           {form.organizacaoCurricular === "LIVRE" && <CamposCursoLivre valorSemanal={form.valorSemanal} valorMensal={form.valorMensalidade} onChangeMensal={valor => setForm({ ...form, valorMensalidade: valor })} onChange={valor => setForm({ ...form, valorSemanal: valor })} />}
           {form.organizacaoCurricular !== "LIVRE" && <CamposPrecoDisciplinas ativo={form.precoPorDisciplina} faixas={form.faixasDisciplinas} onChange={dados => setForm(prev => ({ ...prev, precoPorDisciplina: dados.ativo ?? prev.precoPorDisciplina, faixasDisciplinas: dados.faixas ?? prev.faixasDisciplinas, ...(dados.ativo ? { participaCombo: false } : {}) }))} />}
           <CamposCursosAdicionais permite={form.permiteCursosAdicionais} disponivel={form.disponivelComoAdicional} incompativel={form.precoPorDisciplina || form.organizacaoCurricular === "LIVRE"} onChange={dados => setForm(prev => ({ ...prev, ...dados }))} />
+          {form.organizacaoCurricular !== "LIVRE" && <CamposPrecoIntegralCurso preco={form.precoIntegral} taxa={form.valorMatricula} onChange={precoIntegral => setForm(prev => ({ ...prev, precoIntegral }))} />}
           {!form.precoPorDisciplina && <CamposDescontoMensalidade valorMensalidade={form.valorMensalidade} percentual={form.descontoMensalidadePercentual} onChange={valor => setForm({ ...form, descontoMensalidadePercentual: valor })} />}
           {!form.precoPorDisciplina && <CamposComboCurso participaCombo={form.participaCombo} valorMensalidadeCombo={form.valorMensalidadeCombo} precosComboPorQuantidade={form.precosComboPorQuantidade}
             onChange={dados => setForm(prev => ({ ...prev, ...dados }))} />}
@@ -949,7 +955,8 @@ if (!termoTexto) return cursosPorStatus;
                           ? formatarMoeda(curso.valorMensalidade, locale)
                           : t("common.notInformed")}
                       </p>
-                      <ResumoDescontoMensalidade valorMensalidade={curso.valorMensalidade} percentual={curso.descontoMensalidadePercentual} />
+                      <ResumoPrecoIntegralCurso preco={curso.precoIntegral} taxa={curso.valorMatricula} />
+                  <ResumoDescontoMensalidade valorMensalidade={curso.valorMensalidade} percentual={curso.descontoMensalidadePercentual} />
 <p>
                         {t("common.installments")}:{" "}
                         {curso.quantidadeParcelas != null

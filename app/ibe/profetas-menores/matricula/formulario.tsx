@@ -5,7 +5,7 @@ import { useRef, useState } from "react";
 import type { FormEvent } from "react";
 import styles from "./matricula.module.css";
 
-export function FormularioMatricula() {
+export function FormularioMatricula({ precoCotacao }: { precoCotacao: string }) {
   const router = useRouter();
   const enviando = useRef(false);
   const [processando, setProcessando] = useState(false);
@@ -24,7 +24,7 @@ export function FormularioMatricula() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           nome: dados.get("nome"), email: dados.get("email"), whatsapp: dados.get("whatsapp"),
-          cpf: dados.get("cpf"), ciente: dados.get("ciente") === "on",
+          cpf: dados.get("cpf"), ciente: dados.get("ciente") === "on", precoCotacao,
         }),
       });
       const resultado = await resposta.json();
