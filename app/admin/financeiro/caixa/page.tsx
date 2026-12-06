@@ -714,9 +714,10 @@ export default function AdminFinanceiroCaixaPage() {
         charges: resultado.regularizados,
         students: resultado.acessosLiberados,
       }));
-      if (resultado.pendencias?.length || resultado.limiteAtingido) {
+      const pendencias = (resultado.pendencias?.length ?? 0) + (resultado.profetasMenores?.falhas ?? 0);
+      if (pendencias || resultado.limiteAtingido) {
         setErro(t("onlineCash.reconcilePending", {
-          count: resultado.pendencias?.length || 0,
+          count: pendencias,
         }));
       }
     } catch (erro: any) {

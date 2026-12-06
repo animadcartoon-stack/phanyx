@@ -4,12 +4,12 @@ const { test } = require('node:test');
 const ts = require('typescript');
 const { runInNewContext } = require('node:vm');
 
-function carregar(arquivo, dependencias = {}) {
+function carregar(arquivo, dependencias = {}, ambiente = {}) {
   const exports = {};
   const { outputText } = ts.transpileModule(readFileSync(arquivo, 'utf8'), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true },
   });
-  runInNewContext(outputText, { exports, require: (nome) => dependencias[nome] ?? require(nome), process, console, URL, Date });
+  runInNewContext(outputText, { exports, require: (nome) => dependencias[nome] ?? require(nome), process, console, URL, Date, Buffer, AbortSignal, ...ambiente });
   return exports;
 }
 
@@ -61,4 +61,139 @@ test('o preço configurado no curso é usado sem reprecificar pagamentos anterio
   assert.equal(classificarPagamentoProfetasMenores(parte, pagamento, 49.9), 'PAGO');
   assert.equal(classificarPagamentoProfetasMenores(parte, pagamento, 100), null);
   assert.equal(classificarPagamentoProfetasMenores(parte, { ...pagamento, value: 100 }, 100), 'PAGO');
+});
+
+function prepararConciliacao({ pagamentos, modo = 'production', ambienteVercel = 'production' }) {
+  const parte = {
+    id: 'parte-teste', matriculaOnlineIbeId: 'inscricao-teste', status: 'AGUARDANDO_PAGAMENTO',
+    formaSolicitada: 'PIX', asaasCheckoutId: 'chk-teste', asaasPaymentId: null,
+    externalReference: 'referencia-teste_P1', valor: 49.9, updatedAt: new Date('2026-12-05T13:00:00Z'),
+  };
+  const inscricao = {
+    id: parte.matriculaOnlineIbeId, origem: regras().OFERTA_PROFETAS_MENORES.origem, instituicaoId: 1,
+    status: 'AGUARDANDO_PAGAMENTO', externalReference: 'referencia-teste', valorTotal: 49.9, quantidadePartes: 1,
+    email: 'exemplo@example.invalid', cpf: '00000000000', disciplinasIds: '[101,102,103]',
+  };
+  const alu = { id: 15, nome: 'Pessoa fictícia', user: { email: inscricao.email, precisaTrocarSenha: false } };
+  const turma = { id: 7, cursoId: 8, instituicaoId: 1, poloId: 6, capacidadeMaxima: 50, disciplinasIds: [101, 102, 103] };
+  const valores = { consultas: [], entradas: [], caixa: [], lancamentos: [], matriculas: [], contratos: [], itens: [], emails: [] };
+  const db = {
+    $queryRaw: async () => [],
+    $transaction: async (fn) => fn(db),
+    matriculaOnlineIbePagamento: {
+      findMany: async ({ where, orderBy }) => {
+        assert.equal(where.matriculaOnlineIbe.instituicaoId, 1);
+        assert.equal(where.matriculaOnlineIbe.origem, inscricao.origem);
+        assert.equal(orderBy[0].updatedAt, 'asc');
+        return parte.status === 'PAGO' && inscricao.emailAcessoEnviadoEm ? [] : [{ ...parte }];
+      },
+      updateMany: async ({ where, data }) => {
+        if (where.updatedAt.getTime() !== parte.updatedAt.getTime() || where.status !== parte.status) return { count: 0 };
+        Object.assign(parte, data);
+        return { count: 1 };
+      },
+      update: async ({ data }) => Object.assign(parte, data),
+    },
+    matriculaOnlineIbe: {
+      findUniqueOrThrow: async () => ({ ...inscricao }),
+      update: async ({ data }) => Object.assign(inscricao, data),
+    },
+    matricula: {
+      count: async () => 0,
+      create: async ({ data }) => { valores.matriculas.push(data); return { id: 22 }; },
+    },
+    aluno: { findFirstOrThrow: async () => alu },
+    contrato: { findFirstOrThrow: async () => ({ tokenAssinatura: 'token-ficticio' }) },
+    itemMatricula: { createMany: async ({ data }) => valores.itens.push(...data) },
+    lancamentoFinanceiro: { create: async ({ data }) => { valores.lancamentos.push(data); return { id: 33 }; } },
+    caixa: {
+      create: async ({ data }) => { valores.caixa.push(data); return { id: 44 }; },
+      update: async ({ data }) => { valores.caixa.push(data); },
+    },
+    movimentoCaixa: { create: async ({ data }) => valores.entradas.push(data) },
+  };
+  const modulo = carregar('lib/ibe/profetas-menores-compensacao.ts', {
+    '@/lib/prisma': { prisma: db },
+    '@/lib/email': { enviarEmailMatriculaProfetasMenores: async (dados) => valores.emails.push(dados) },
+    '@/lib/matriculas/plano-contratado': { congelarPlanoContratado: () => ({}) },
+    '@/lib/matriculas/preco-integral-curso': precoIntegral,
+    '@/lib/contratos/contrato-matricula': { criarContratoPendenteMatricula: async (dados) => valores.contratos.push(dados.matriculaId) },
+    './profetas-menores-oferta': regras(),
+    './profetas-menores-inscricao': {
+      obterTurmaProfetasMenores: async () => turma,
+      verificarCadastroProfetasMenores: async () => ({ id: 19, aluno: { ...alu, cpf: inscricao.cpf } }),
+    },
+  }, {
+    process: { env: { ASAAS_ENV: modo, VERCEL_ENV: ambienteVercel, ASAAS_API_KEY: 'chave-de-teste', ASAAS_WEBHOOK_TOKEN: 'token-de-teste', IBE_INSTITUICAO_ID: '1' } },
+    fetch: async (url) => {
+      valores.consultas.push(url);
+      return { ok: true, json: async () => ({ data: pagamentos }) };
+    },
+    console: { error() {} },
+  });
+  return { modulo, inscricao, parte, valores };
+}
+
+const pixRecebido = { id: 'pay_ficticio', status: 'RECEIVED', billingType: 'PIX', value: 49.9, checkoutSession: 'chk-teste', externalReference: 'referencia-teste_P1' };
+
+test('Pix recebido sem webhook efetiva matrícula, caixa, contrato e e-mail uma vez', async () => {
+  const { modulo, inscricao, parte, valores } = prepararConciliacao({ pagamentos: [pixRecebido] });
+  const primeira = await modulo.reconciliarPagamentosProfetasMenores();
+  assert.equal(primeira.regularizados, 1);
+  assert.equal(primeira.falhas, 0);
+  assert.equal(valores.consultas[0].href, 'https://api.asaas.com/v3/payments?checkoutSession=chk-teste&limit=10');
+  assert.equal(inscricao.status, 'PAGO');
+  assert.equal(parte.asaasPaymentId, pixRecebido.id);
+  assert.equal(valores.caixa[0].status, 'ABERTO');
+  assert.equal(valores.caixa[1].status, 'FECHADO');
+  assert.equal(valores.entradas[0].valor, 49.9);
+  assert.equal(valores.entradas[0].formaPagamento, 'PIX');
+  assert.equal(valores.lancamentos[0].status, 'PAGO');
+  assert.equal(valores.itens.length, 3);
+  const seguinte = await modulo.reconciliarPagamentosProfetasMenores();
+  assert.equal(seguinte.regularizados, 0);
+  await modulo.processarAsaasProfetasMenores(parte, 'PAYMENT_RECEIVED', pixRecebido.id);
+  for (const chave of ['entradas', 'lancamentos', 'matriculas', 'contratos', 'emails']) assert.equal(valores[chave].length, 1);
+});
+
+test('conciliação só registra recebimentos identificados e no valor contratado', async () => {
+  const casos = [
+    { pagamentos: [] },
+    { pagamentos: [{ ...pixRecebido, status: 'PENDING' }] },
+    { pagamentos: [{ ...pixRecebido, status: 'CONFIRMED' }] },
+    { pagamentos: [{ ...pixRecebido, value: 50.9 }] },
+    { pagamentos: [{ ...pixRecebido, externalReference: 'de-outra-oferta' }] },
+    { pagamentos: [pixRecebido, { ...pixRecebido, id: 'pay_ambigua' }] },
+  ];
+  for (const caso of casos) {
+    const { modulo, valores } = prepararConciliacao(caso);
+    const resultado = await modulo.reconciliarPagamentosProfetasMenores();
+    assert.equal(resultado.regularizados, 0);
+    assert.equal(valores.entradas.length, 0);
+    assert.equal(valores.matriculas.length, 0);
+    assert.equal(valores.emails.length, 0);
+  }
+});
+
+test('a conciliação desta oferta só é executada com Asaas de produção fora do Preview', async () => {
+  for (const bloqueio of [{ modo: 'sandbox' }, { ambienteVercel: 'preview' }]) {
+    const { modulo, valores } = prepararConciliacao({ ...bloqueio, pagamentos: [pixRecebido] });
+    assert.equal((await modulo.reconciliarPagamentosProfetasMenores()).inspecionados, 0);
+    assert.equal(valores.consultas.length, 0);
+  }
+});
+
+test('a tarefa agendada exige autenticação antes de executar conciliação', async () => {
+  const path = 'app/api/internal/financeiro/profetas-menores/reconciliar/route.ts';
+  let executadas = 0;
+  const { GET } = carregar(path, {
+    'next/server': { NextResponse: { json: (content, options) => ({ content, ...options }) } },
+    '@/lib/ibe/profetas-menores-compensacao': { reconciliarPagamentosProfetasMenores: async () => { executadas++; return { falhas: 0 }; } },
+  }, { process: { env: { CRON_SECRET: 'segredo-de-teste' } } });
+  assert.equal((await GET(new Request('https://example.invalid', { headers: {} }))).status, 401);
+  assert.equal(executadas, 0);
+  const req = new Request('https://example.invalid', { headers: { authorization: 'Bearer segredo-de-teste' } });
+  assert.equal((await GET(req)).status, 200);
+  assert.equal(executadas, 1);
+  assert.ok(JSON.parse(readFileSync('vercel.json')).crons.some((job) => job.path === '/api/internal/financeiro/profetas-menores/reconciliar'));
 });

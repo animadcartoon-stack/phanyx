@@ -54,7 +54,7 @@ A página inicial e Planos levam à oferta pública e ao canal comercial existen
 
 ## Matrícula pública IBE — Profetas Menores
 
-A oferta de Natal tem link próprio, uma cobrança de R$ 49,90 e três disciplinas na turma CV-PM-T01 do polo SEDE. Preservar as regras de seleção, preços e pagamentos do checkout de Teologia. O servidor resolve a oferta pelo vínculo da turma, inclusive quando disciplinas são compartilhadas entre cursos. O pagamento precisa estar recebido no Asaas para gerar matrícula, caixa fechado, lançamento e contrato. O e-mail de acesso e assinatura pode ser reenviado pelo reprocessamento do evento sem duplicar registros acadêmicos ou financeiros. Estornos e disputas ficam registrados para conciliação no Master.
+A oferta de Natal tem link próprio, uma cobrança de R$ 49,90 e três disciplinas na turma CV-PM-T01 do polo SEDE. Preservar as regras de seleção, preços e pagamentos do checkout de Teologia. O servidor resolve a oferta pelo vínculo da turma, inclusive quando disciplinas são compartilhadas entre cursos. O pagamento precisa estar recebido no Asaas para gerar matrícula, caixa fechado, lançamento e contrato. O e-mail de acesso e assinatura pode ser reenviado pelo reprocessamento do evento sem duplicar registros acadêmicos ou financeiros. Estornos e disputas ficam registrados para conciliação no Master. A conciliação das sessões do curso consulta a cobrança original no Asaas de produção, pela tarefa agendada ou pelo botão do caixa. As duas entradas usam a mesma operação de baixa e matrícula do webhook.
 
 ## Preço integral do curso
 

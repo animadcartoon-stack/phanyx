@@ -29,7 +29,7 @@ function gerarSenhaTemporaria(referencia: string) {
 }
 
 async function consultarCobranca(
-  parte: MatriculaOnlineIbePagamento, asaasPaymentId: string,
+  parte: MatriculaOnlineIbePagamento, asaasPaymentId = "",
 ) {
   const apiKey = process.env.ASAAS_API_KEY;
   if (!apiKey || !parte.asaasCheckoutId) throw new Error("Checkout Asaas indisponível.");
@@ -42,12 +42,13 @@ async function consultarCobranca(
     cache: "no-store", signal: AbortSignal.timeout(10_000),
   });
   if (!resposta.ok) throw new Error("Falha na consulta da cobrança no Asaas.");
-  const resultado: { data?: CobrancaProfetasMenores[] } = await resposta.json();
+  const resultado: { data?: CobrancaProfetasMenores[]; hasMore?: boolean } = await resposta.json();
   const id = asaasPaymentId || parte.asaasPaymentId;
   const candidatas = Array.isArray(resultado.data) ? resultado.data : [];
-  const cobranca = id ? candidatas.find((item) => item.id === id) : candidatas.length === 1 ? candidatas[0] : undefined;
-  if (!cobranca?.id) throw new Error("Cobrança do checkout ainda não localizada no Asaas.");
-  return { ...cobranca, id: cobranca.id, checkoutSession: cobranca.checkoutSession ?? parte.asaasCheckoutId };
+  const cobranca = id
+    ? candidatas.find((item) => item.id === id)
+    : candidatas.length === 1 && !resultado.hasMore ? candidatas[0] : undefined;
+  return cobranca?.id ? { ...cobranca, id: cobranca.id, checkoutSession: cobranca.checkoutSession ?? parte.asaasCheckoutId } : null;
 }
 
 async function bloquearInscricao(db: Prisma.TransactionClient, id: string) {
@@ -105,13 +106,25 @@ export async function processarAsaasProfetasMenores(parte: MatriculaOnlineIbePag
   if (!eventoFinanceiroProfetasMenores(evento)) return { ignorado: true };
 
   const cobranca = await consultarCobranca(parte, asaasPaymentId);
+  if (!cobranca) throw new Error("Cobrança do checkout ainda não localizada no Asaas.");
+  return aplicarCobrancaProfetasMenores(parte, cobranca, evento);
+}
+
+async function aplicarCobrancaProfetasMenores(
+  parte: MatriculaOnlineIbePagamento,
+  cobranca: NonNullable<Awaited<ReturnType<typeof consultarCobranca>>>,
+  evento?: string,
+) {
   const estado = classificarPagamentoProfetasMenores(parte, cobranca, Number(parte.valor));
   if (!estado) {
-    if (evento === "PAYMENT_RECEIVED") throw new Error("Cobrança compensada incompatível com a oferta de Profetas Menores.");
+    if (evento === "PAYMENT_RECEIVED" || cobranca.status === "RECEIVED") {
+      throw new Error("Cobrança compensada incompatível com a oferta de Profetas Menores.");
+    }
     return { ignorado: true };
   }
 
-  const status = await prisma.$transaction(async (db) => {
+  const id = parte.matriculaOnlineIbeId;
+  const resultado = await prisma.$transaction(async (db) => {
     await bloquearInscricao(db, id);
     const inscricao = await db.matriculaOnlineIbe.findUniqueOrThrow({ where: { id } });
     const precoRegistrado = lerPrecoIntegralOnline(inscricao.precoIntegralContratado, inscricao.valorTotal);
@@ -125,18 +138,17 @@ export async function processarAsaasProfetasMenores(parte: MatriculaOnlineIbePag
     ) throw new Error("Inscrição incompatível com a cobrança de Profetas Menores.");
 
     if (inscricao.status === "ESTORNADO" || (estado === "AGUARDANDO_COMPENSACAO" && inscricao.matriculaGeradaId)) {
-      return inscricao.status;
+      return { status: inscricao.status };
     }
     if (estado !== "PAGO") {
       await db.matriculaOnlineIbePagamento.update({ where: { id: parte.id }, data: {
         status: estado, asaasPaymentId: cobranca.id, billingTypeAsaas: cobranca.billingType,
       } });
       await db.matriculaOnlineIbe.update({ where: { id }, data: { status: estado, asaasPaymentId: cobranca.id } });
-      return estado;
+      return { status: estado };
     }
     if (inscricao.matriculaGeradaId) {
-      if (inscricao.status === "PAGO") return "PAGO";
-      return inscricao.status;
+      return { status: inscricao.status };
     }
 
     const turma = await obterTurmaProfetasMenores(db, false);
@@ -156,7 +168,7 @@ export async function processarAsaasProfetasMenores(parte: MatriculaOnlineIbePag
       await db.matriculaOnlineIbe.update({ where: { id }, data: {
         status: "EM_CONCILIACAO", asaasPaymentId: cobranca.id, valorPago: inscricao.valorTotal,
       } });
-      return "EM_CONCILIACAO";
+      return { status: "EM_CONCILIACAO" };
     }
 
     const cpf = inscricao.cpf ?? "";
@@ -224,9 +236,63 @@ export async function processarAsaasProfetasMenores(parte: MatriculaOnlineIbePag
       status: "PAGO", valorPago: valor, asaasPaymentId: cobranca.id, alunoGeradoId: aluno.id,
       matriculaGeradaId: matricula.id, acessoLiberadoEm: agora,
     } });
-    return "PAGO";
+    return { status: "PAGO", matriculaCriada: true };
   }, { timeout: 20_000 });
 
-  if (status === "PAGO") await notificarAluno(id);
-  return { status };
+  if (resultado.status === "PAGO") await notificarAluno(id);
+  return resultado;
+}
+
+export async function reconciliarPagamentosProfetasMenores() {
+  const resumo = { inspecionados: 0, regularizados: 0, falhas: 0 };
+  const instituicaoId = Number(process.env.IBE_INSTITUICAO_ID || 0);
+  if (process.env.ASAAS_ENV !== "production" || process.env.VERCEL_ENV === "preview" ||
+      !Number.isSafeInteger(instituicaoId) || instituicaoId <= 0) return resumo;
+
+  const lote = 12;
+  const cobrancas = await prisma.matriculaOnlineIbePagamento.findMany({
+    where: {
+      asaasCheckoutId: { not: null },
+      tipoIntegracao: "CHECKOUT",
+      matriculaOnlineIbe: { instituicaoId, origem: oferta.origem },
+      OR: [
+        { status: "AGUARDANDO_COMPENSACAO" },
+        { status: "PAGO", matriculaOnlineIbe: { status: "PAGO", emailAcessoEnviadoEm: null } },
+        {
+          status: { in: ["AGUARDANDO_PAGAMENTO", "EXPIRADO", "CANCELADO"] },
+          // As sessões são verificadas por tempo suficiente para a liquidação do cartão.
+          createdAt: { gte: new Date(Date.now() - 45 * 24 * 60 * 60 * 1000) },
+        },
+      ],
+    },
+    orderBy: [{ updatedAt: "asc" }, { id: "asc" }],
+    take: lote,
+  });
+
+  // A rotação evita que sessões abandonadas ocupem sempre o mesmo lote.
+  for (let inicio = 0; inicio < cobrancas.length; inicio += 4) {
+    await Promise.all(cobrancas.slice(inicio, inicio + 4).map(async (parte) => {
+      try {
+        const reserva = await prisma.matriculaOnlineIbePagamento.updateMany({
+          where: { id: parte.id, updatedAt: parte.updatedAt, status: parte.status },
+          data: { updatedAt: new Date(Math.max(Date.now(), parte.updatedAt.getTime() + 1)) },
+        });
+        if (reserva.count !== 1) return;
+
+        resumo.inspecionados++;
+        if (parte.status === "PAGO") {
+          await notificarAluno(parte.matriculaOnlineIbeId);
+          return;
+        }
+        const cobranca = await consultarCobranca(parte);
+        if (!cobranca) return;
+        const resultado = await aplicarCobrancaProfetasMenores(parte, cobranca);
+        if (resultado.matriculaCriada) resumo.regularizados++;
+      } catch (error) {
+        resumo.falhas++;
+        console.error("Falha ao conciliar checkout de Profetas Menores", error instanceof Error ? error.name : "Erro");
+      }
+    }));
+  }
+  return resumo;
 }
