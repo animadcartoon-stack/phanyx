@@ -21,7 +21,7 @@ export function compararDocumento(cadastrado: unknown, recebido: unknown) {
   const a = limpar(cadastrado), b = limpar(recebido);
   return ![11,14].includes(a.length) || ![11,14].includes(b.length) ? "NAO_COMPARADO" : a === b ? "COINCIDE" : "DIVERGENTE";
 }
-export async function consultarContaAsaas(ambiente: string, segredo: string, documento: unknown, requisitar: typeof fetch = fetch) {
+export async function consultarContaAsaas(ambiente: string, segredo: string, documento: unknown, requisitar: typeof fetch = fetch, receberCarteira?: (id: unknown) => void) {
   const {base, token} = configuracaoConsultaAsaas(ambiente, segredo);
   async function get(p: string) {
     const r = await requisitar(base + p, {method:"GET", headers:{accept:"application/json", "User-Agent":"PHANYX/1.0", access_token:token}, redirect:"error", cache:"no-store", signal:AbortSignal.timeout(12000)});
@@ -32,5 +32,6 @@ export async function consultarContaAsaas(ambiente: string, segredo: string, doc
   }
   const [numero, comercial, status, carteira] = await Promise.all([get("/myAccount/accountNumber"),get("/myAccount/commercialInfo/"),get("/myAccount/status/"),get("/wallets/")]);
   const situacao = ["APPROVED","PENDING","AWAITING_APPROVAL","REJECTED"].includes(status.general) ? status.general as string : "UNKNOWN";
+  receberCarteira?.(carteira.id || carteira.walletId);
   return { agencia:mascararIdentificador(numero.agency), conta:mascararIdentificador(numero.account), carteira:mascararIdentificador(carteira.id || carteira.walletId), situacao, documento:compararDocumento(documento, comercial.cpfCnpj), consultadoEm:new Date().toISOString(), ambiente };
 }

@@ -2551,6 +2551,8 @@ model ContaFinanceiraInstituicao {
   ativa              Boolean @default(true)
 
   ultimaSincronizacaoEm DateTime?
+  identidadeCarteiraVerificada String? @unique
+  conexaoVerificadaEm DateTime?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

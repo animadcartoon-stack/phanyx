@@ -7,6 +7,7 @@ import {
 import { planoTemRecurso } from "@/lib/plano-acesso";
 import { criptografarCredencial } from "@/lib/crypto-credenciais";
 
+import { alteracaoInvalidaVerificacao } from "@/lib/financeiro/identidade-conta-asaas";
 export const dynamic = "force-dynamic";
 
 const ROLES_LEITURA = [
@@ -111,6 +112,7 @@ function serializarConta(conta: any) {
     webhookAtivo: conta.webhookAtivo,
 
     ultimaSincronizacaoEm: conta.ultimaSincronizacaoEm,
+    conexaoVerificadaEm: conta.conexaoVerificadaEm,
 
     credenciaisConfiguradas:
       Boolean(conta.credenciaisCriptografadas),
@@ -800,6 +802,9 @@ export async function PATCH(
         { status: 409 }
       );
     }
+
+    // Nunca liberar a identidade previamente vinculada por uma simples edicao.
+    if (alteracaoInvalidaVerificacao(dados, existente)) dados.conexaoVerificadaEm = null;
 
     const alterarPadrao =
       body?.padraoRecebimentos !==
