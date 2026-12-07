@@ -1,6 +1,7 @@
 "use client";
 import {useEffect,useState} from 'react';
 import ImportarCatalogo from './ImportarCatalogo';
+import RevisaoCatalogo from './RevisaoCatalogo';
 import type {InstituicaoCatalogo} from '@/lib/financeiro/catalogo-bancario';
 type Banco=InstituicaoCatalogo & {ativa:boolean};
 const vazio={id:'',nome:'',pais:'',codigo:'',aliases:'',ativa:true};
@@ -15,5 +16,6 @@ export default function CatalogoBancarioMaster(){
  {(['nome','pais','codigo','aliases'] as const).map(k=><label key={k}>{({nome:'Nome',pais:'País (ISO de 2 letras ou MULTI)',codigo:'Código local',aliases:'Siglas e nomes alternativos (vírgula)'})[k]}<input className={campo} required={k==='nome'||k==='pais'} value={form[k]} onChange={e=>setForm(a=>({...a,[k]:k==='pais'?e.target.value.toUpperCase():e.target.value}))}/></label>)}
  <label><input type="checkbox" checked={form.ativa} onChange={e=>setForm(a=>({...a,ativa:e.target.checked}))}/> Ativo no catálogo</label><div className="flex gap-2"><button disabled={ocupado} className="rounded-lg bg-blue-600 px-4 py-2 text-white">Salvar</button><button type="button" onClick={()=>setForm(vazio)}>Cancelar</button></div></form>
  <ImportarCatalogo aoImportar={carregar}/>
+ <RevisaoCatalogo aoAlterar={carregar}/>
  <input className={campo} placeholder="Pesquisar banco, país ou código" value={busca} onChange={e=>setBusca(e.target.value)}/><div className="divide-y rounded-xl border">{bancos.filter(b=>[b.nome,b.pais,...b.aliases,...b.codigos.map(c=>c.valor)].join(' ').toLowerCase().includes(busca.toLowerCase())).map(b=><div key={b.id} className="flex items-center justify-between gap-3 p-3"><span>{b.pais} · {b.nome} · {b.codigos.map(c=>c.valor).join(', ')} {!b.ativa&&'(Inativo)'}</span><button className="text-blue-600" onClick={()=>setForm({id:b.id,nome:b.nome,pais:b.pais,codigo:b.codigos[0]?.valor||'',aliases:b.aliases.join(', '),ativa:b.ativa})}>Editar</button></div>)}</div></main>;
 }

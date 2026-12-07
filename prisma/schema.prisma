@@ -12382,3 +12382,20 @@ model BancoCatalogoAuditoria {
  criadoEm DateTime @default(now())
  @@index([criadoEm])
 }
+
+model BancoCatalogoSugestao {
+ id Int @id @default(autoincrement())
+ instituicaoId Int
+ autorId String
+ chave String
+ pais String
+ nome String
+ codigo String
+ aliases String[] @default([])
+ status String @default("PENDENTE")
+ criadoEm DateTime @default(now())
+ avaliadoEm DateTime?
+ avaliadorId String?
+ @@unique([instituicaoId, chave])
+ @@index([status, criadoEm])
+}
