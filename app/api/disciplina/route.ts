@@ -31,6 +31,9 @@ export async function GET() {
       },
       include: {
         curso: true,
+        professor: {
+          select: { id: true, nome: true },
+        },
       },
       orderBy: {
         nome: "asc",
