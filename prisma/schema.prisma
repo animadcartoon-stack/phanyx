@@ -12373,3 +12373,12 @@ model BancoCatalogoGlobal {
   atualizadoEm DateTime @updatedAt
   @@index([pais, ativa])
 }
+
+model BancoCatalogoAuditoria {
+ id Int @id @default(autoincrement())
+ administradorId String
+ acao String
+ detalhes Json
+ criadoEm DateTime @default(now())
+ @@index([criadoEm])
+}
