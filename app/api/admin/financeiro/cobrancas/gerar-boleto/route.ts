@@ -12,6 +12,7 @@ import {
 } from "@/lib/server-auth";
 import { planoTemRecurso } from "@/lib/plano-acesso";
 import { obterProvedorFinanceiro } from "@/lib/financeiro/provedores";
+import { validarContaBoleto } from "@/lib/financeiro/validar-conta-boleto";
 
 export const dynamic = "force-dynamic";
 
@@ -246,53 +247,16 @@ async function obterContaFinanceira({
   instituicaoId: number;
   contaFinanceiraId: number | null;
 }) {
-  if (contaFinanceiraId) {
-    return prisma
-      .contaFinanceiraInstituicao
-      .findFirst({
-        where: {
-          id: contaFinanceiraId,
-          instituicaoId,
-          ativa: true,
-          suportaBoleto: true,
-        },
-      });
+  const contas = prisma.contaFinanceiraInstituicao;
+  if (contaFinanceiraId !== null) {
+    return contas.findFirst({ where: { id: contaFinanceiraId, instituicaoId } });
   }
-
-  const padrao =
-    await prisma
-      .contaFinanceiraInstituicao
-      .findFirst({
-        where: {
-          instituicaoId,
-          ativa: true,
-          suportaBoleto: true,
-          padraoRecebimentos: true,
-        },
-      });
-
-  if (padrao) {
-    return padrao;
-  }
-
-  const contas =
-    await prisma
-      .contaFinanceiraInstituicao
-      .findMany({
-        where: {
-          instituicaoId,
-          ativa: true,
-          suportaBoleto: true,
-        },
-
-        take: 2,
-      });
-
-  if (contas.length === 1) {
-    return contas[0];
-  }
-
-  return null;
+  // Uma conta padrao incompativel nao autoriza redirecionar para outra conta.
+  const padroes = await contas.findMany({ where: { instituicaoId, padraoRecebimentos: true }, take: 2 });
+  if (padroes.length > 1) return null;
+  if (padroes.length === 1) return padroes[0];
+  const candidatas = await contas.findMany({ where: { instituicaoId, ativa: true, suportaBoleto: true }, take: 2 });
+  return candidatas.length === 1 ? candidatas[0] : null;
 }
 
 export async function POST(
@@ -595,6 +559,11 @@ export async function POST(
           status: 409,
         }
       );
+    }
+
+    const impedimentoConta = validarContaBoleto(conta, instituicaoId);
+    if (impedimentoConta) {
+      return NextResponse.json({ codigo: impedimentoConta, error: "A conta selecionada nao esta habilitada para boletos Asaas em reais. Revise a conta financeira." }, { status: 409 });
     }
 
     const provedor =
