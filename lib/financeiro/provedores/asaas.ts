@@ -1,4 +1,7 @@
 ﻿import "server-only";
+import { baseOficialAsaas, exigirMesmaCredencial, identidadeAptaParaEmissao } from "../credencial-emissao-asaas";
+import { configuracaoConsultaAsaas, consultarContaAsaas } from "../verificar-conexao-asaas";
+import { identidadeCarteira } from "../identidade-conta-asaas";
 
 import { limiteDescontoPontualidade } from "../desconto-pontualidade";
 
@@ -216,37 +219,24 @@ function obterCredenciais(
   }
 }
 
-function obterBaseUrl(
-  configuracao: ConfiguracaoProvedorFinanceiro,
-  credenciais: CredenciaisAsaas
-) {
-  if (credenciais.baseUrl) {
-    if (
-      !credenciais.baseUrl.startsWith(
-        "https://"
-      )
-    ) {
-      throw new Error(
-        "URL da API Asaas inválida."
-      );
-    }
+function obterBaseUrl(configuracao: ConfiguracaoProvedorFinanceiro, credenciais: CredenciaisAsaas) {
+  return baseOficialAsaas(configuracao.ambienteIntegracao, credenciais.baseUrl);
+}
 
-    return credenciais.baseUrl
-      .replace(/\/+$/, "");
-  }
-
-  const ambiente = String(
-    configuracao.ambienteIntegracao ||
-      "PRODUCAO"
-  )
-    .trim()
-    .toUpperCase();
-
-  if (ambiente === "PRODUCAO") {
-    return "https://api.asaas.com/v3";
-  }
-
-  return "https://api-sandbox.asaas.com/v3";
+// Antes da emissao, validar a identidade com o mesmo segredo que o adaptador utilizara.
+// Divergencias com configuracoes antigas exigem migracao explicita, nunca fallback silencioso.
+export async function confirmarIdentidadeParaEmissaoAsaas(conta: ConfiguracaoProvedorFinanceiro & {
+  identidadeCarteiraVerificada: string | null; conexaoVerificadaEm: Date | null; titularDocumento: string | null;
+}) {
+  if (!identidadeAptaParaEmissao(conta.identidadeCarteiraVerificada, conta.conexaoVerificadaEm) || !conta.credenciaisCriptografadas) throw new Error("CONTA_NAO_VERIFICADA");
+  const segredo = descriptografarCredencial(conta.credenciaisCriptografadas);
+  const local = configuracaoConsultaAsaas(conta.ambienteIntegracao, segredo);
+  const efetiva = obterCredenciais(conta);
+  exigirMesmaCredencial(local.token, efetiva.apiKey, local.base, obterBaseUrl(conta, efetiva));
+  let carteira: unknown;
+  const resultado = await consultarContaAsaas(conta.ambienteIntegracao, segredo, conta.titularDocumento, fetch, id => { carteira = id; });
+  const identidade = identidadeCarteira(conta.ambienteIntegracao, carteira, resultado.documento, resultado.situacao);
+  if (!identidade || identidade !== conta.identidadeCarteiraVerificada) throw new Error("IDENTIDADE_FINANCEIRA_DIVERGENTE");
 }
 
 async function requisicaoAsaas<T>(
@@ -282,6 +272,7 @@ async function requisicaoAsaas<T>(
         ...(init?.headers || {}),
       },
 
+      redirect: "error",
       cache: "no-store",
     }
   );

@@ -13,6 +13,7 @@ import {
 import { planoTemRecurso } from "@/lib/plano-acesso";
 import { obterProvedorFinanceiro } from "@/lib/financeiro/provedores";
 import { validarContaBoleto } from "@/lib/financeiro/validar-conta-boleto";
+import { confirmarIdentidadeParaEmissaoAsaas } from "@/lib/financeiro/provedores/asaas";
 
 export const dynamic = "force-dynamic";
 
@@ -564,6 +565,12 @@ export async function POST(
     const impedimentoConta = validarContaBoleto(conta, instituicaoId);
     if (impedimentoConta) {
       return NextResponse.json({ codigo: impedimentoConta, error: "A conta selecionada nao esta habilitada para boletos Asaas em reais. Revise a conta financeira." }, { status: 409 });
+    }
+
+    try {
+      await confirmarIdentidadeParaEmissaoAsaas(conta);
+    } catch {
+      return NextResponse.json({ codigo: "IDENTIDADE_FINANCEIRA_NAO_CONFIRMADA", error: "Nao foi possivel confirmar a identidade da conta selecionada. Verifique a conexao ou solicite a migracao da integracao existente." }, { status: 409 });
     }
 
     const provedor =
