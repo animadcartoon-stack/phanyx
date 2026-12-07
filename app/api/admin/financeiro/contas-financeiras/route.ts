@@ -846,9 +846,7 @@ export async function PATCH(
           }
 
           return tx.contaFinanceiraInstituicao.update({
-            where: {
-              id,
-            },
+            where: { id, instituicaoId: usuario.instituicaoId!, updatedAt: existente.updatedAt },
             data: dados,
           });
         }
@@ -896,12 +894,12 @@ export async function DELETE(req: NextRequest) {
       await tx.$queryRaw`SELECT "id" FROM "ContaFinanceiraInstituicao" WHERE "id" = ${id} AND "instituicaoId" = ${instituicaoId} FOR UPDATE`;
       const conta = await tx.contaFinanceiraInstituicao.findFirst({
         where: { id, instituicaoId },
-        include: { _count: { select: { cobrancas: true, clientesExternos: true, eventosWebhook: true } } },
+        include: { _count: { select: { cobrancas: true, clientesExternos: true, eventosWebhook: true, recebimentosOnline: true } } },
       });
       if (!conta) return "CONTA_NAO_ENCONTRADA";
       if (conta.padraoRecebimentos) return "CONTA_PADRAO_PROTEGIDA";
       if (conta.integracaoAtiva || conta.webhookAtivo || conta.credenciaisCriptografadas || conta.webhookSecretCriptografado || conta.contaExternaId) return "CONTA_INTEGRADA_PROTEGIDA";
-      if (conta._count.cobrancas || conta._count.clientesExternos || conta._count.eventosWebhook) return "CONTA_COM_HISTORICO";
+      if (conta._count.cobrancas || conta._count.clientesExternos || conta._count.eventosWebhook || conta._count.recebimentosOnline) return "CONTA_COM_HISTORICO";
       await tx.contaFinanceiraInstituicao.delete({ where: { id_instituicaoId: { id, instituicaoId } } });
       return "CONTA_EXCLUIDA";
     });

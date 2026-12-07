@@ -1008,8 +1008,8 @@ export async function POST(req: Request) {
         cpf,
 
         valorTotal: valorTotalSeguro,
+        instituicaoId: curso.instituicaoId,
         ...(cotacao && {
-          instituicaoId: curso.instituicaoId,
           precoIntegralContratado: { versao: 1, cursoId: curso.id, cotacao },
         }),
         valorPago: 0,

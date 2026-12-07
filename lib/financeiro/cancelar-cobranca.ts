@@ -3,6 +3,8 @@ import { randomUUID } from "node:crypto";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { obterProvedorFinanceiro } from "@/lib/financeiro/provedores";
+import { confirmarIdentidadeParaEmissaoAsaas } from "@/lib/financeiro/provedores/asaas";
+import { rotaRegistrada } from "@/lib/financeiro/roteamento-recebimento";
 import { objetoJson } from "@/lib/financeiro/divergencias";
 import { estadoCancelamentoBancario } from "@/lib/financeiro/cancelamento-bancario-estado";
 
@@ -53,12 +55,18 @@ export async function cancelarCobrancaFinanceira(params: {
     if (c.statusBancario !== "CANCELADO") {
       // Nunca concluir localmente enquanto uma emissão externa pode estar em andamento.
       if (c.statusBancario === "EM_PROCESSAMENTO") throw new Error("EMISSAO_EM_ANDAMENTO");
-      const provedor = obterProvedorFinanceiro(c.contaFinanceira);
+      const identidade = rotaRegistrada(c.metadata);
+      if (identidade) {
+        if (c.contaFinanceira.identidadeCarteiraVerificada !== identidade) throw new Error("IDENTIDADE_FINANCEIRA_DIVERGENTE");
+        await confirmarIdentidadeParaEmissaoAsaas(c.contaFinanceira);
+      }
+      const provedor = obterProvedorFinanceiro({ ...c.contaFinanceira, origemCredencial: identidade ? "CONTA" : "HISTORICO" });
       let externoId = c.cobrancaExternaId;
       if (!externoId) {
         const achado = await provedor.buscarBoletoPorReferencia(c.referenciaExterna || `PHANYX_COBRANCA:${instituicaoId}:${c.lancamentoFinanceiroId}`);
         externoId = achado?.cobrancaExternaId || null;
       }
+      if (!externoId) throw new Error("CANCELAMENTO_SEM_CONFIRMACAO_EXTERNA");
       if (externoId) {
         await provedor.cancelarBoleto({ cobrancaExternaId: externoId,
           clienteExternoId: c.clienteExternoId || "", referenciaExterna: c.referenciaExterna || "",
@@ -94,7 +102,7 @@ export async function cancelarCobrancaFinanceira(params: {
       if (!atual) return;
       const estado = estadoCancelamentoBancario(atual.metadata);
       if (estado.token !== token) return;
-      const revisao = ["PAGAMENTO_NAO_CANCELAVEL", "IDENTIDADE_COBRANCA_INCOMPLETA", "IDENTIDADE_COBRANCA_DIVERGENTE", "ORIGEM_RECORRENTE_REQUER_CANCELAMENTO_PROPRIO"].includes(codigo);
+      const revisao = ["PAGAMENTO_NAO_CANCELAVEL", "IDENTIDADE_COBRANCA_INCOMPLETA", "IDENTIDADE_COBRANCA_DIVERGENTE", "ORIGEM_RECORRENTE_REQUER_CANCELAMENTO_PROPRIO", "CANCELAMENTO_SEM_CONFIRMACAO_EXTERNA", "IDENTIDADE_FINANCEIRA_DIVERGENTE"].includes(codigo);
       await tx.cobrancaFinanceira.update({ where: { id }, data: {
         erroIntegracao: revisao ? "CANCELAMENTO_BANCARIO_REQUER_REVISAO" : "CANCELAMENTO_BANCARIO_PENDENTE",
         metadata: { ...objetoJson(atual.metadata), cancelamentoBancario: { ...estado,
