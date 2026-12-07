@@ -8,6 +8,7 @@ import {
 } from "react";
 import { useRouter } from "next/navigation";
 import SugerirBanco from "./SugerirBanco";
+import VerificarConexao from "./VerificarConexao";
 import { useLocale, useTranslations } from "next-intl";
 import { buscarInstituicoesBancarias, catalogoBancario, type InstituicaoCatalogo } from "@/lib/financeiro/catalogo-bancario";
 
@@ -625,6 +626,7 @@ export default function ContasFinanceirasPage() {
                     </div>
                   </div>
 
+                  {podeEditar && conta.provedor === "ASAAS" && <VerificarConexao key={`${conta.id}-${conta.ambienteIntegracao}`} id={conta.id} />}
                   {conta.provedor === "ASAAS" && (
                     <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-900">
                       <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
