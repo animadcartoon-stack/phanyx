@@ -70,6 +70,12 @@ const exclusaoTextos: Record<string, { botao: string; aviso: string; padrao: str
 const paisesBancarios = ["AD","AE","AF","AG","AI","AL","AM","AO","AQ","AR","AS","AT","AU","AW","AX","AZ","BA","BB","BD","BE","BF","BG","BH","BI","BJ","BL","BM","BN","BO","BQ","BR","BS","BT","BV","BW","BY","BZ","CA","CC","CD","CF","CG","CH","CI","CK","CL","CM","CN","CO","CR","CU","CV","CW","CX","CY","CZ","DE","DJ","DK","DM","DO","DZ","EC","EE","EG","EH","ER","ES","ET","FI","FJ","FK","FM","FO","FR","GA","GB","GD","GE","GF","GG","GH","GI","GL","GM","GN","GP","GQ","GR","GS","GT","GU","GW","GY","HK","HM","HN","HR","HT","HU","ID","IE","IL","IM","IN","IO","IQ","IR","IS","IT","JE","JM","JO","JP","KE","KG","KH","KI","KM","KN","KP","KR","KW","KY","KZ","LA","LB","LC","LI","LK","LR","LS","LT","LU","LV","LY","MA","MC","MD","ME","MF","MG","MH","MK","ML","MM","MN","MO","MP","MQ","MR","MS","MT","MU","MV","MW","MX","MY","MZ","NA","NC","NE","NF","NG","NI","NL","NO","NP","NR","NU","NZ","OM","PA","PE","PF","PG","PH","PK","PL","PM","PN","PR","PS","PT","PW","PY","QA","RE","RO","RS","RU","RW","SA","SB","SC","SD","SE","SG","SH","SI","SJ","SK","SL","SM","SN","SO","SR","SS","ST","SV","SX","SY","SZ","TC","TD","TF","TG","TH","TJ","TK","TL","TM","TN","TO","TR","TT","TV","TW","TZ","UA","UG","UM","US","UY","UZ","VA","VC","VE","VG","VI","VN","VU","WF","WS","YE","YT","ZA","ZM","ZW"];
 const textosBanco: Record<string,string[]> = {"pt":["País da conta","Banco ou instituição financeira","Pesquisar por nome ou código","Usar nome informado / cadastro manual","Sugestões — confirme os códigos com seu banco","Sem integração automática","Integração ainda não disponível","Número de roteamento local","Selecione o país"],"en":["Account country","Bank or financial institution","Search by name or code","Use entered name / manual entry","Suggestions — confirm codes with your bank","No automatic integration","Integration not yet available","Local routing number","Select country"],"es":["País de la cuenta","Banco o institución financiera","Buscar por nombre o código","Usar nombre indicado / registro manual","Sugerencias — confirme los códigos con su banco","Sin integración automática","Integración aún no disponible","Código de ruta local","Seleccione el país"],"fr":["Pays du compte","Banque ou établissement financier","Rechercher par nom ou code","Utiliser le nom saisi / saisie manuelle","Suggestions — confirmez les codes auprès de votre banque","Sans intégration automatique","Intégration non disponible","Code de routage local","Sélectionnez le pays"],"it":["Paese del conto","Banca o istituto finanziario","Cerca per nome o codice","Usa nome inserito / inserimento manuale","Suggerimenti — verifica i codici con la banca","Senza integrazione automatica","Integrazione non disponibile","Codice di instradamento locale","Seleziona paese"],"de":["Kontoland","Bank oder Finanzinstitut","Nach Name oder Code suchen","Eingegebenen Namen verwenden","Vorschläge — Codes bei der Bank bestätigen","Keine automatische Integration","Integration noch nicht verfügbar","Lokale Bankleitzahl","Land auswählen"]};
 
+const tiposContaInternacionais = ['BANCO','CORRENTE','POUPANCA','PAGAMENTO','INVESTIMENTO','CARTEIRA_DIGITAL','CAIXA_FISICO','OUTROS'];
+const provedoresFuturos = ['Stripe','PayPal','Mercado Pago','PagBank','Pagar.me','Efí Bank','Adyen','GoCardless','Square','Integração bancária direta'];
+const textosContaInternacional: Record<string,string[]> = {"pt":["Conta bancária (genérica)","Conta corrente","Poupança","Conta de pagamento","Investimento","Carteira digital","Caixa físico","Outra","Integração ainda indisponível","Pesquisar moeda por nome, código ou símbolo"],"en":["Bank account (generic)","Checking account","Savings account","Payment account","Investment account","Digital wallet","Cash on hand","Other","Integration not yet available","Search currency by name, code or symbol"],"es":["Cuenta bancaria (genérica)","Cuenta corriente","Cuenta de ahorro","Cuenta de pago","Cuenta de inversión","Billetera digital","Caja física","Otra","Integración aún no disponible","Buscar moneda por nombre, código o símbolo"],"fr":["Compte bancaire (générique)","Compte courant","Compte épargne","Compte de paiement","Compte de placement","Portefeuille numérique","Caisse physique","Autre","Intégration non disponible","Rechercher une devise par nom, code ou symbole"],"it":["Conto bancario (generico)","Conto corrente","Conto di risparmio","Conto di pagamento","Conto di investimento","Portafoglio digitale","Cassa fisica","Altro","Integrazione non disponibile","Cerca valuta per nome, codice o simbolo"],"de":["Bankkonto (allgemein)","Girokonto","Sparkonto","Zahlungskonto","Anlagekonto","Digitale Geldbörse","Bargeldkasse","Sonstiges","Integration noch nicht verfügbar","Währung nach Name, Code oder Symbol suchen"]};
+// Intl fornece nomes e símbolos localizados. Não se trata de lista de moedas aceitas pelo Asaas.
+const moedasFallback = 'AED AFN ALL AMD ANG AOA ARS AUD AWG AZN BAM BBD BDT BGN BHD BIF BMD BND BOB BRL BSD BTN BWP BYN BZD CAD CDF CHF CLP CNY COP CRC CUP CVE CZK DJF DKK DOP DZD EGP ERN ETB EUR FJD FKP GBP GEL GHS GIP GMD GNF GTQ GYD HKD HNL HTG HUF IDR ILS INR IQD IRR ISK JMD JOD JPY KES KGS KHR KMF KPW KRW KWD KYD KZT LAK LBP LKR LRD LSL LYD MAD MDL MGA MKD MMK MNT MOP MRU MUR MVR MWK MXN MYR MZN NAD NGN NIO NOK NPR NZD OMR PAB PEN PGK PHP PKR PLN PYG QAR RON RSD RUB RWF SAR SBD SCR SDG SEK SGD SHP SLE SOS SRD SSP STN SVC SYP SZL THB TJS TMT TND TOP TRY TTD TWD TZS UAH UGX USD UYU UZS VES VND VUV WST XAF XCD XOF XPF YER ZAR ZMW ZWG'.split(' ');
+
 type ContaFinanceira = {
   id: number;
   nome: string;
@@ -158,6 +164,17 @@ export default function ContasFinanceirasPage() {
   const idioma = useLocale().split("-")[0];
   const textos = exclusaoTextos[idioma] ?? exclusaoTextos.en;
   const tb = textosBanco[idioma] ?? textosBanco.en;
+  const tc = textosContaInternacional[idioma] ?? textosContaInternacional.en;
+  const [buscaMoeda, setBuscaMoeda] = useState("");
+  const intlMoedas = Intl as typeof Intl & { supportedValuesOf?: (key: string) => string[] };
+  const codigosMoeda = Array.from(new Set([...moedasFallback, ...(intlMoedas.supportedValuesOf?.("currency") ?? [])]));
+  const nomesMoeda = new Intl.DisplayNames([idioma], { type: "currency" });
+  const normalizarMoeda = (v: string) => v.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const opcoesMoeda = codigosMoeda.map(c => {
+    const nome = nomesMoeda.of(c) || c;
+    const simbolo = new Intl.NumberFormat(idioma, { style: "currency", currency: c, currencyDisplay: "narrowSymbol" }).formatToParts(0).find(p => p.type === "currency")?.value || c;
+    return { c, nome, simbolo };
+  }).filter(m => normalizarMoeda(m.c + " " + m.nome + " " + m.simbolo).includes(normalizarMoeda(buscaMoeda))).sort((a,b) => a.nome.localeCompare(b.nome, idioma));
   const [buscaBanco, setBuscaBanco] = useState("");
   const [sugerirBanco, setSugerirBanco] = useState(false);
   const nomesPais = new Intl.DisplayNames([idioma], { type: "region" });
@@ -232,6 +249,7 @@ export default function ContasFinanceirasPage() {
     setEditando(null);
     setForm(inicial);
     setBuscaBanco("");
+    setBuscaMoeda("");
     setSugerirBanco(false);
     setErro("");
     setSucesso("");
@@ -241,6 +259,7 @@ export default function ContasFinanceirasPage() {
   function editarConta(conta: ContaFinanceira) {
     setEditando(conta);
     setBuscaBanco(conta.nomeBanco || "");
+    setBuscaMoeda("");
     setSugerirBanco(false);
 
     setForm({
@@ -695,6 +714,7 @@ export default function ContasFinanceirasPage() {
                   {!['MANUAL','ASAAS'].includes(form.provedor) && <option value={form.provedor}>{form.provedor}</option>}
                   <option value="MANUAL">{tb[5]}</option>
                   <option value="ASAAS">Asaas</option>
+                  {provedoresFuturos.map(p => <option key={p} value={"FUTURO:" + p} disabled>{p} — {tc[8]}</option>)}
                 </select>
               </label>
 
@@ -702,24 +722,21 @@ export default function ContasFinanceirasPage() {
                 <span className="text-sm font-semibold text-slate-700 dark:text-slate-200">
                   {t("fields.type")}
                 </span>
-                <input
-                  className={input}
-                  value={form.tipo}
-                  onChange={(e) => alterar("tipo", e.target.value)}
-                  placeholder="BANCO"
-                />
+                <select className={input} value={form.tipo} onChange={e => alterar("tipo", e.target.value)}>
+                  {!tiposContaInternacionais.includes(form.tipo) && <option value={form.tipo}>{form.tipo}</option>}
+                  {tiposContaInternacionais.map((tipo,i) => <option key={tipo} value={tipo}>{tc[i]}</option>)}
+                </select>
               </label>
 
               <label className="space-y-1">
                 <span className="text-sm font-semibold text-slate-700 dark:text-slate-200">
                   {t("fields.currency")}
                 </span>
-                <input
-                  className={input}
-                  value={form.moeda}
-                  onChange={(e) => alterar("moeda", e.target.value)}
-                  placeholder="BRL"
-                />
+                <input className={input} value={buscaMoeda} onChange={e => setBuscaMoeda(e.target.value)} placeholder={tc[9]} aria-label={tc[9]} />
+                <select className={input} value={form.moeda} onChange={e => { alterar("moeda", e.target.value); setBuscaMoeda(""); }}>
+                  {!opcoesMoeda.some(m => m.c === form.moeda) && <option value={form.moeda}>{form.moeda}</option>}
+                  {opcoesMoeda.map(m => <option key={m.c} value={m.c}>{m.c} — {m.nome} ({m.simbolo})</option>)}
+                </select>
               </label>
 
               <label className="space-y-1">
