@@ -528,6 +528,7 @@ export default function ContasFinanceirasPage() {
                   <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
+                        <IdentidadeBanco nome={conta.nomeBanco || conta.nome} pais={conta.paisBanco} />
                         <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">
                           {conta.nome}
                         </h2>
@@ -555,6 +556,7 @@ export default function ContasFinanceirasPage() {
                         {conta.provedor} · {conta.ambienteIntegracao} ·{" "}
                         {conta.moeda}
                       </p>
+                      {(conta.nomeBanco || conta.paisBanco || conta.bancoCodigo) && <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{[conta.nomeBanco, conta.paisBanco && /^[A-Z]{2}$/.test(conta.paisBanco) ? (nomesPais.of(conta.paisBanco) || conta.paisBanco) : conta.paisBanco, conta.bancoCodigo].filter(Boolean).join(" · ")}</p>}
                     </div>
 
                     {podeEditar && (
@@ -800,10 +802,10 @@ export default function ContasFinanceirasPage() {
                 <input id="busca-banco" className={input} value={buscaBanco} placeholder={tb[2]} onFocus={() => setSugerirBanco(true)} onChange={e => { setBuscaBanco(e.target.value); alterar("nomeBanco", e.target.value); setSugerirBanco(true); }} />
                 {sugerirBanco && <div className="max-h-52 overflow-y-auto rounded-xl border border-slate-300 dark:border-slate-700">
                   <p className="p-2 text-xs text-slate-500">{tb[4]}</p>
-                  {buscarInstituicoesBancarias(buscaBanco, form.paisBanco).map(b => <button key={b.id} type="button" className="block w-full px-3 py-2 text-left text-sm hover:bg-slate-100 dark:hover:bg-slate-800" onClick={() => {
+                  {buscarInstituicoesBancarias(buscaBanco, form.paisBanco).map(b => <button key={b.id} type="button" className="flex w-full items-center gap-3 border-b border-slate-100 px-3 py-2 text-left text-sm hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500 dark:border-slate-800 dark:hover:bg-slate-800" onClick={() => {
                     setBuscaBanco(b.nome); setSugerirBanco(false);
                     setForm(a => ({ ...a, nomeBanco: b.nome, paisBanco: b.pais === "MULTI" ? a.paisBanco : b.pais }));
-                  }}>{b.nome} · {b.pais}{b.codigos.length ? " · " + b.codigos.map(c => c.valor).join(", ") : ""}</button>)}
+                  }}><IdentidadeBanco nome={b.nome} pais={b.pais} /><span className="min-w-0 flex-1"><span className="block break-words font-semibold">{b.nome}</span><span className="block text-xs text-slate-500 dark:text-slate-400">{b.pais === "MULTI" ? "🌐" : (nomesPais.of(b.pais) || b.pais)}{b.codigos.length ? " · " + b.codigos.map(c => c.valor).join(", ") : ""}</span></span></button>)}
                   <button type="button" className="w-full border-t p-2 text-left text-sm font-semibold text-blue-600 dark:text-blue-300" onClick={() => setSugerirBanco(false)}>{tb[3]}</button>
                 </div>}
               </div>
@@ -1041,6 +1043,16 @@ export default function ContasFinanceirasPage() {
       )}
     </>
   );
+}
+
+// Identidade visual local: monogramas, nao marcas oficiais.
+function IdentidadeBanco({ nome, pais }: { nome: string; pais?: string | null }) {
+  const sigla = nome.trim().split(/\s+/).slice(0, 2).map(p => Array.from(p)[0] || "").join("").toUpperCase() || "–";
+  const codigo = (pais || "").toUpperCase();
+  const bandeira = /^[A-Z]{2}$/.test(codigo) ? String.fromCodePoint(...Array.from(codigo).map(c => c.charCodeAt(0) + 127397)) : "🌐";
+  return <span aria-hidden="true" className="relative inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-100 text-xs font-bold text-slate-700 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200">
+    {sigla}<span className="absolute -bottom-1 -right-1 rounded bg-white px-0.5 text-xs dark:bg-slate-900">{bandeira}</span>
+  </span>;
 }
 
 function Opcao({
