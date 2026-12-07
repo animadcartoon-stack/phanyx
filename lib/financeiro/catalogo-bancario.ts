@@ -1565,8 +1565,8 @@ export const catalogoBancario: InstituicaoCatalogo[] = [
   }
 ];
 export function normalizarBuscaBancaria(valor: string): string { return valor.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(); }
-export function buscarInstituicoesBancarias(termo: string, pais = '', limite = 30): InstituicaoCatalogo[] {
+export function buscarInstituicoesBancarias(termo: string, pais = '', limite = 30, fonte: InstituicaoCatalogo[] = catalogoBancario): InstituicaoCatalogo[] {
  const q = normalizarBuscaBancaria(termo);
  const p = pais.trim().toUpperCase();
- return catalogoBancario.filter(b => (!p || b.pais === p || b.pais === 'MULTI') && (!q || [b.nome,...b.aliases,...b.codigos.map(c=>c.valor)].some(v=>normalizarBuscaBancaria(v).includes(q)))).sort((a,b)=> Number(b.codigos.some(c=>c.valor===q))-Number(a.codigos.some(c=>c.valor===q)) || a.nome.localeCompare(b.nome)).slice(0,Math.max(0,limite));
+ return fonte.filter(b => (!p || b.pais === p || b.pais === 'MULTI') && (!q || [b.nome,...b.aliases,...b.codigos.map(c=>c.valor)].some(v=>normalizarBuscaBancaria(v).includes(q)))).sort((a,b)=> Number(b.codigos.some(c=>c.valor===q))-Number(a.codigos.some(c=>c.valor===q)) || a.nome.localeCompare(b.nome)).slice(0,Math.max(0,limite));
 }

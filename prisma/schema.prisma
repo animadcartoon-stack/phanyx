@@ -12362,3 +12362,14 @@ model TermoMatriculaEvento {
 
   @@index([instituicaoId, aceiteId, criadoEm])
 }
+
+model BancoCatalogoGlobal {
+  id String @id
+  pais String
+  nome String
+  aliases String[] @default([])
+  codigo String?
+  ativa Boolean @default(true)
+  atualizadoEm DateTime @updatedAt
+  @@index([pais, ativa])
+}

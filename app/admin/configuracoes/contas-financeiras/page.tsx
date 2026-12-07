@@ -8,7 +8,7 @@ import {
 } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { buscarInstituicoesBancarias } from "@/lib/financeiro/catalogo-bancario";
+import { buscarInstituicoesBancarias, catalogoBancario, type InstituicaoCatalogo } from "@/lib/financeiro/catalogo-bancario";
 
 const exclusaoTextos: Record<string, { botao: string; aviso: string; padrao: string; integrada: string; historico: string; erro: string; sucesso: string }> = {
   "pt": {
@@ -175,6 +175,8 @@ export default function ContasFinanceirasPage() {
     const simbolo = new Intl.NumberFormat(idioma, { style: "currency", currency: c, currencyDisplay: "narrowSymbol" }).formatToParts(0).find(p => p.type === "currency")?.value || c;
     return { c, nome, simbolo };
   }).filter(m => normalizarMoeda(m.c + " " + m.nome + " " + m.simbolo).includes(normalizarMoeda(buscaMoeda))).sort((a,b) => a.nome.localeCompare(b.nome, idioma));
+  const [catalogoGlobal, setCatalogoGlobal] = useState<InstituicaoCatalogo[]>(catalogoBancario);
+  useEffect(() => { const controller = new AbortController(); fetch('/api/financeiro/catalogo-bancario', { credentials: 'include', cache: 'no-store', signal: controller.signal }).then(async r => { if (r.ok) { const data = await r.json(); if (Array.isArray(data.bancos)) setCatalogoGlobal(data.bancos); } }).catch(() => {}); return () => controller.abort(); }, []);
   const [buscaBanco, setBuscaBanco] = useState("");
   const [sugerirBanco, setSugerirBanco] = useState(false);
   const nomesPais = new Intl.DisplayNames([idioma], { type: "region" });
@@ -802,7 +804,7 @@ export default function ContasFinanceirasPage() {
                 <input id="busca-banco" className={input} value={buscaBanco} placeholder={tb[2]} onFocus={() => setSugerirBanco(true)} onChange={e => { setBuscaBanco(e.target.value); alterar("nomeBanco", e.target.value); setSugerirBanco(true); }} />
                 {sugerirBanco && <div className="max-h-52 overflow-y-auto rounded-xl border border-slate-300 dark:border-slate-700">
                   <p className="p-2 text-xs text-slate-500">{tb[4]}</p>
-                  {buscarInstituicoesBancarias(buscaBanco, form.paisBanco).map(b => <button key={b.id} type="button" className="flex w-full items-center gap-3 border-b border-slate-100 px-3 py-2 text-left text-sm hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500 dark:border-slate-800 dark:hover:bg-slate-800" onClick={() => {
+                  {buscarInstituicoesBancarias(buscaBanco, form.paisBanco, 30, catalogoGlobal).map(b => <button key={b.id} type="button" className="flex w-full items-center gap-3 border-b border-slate-100 px-3 py-2 text-left text-sm hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500 dark:border-slate-800 dark:hover:bg-slate-800" onClick={() => {
                     setBuscaBanco(b.nome); setSugerirBanco(false);
                     setForm(a => ({ ...a, nomeBanco: b.nome, paisBanco: b.pais === "MULTI" ? a.paisBanco : b.pais }));
                   }}><IdentidadeBanco nome={b.nome} pais={b.pais} /><span className="min-w-0 flex-1"><span className="block break-words font-semibold">{b.nome}</span><span className="block text-xs text-slate-500 dark:text-slate-400">{b.pais === "MULTI" ? "🌐" : (nomesPais.of(b.pais) || b.pais)}{b.codigos.length ? " · " + b.codigos.map(c => c.valor).join(", ") : ""}</span></span></button>)}
