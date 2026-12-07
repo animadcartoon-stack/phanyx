@@ -2523,6 +2523,11 @@ model ContaFinanceiraInstituicao {
   provedor      String
   tipo          String @default("BANCO")
 
+  paisBanco String?
+  nomeBanco String?
+  swiftBic String?
+  iban String?
+  routingNumber String?
   bancoCodigo      String?
   agencia          String?
   conta            String?

@@ -8,6 +8,7 @@ import {
 } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
+import { buscarInstituicoesBancarias } from "@/lib/financeiro/catalogo-bancario";
 
 const exclusaoTextos: Record<string, { botao: string; aviso: string; padrao: string; integrada: string; historico: string; erro: string; sucesso: string }> = {
   "pt": {
@@ -66,6 +67,9 @@ const exclusaoTextos: Record<string, { botao: string; aviso: string; padrao: str
   }
 };
 
+const paisesBancarios = ["AD","AE","AF","AG","AI","AL","AM","AO","AQ","AR","AS","AT","AU","AW","AX","AZ","BA","BB","BD","BE","BF","BG","BH","BI","BJ","BL","BM","BN","BO","BQ","BR","BS","BT","BV","BW","BY","BZ","CA","CC","CD","CF","CG","CH","CI","CK","CL","CM","CN","CO","CR","CU","CV","CW","CX","CY","CZ","DE","DJ","DK","DM","DO","DZ","EC","EE","EG","EH","ER","ES","ET","FI","FJ","FK","FM","FO","FR","GA","GB","GD","GE","GF","GG","GH","GI","GL","GM","GN","GP","GQ","GR","GS","GT","GU","GW","GY","HK","HM","HN","HR","HT","HU","ID","IE","IL","IM","IN","IO","IQ","IR","IS","IT","JE","JM","JO","JP","KE","KG","KH","KI","KM","KN","KP","KR","KW","KY","KZ","LA","LB","LC","LI","LK","LR","LS","LT","LU","LV","LY","MA","MC","MD","ME","MF","MG","MH","MK","ML","MM","MN","MO","MP","MQ","MR","MS","MT","MU","MV","MW","MX","MY","MZ","NA","NC","NE","NF","NG","NI","NL","NO","NP","NR","NU","NZ","OM","PA","PE","PF","PG","PH","PK","PL","PM","PN","PR","PS","PT","PW","PY","QA","RE","RO","RS","RU","RW","SA","SB","SC","SD","SE","SG","SH","SI","SJ","SK","SL","SM","SN","SO","SR","SS","ST","SV","SX","SY","SZ","TC","TD","TF","TG","TH","TJ","TK","TL","TM","TN","TO","TR","TT","TV","TW","TZ","UA","UG","UM","US","UY","UZ","VA","VC","VE","VG","VI","VN","VU","WF","WS","YE","YT","ZA","ZM","ZW"];
+const textosBanco: Record<string,string[]> = {"pt":["País da conta","Banco ou instituição financeira","Pesquisar por nome ou código","Usar nome informado / cadastro manual","Sugestões — confirme os códigos com seu banco","Sem integração automática","Integração ainda não disponível","Número de roteamento local","Selecione o país"],"en":["Account country","Bank or financial institution","Search by name or code","Use entered name / manual entry","Suggestions — confirm codes with your bank","No automatic integration","Integration not yet available","Local routing number","Select country"],"es":["País de la cuenta","Banco o institución financiera","Buscar por nombre o código","Usar nombre indicado / registro manual","Sugerencias — confirme los códigos con su banco","Sin integración automática","Integración aún no disponible","Código de ruta local","Seleccione el país"],"fr":["Pays du compte","Banque ou établissement financier","Rechercher par nom ou code","Utiliser le nom saisi / saisie manuelle","Suggestions — confirmez les codes auprès de votre banque","Sans intégration automatique","Intégration non disponible","Code de routage local","Sélectionnez le pays"],"it":["Paese del conto","Banca o istituto finanziario","Cerca per nome o codice","Usa nome inserito / inserimento manuale","Suggerimenti — verifica i codici con la banca","Senza integrazione automatica","Integrazione non disponibile","Codice di instradamento locale","Seleziona paese"],"de":["Kontoland","Bank oder Finanzinstitut","Nach Name oder Code suchen","Eingegebenen Namen verwenden","Vorschläge — Codes bei der Bank bestätigen","Keine automatische Integration","Integration noch nicht verfügbar","Lokale Bankleitzahl","Land auswählen"]};
+
 type ContaFinanceira = {
   id: number;
   nome: string;
@@ -74,6 +78,11 @@ type ContaFinanceira = {
   moeda: string;
   ambienteIntegracao: string;
   contaExternaId: string | null;
+  paisBanco: string | null;
+  nomeBanco: string | null;
+  swiftBic: string | null;
+  iban: string | null;
+  routingNumber: string | null;
   bancoCodigo: string | null;
   agencia: string | null;
   conta: string | null;
@@ -96,6 +105,11 @@ type Formulario = {
   moeda: string;
   ambienteIntegracao: string;
   contaExternaId: string;
+  paisBanco: string;
+  nomeBanco: string;
+  swiftBic: string;
+  iban: string;
+  routingNumber: string;
   bancoCodigo: string;
   agencia: string;
   conta: string;
@@ -113,11 +127,16 @@ type Formulario = {
 
 const inicial: Formulario = {
   nome: "",
-  provedor: "ASAAS",
+  provedor: "MANUAL",
   tipo: "BANCO",
   moeda: "BRL",
   ambienteIntegracao: "PRODUCAO",
   contaExternaId: "",
+  paisBanco: "",
+  nomeBanco: "",
+  swiftBic: "",
+  iban: "",
+  routingNumber: "",
   bancoCodigo: "",
   agencia: "",
   conta: "",
@@ -128,7 +147,7 @@ const inicial: Formulario = {
   webhookSecret: "",
   integracaoAtiva: false,
   webhookAtivo: false,
-  suportaBoleto: true,
+  suportaBoleto: false,
   padraoRecebimentos: false,
   ativa: true,
 };
@@ -138,6 +157,11 @@ export default function ContasFinanceirasPage() {
   const t = useTranslations("AdminFinanceAccounts");
   const idioma = useLocale().split("-")[0];
   const textos = exclusaoTextos[idioma] ?? exclusaoTextos.en;
+  const tb = textosBanco[idioma] ?? textosBanco.en;
+  const [buscaBanco, setBuscaBanco] = useState("");
+  const [sugerirBanco, setSugerirBanco] = useState(false);
+  const nomesPais = new Intl.DisplayNames([idioma], { type: "region" });
+  const opcoesPais = paisesBancarios.map(c => ({ c, nome: nomesPais.of(c) || c })).sort((a,b) => a.nome.localeCompare(b.nome, idioma));
   const [excluir, setExcluir] = useState<ContaFinanceira | null>(null);
   const [excluindo, setExcluindo] = useState(false);
   const [erroExclusao, setErroExclusao] = useState("");
@@ -207,6 +231,8 @@ export default function ContasFinanceirasPage() {
   function novaConta() {
     setEditando(null);
     setForm(inicial);
+    setBuscaBanco("");
+    setSugerirBanco(false);
     setErro("");
     setSucesso("");
     setModal(true);
@@ -214,6 +240,8 @@ export default function ContasFinanceirasPage() {
 
   function editarConta(conta: ContaFinanceira) {
     setEditando(conta);
+    setBuscaBanco(conta.nomeBanco || "");
+    setSugerirBanco(false);
 
     setForm({
       nome: conta.nome,
@@ -222,6 +250,11 @@ export default function ContasFinanceirasPage() {
       moeda: conta.moeda,
       ambienteIntegracao: conta.ambienteIntegracao,
       contaExternaId: conta.contaExternaId || "",
+      paisBanco: conta.paisBanco || "",
+      nomeBanco: conta.nomeBanco || "",
+      swiftBic: conta.swiftBic || "",
+      iban: conta.iban || "",
+      routingNumber: conta.routingNumber || "",
       bancoCodigo: conta.bancoCodigo || "",
       agencia: conta.agencia || "",
       conta: conta.conta || "",
@@ -275,6 +308,11 @@ export default function ContasFinanceirasPage() {
       moeda: form.moeda.trim().toUpperCase(),
       ambienteIntegracao: form.ambienteIntegracao,
       contaExternaId: form.contaExternaId.trim() || null,
+      paisBanco: form.paisBanco.trim() || null,
+      nomeBanco: form.nomeBanco.trim() || null,
+      swiftBic: form.swiftBic.trim() || null,
+      iban: form.iban.trim() || null,
+      routingNumber: form.routingNumber.trim() || null,
       bancoCodigo: form.bancoCodigo.trim() || null,
       agencia: form.agencia.trim() || null,
       conta: form.conta.trim() || null,
@@ -650,13 +688,14 @@ export default function ContasFinanceirasPage() {
                 <span className="text-sm font-semibold text-slate-700 dark:text-slate-200">
                   {t("fields.provider")}
                 </span>
-                <input
-                  className={input}
-                  value={form.provedor}
-                  onChange={(e) => alterar("provedor", e.target.value)}
-                  placeholder="ASAAS"
-                  required
-                />
+                <select className={input} disabled={Boolean(editando?.credenciaisConfiguradas || editando?.webhookSecretConfigurado || editando?.integracaoAtiva)} value={form.provedor} onChange={e => {
+                  const provedor = e.target.value;
+                  setForm(a => ({ ...a, provedor, ...(provedor !== "ASAAS" ? { integracaoAtiva: false, webhookAtivo: false, suportaBoleto: false } : {}) }));
+                }}>
+                  {!['MANUAL','ASAAS'].includes(form.provedor) && <option value={form.provedor}>{form.provedor}</option>}
+                  <option value="MANUAL">{tb[5]}</option>
+                  <option value="ASAAS">Asaas</option>
+                </select>
               </label>
 
               <label className="space-y-1">
@@ -730,6 +769,31 @@ export default function ContasFinanceirasPage() {
             <h3 className="mt-7 text-sm font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
               {t("sections.bankData")}
             </h3>
+
+            <div className="mt-3 grid gap-4 md:grid-cols-2">
+              <label className="space-y-1">
+                <span className="text-sm font-semibold">{tb[0]}</span>
+                <select className={input} value={form.paisBanco} onChange={e => { const paisBanco = e.target.value; setForm(a => ({ ...a, paisBanco })); setSugerirBanco(false); }}>
+                  <option value="">{tb[8]}</option>
+                  {opcoesPais.map(p => <option key={p.c} value={p.c}>{p.nome} ({p.c})</option>)}
+                </select>
+              </label>
+              <div className="space-y-1">
+                <label htmlFor="busca-banco" className="text-sm font-semibold">{tb[1]}</label>
+                <input id="busca-banco" className={input} value={buscaBanco} placeholder={tb[2]} onFocus={() => setSugerirBanco(true)} onChange={e => { setBuscaBanco(e.target.value); alterar("nomeBanco", e.target.value); setSugerirBanco(true); }} />
+                {sugerirBanco && <div className="max-h-52 overflow-y-auto rounded-xl border border-slate-300 dark:border-slate-700">
+                  <p className="p-2 text-xs text-slate-500">{tb[4]}</p>
+                  {buscarInstituicoesBancarias(buscaBanco, form.paisBanco).map(b => <button key={b.id} type="button" className="block w-full px-3 py-2 text-left text-sm hover:bg-slate-100 dark:hover:bg-slate-800" onClick={() => {
+                    setBuscaBanco(b.nome); setSugerirBanco(false);
+                    setForm(a => ({ ...a, nomeBanco: b.nome, paisBanco: b.pais === "MULTI" ? a.paisBanco : b.pais }));
+                  }}>{b.nome} · {b.pais}{b.codigos.length ? " · " + b.codigos.map(c => c.valor).join(", ") : ""}</button>)}
+                  <button type="button" className="w-full border-t p-2 text-left text-sm font-semibold text-blue-600 dark:text-blue-300" onClick={() => setSugerirBanco(false)}>{tb[3]}</button>
+                </div>}
+              </div>
+              <label className="space-y-1"><span className="text-sm font-semibold">IBAN</span><input className={input} value={form.iban} onChange={e => alterar("iban", e.target.value)} /></label>
+              <label className="space-y-1"><span className="text-sm font-semibold">SWIFT/BIC</span><input className={input} value={form.swiftBic} onChange={e => alterar("swiftBic", e.target.value)} /></label>
+              <label className="space-y-1"><span className="text-sm font-semibold">{tb[7]}</span><input className={input} value={form.routingNumber} onChange={e => alterar("routingNumber", e.target.value)} /></label>
+            </div>
 
             <div className="mt-3 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
               <label className="space-y-1">
@@ -892,7 +956,7 @@ export default function ContasFinanceirasPage() {
                 label={t("options.integrationActive")}
                 checked={form.integracaoAtiva}
                 onChange={(v) =>
-                  alterar("integracaoAtiva", v)
+                  alterar("integracaoAtiva", form.provedor === "ASAAS" && v)
                 }
               />
 
@@ -900,7 +964,7 @@ export default function ContasFinanceirasPage() {
                 label={t("options.webhookActive")}
                 checked={form.webhookAtivo}
                 onChange={(v) =>
-                  alterar("webhookAtivo", v)
+                  alterar("webhookAtivo", form.provedor === "ASAAS" && v)
                 }
               />
 
@@ -908,7 +972,7 @@ export default function ContasFinanceirasPage() {
                 label={t("options.supportsBoleto")}
                 checked={form.suportaBoleto}
                 onChange={(v) =>
-                  alterar("suportaBoleto", v)
+                  alterar("suportaBoleto", form.provedor === "ASAAS" && v)
                 }
               />
 

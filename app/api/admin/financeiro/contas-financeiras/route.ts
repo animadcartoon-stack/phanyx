@@ -84,6 +84,11 @@ function serializarConta(conta: any) {
     provedor: conta.provedor,
     tipo: conta.tipo,
 
+    paisBanco: conta.paisBanco,
+    nomeBanco: conta.nomeBanco,
+    swiftBic: conta.swiftBic,
+    iban: conta.iban,
+    routingNumber: conta.routingNumber,
     bancoCodigo: conta.bancoCodigo,
     agencia: conta.agencia,
     conta: conta.conta,
@@ -363,6 +368,11 @@ export async function POST(
               provedor,
               tipo,
 
+              paisBanco: textoOuNull(body?.paisBanco),
+              nomeBanco: textoOuNull(body?.nomeBanco),
+              swiftBic: textoOuNull(body?.swiftBic),
+              iban: textoOuNull(body?.iban),
+              routingNumber: textoOuNull(body?.routingNumber),
               bancoCodigo:
                 textoOuNull(
                   body?.bancoCodigo
@@ -616,6 +626,11 @@ export async function PATCH(
     }
 
     const camposTexto = [
+      "paisBanco",
+      "nomeBanco",
+      "swiftBic",
+      "iban",
+      "routingNumber",
       "bancoCodigo",
       "agencia",
       "conta",
