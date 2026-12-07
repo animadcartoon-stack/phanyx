@@ -1,4 +1,7 @@
 ﻿import "server-only";
+import { baseOficialAsaas, exigirMesmaCredencial, identidadeAptaParaEmissao } from "../credencial-emissao-asaas";
+import { configuracaoConsultaAsaas, consultarContaAsaas } from "../verificar-conexao-asaas";
+import { identidadeCarteira } from "../identidade-conta-asaas";
 
 import { limiteDescontoPontualidade } from "../desconto-pontualidade";
 
@@ -137,6 +140,7 @@ function obterCredenciais(
   ).trim();
 
   if (
+    configuracao.origemCredencial === "HISTORICO" &&
     ibeInstituicaoId > 0 &&
     configuracao.instituicaoId ===
       ibeInstituicaoId &&
@@ -216,37 +220,31 @@ function obterCredenciais(
   }
 }
 
-function obterBaseUrl(
-  configuracao: ConfiguracaoProvedorFinanceiro,
-  credenciais: CredenciaisAsaas
-) {
-  if (credenciais.baseUrl) {
-    if (
-      !credenciais.baseUrl.startsWith(
-        "https://"
-      )
-    ) {
-      throw new Error(
-        "URL da API Asaas inválida."
-      );
-    }
+function obterBaseUrl(configuracao: ConfiguracaoProvedorFinanceiro, credenciais: CredenciaisAsaas) {
+  return baseOficialAsaas(configuracao.ambienteIntegracao, credenciais.baseUrl);
+}
 
-    return credenciais.baseUrl
-      .replace(/\/+$/, "");
-  }
+// Antes da emissao, validar a identidade com o mesmo segredo que o adaptador utilizara.
+// Divergencias com configuracoes antigas exigem migracao explicita, nunca fallback silencioso.
+export async function confirmarIdentidadeParaEmissaoAsaas(conta: ConfiguracaoProvedorFinanceiro & {
+  identidadeCarteiraVerificada: string | null; conexaoVerificadaEm: Date | null; titularDocumento: string | null;
+}) {
+  if (!identidadeAptaParaEmissao(conta.identidadeCarteiraVerificada, conta.conexaoVerificadaEm) || !conta.credenciaisCriptografadas) throw new Error("CONTA_NAO_VERIFICADA");
+  const segredo = descriptografarCredencial(conta.credenciaisCriptografadas);
+  const local = configuracaoConsultaAsaas(conta.ambienteIntegracao, segredo);
+  const efetiva = obterCredenciais({ ...conta, origemCredencial: "CONTA" });
+  exigirMesmaCredencial(local.token, efetiva.apiKey, local.base, obterBaseUrl(conta, efetiva));
+  let carteira: unknown;
+  const resultado = await consultarContaAsaas(conta.ambienteIntegracao, segredo, conta.titularDocumento, fetch, id => { carteira = id; });
+  const identidade = identidadeCarteira(conta.ambienteIntegracao, carteira, resultado.documento, resultado.situacao);
+  if (!identidade || identidade !== conta.identidadeCarteiraVerificada) throw new Error("IDENTIDADE_FINANCEIRA_DIVERGENTE");
+}
 
-  const ambiente = String(
-    configuracao.ambienteIntegracao ||
-      "PRODUCAO"
-  )
-    .trim()
-    .toUpperCase();
-
-  if (ambiente === "PRODUCAO") {
-    return "https://api.asaas.com/v3";
-  }
-
-  return "https://api-sandbox.asaas.com/v3";
+// Used only when continuing an unmarked historical reservation. Never change its receiving account implicitly.
+export function confirmarCredencialHistoricaAsaas(conta: ConfiguracaoProvedorFinanceiro) {
+  const local = obterCredenciais({ ...conta, origemCredencial: "CONTA" });
+  const historica = obterCredenciais({ ...conta, origemCredencial: "HISTORICO" });
+  exigirMesmaCredencial(local.apiKey, historica.apiKey, obterBaseUrl(conta, local), obterBaseUrl(conta, historica));
 }
 
 async function requisicaoAsaas<T>(
@@ -282,6 +280,7 @@ async function requisicaoAsaas<T>(
         ...(init?.headers || {}),
       },
 
+      redirect: "error",
       cache: "no-store",
     }
   );
@@ -372,16 +371,18 @@ export function criarProvedorAsaas(
 
       const lista = await requisicaoAsaas<{
         data?: AsaasCustomerResponse[];
+        hasMore?: boolean;
       }>(
         configuracao,
         `/customers?externalReference=${encodeURIComponent(
           referencia
-        )}&limit=1`,
+        )}&limit=2`,
         {
           method: "GET",
         }
       );
 
+      if (lista?.hasMore || (lista?.data?.length ?? 0) > 1) throw new Error("CLIENTE_EXTERNO_AMBIGUO");
       const cliente =
         lista?.data?.[0];
 
@@ -481,18 +482,21 @@ export function criarProvedorAsaas(
 
       const lista = await requisicaoAsaas<{
         data?: AsaasPaymentResponse[];
+        hasMore?: boolean;
       }>(
         configuracao,
         `/payments?externalReference=${encodeURIComponent(
           referencia
-        )}&limit=1`,
+        )}&limit=2`,
         {
           method: "GET",
         }
       );
 
+      if (lista?.hasMore || (lista?.data?.length ?? 0) > 1) throw new Error("COBRANCA_EXTERNA_AMBIGUA");
       const pagamento =
         lista?.data?.[0];
+      if (pagamento && (pagamento.externalReference !== referencia || pagamento.billingType !== "BOLETO")) throw new Error("COBRANCA_EXTERNA_DIVERGENTE");
 
       if (!pagamento?.id) {
         return null;

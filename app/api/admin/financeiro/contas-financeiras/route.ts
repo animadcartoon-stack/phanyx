@@ -1,4 +1,4 @@
-﻿import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import {
   getUserFromToken,
@@ -7,6 +7,8 @@ import {
 import { planoTemRecurso } from "@/lib/plano-acesso";
 import { criptografarCredencial } from "@/lib/crypto-credenciais";
 
+import { podeAlterarMoedaConta, moedaValidaConta } from "@/lib/financeiro/extrato-conta";
+import { alteracaoInvalidaVerificacao } from "@/lib/financeiro/identidade-conta-asaas";
 export const dynamic = "force-dynamic";
 
 const ROLES_LEITURA = [
@@ -84,6 +86,11 @@ function serializarConta(conta: any) {
     provedor: conta.provedor,
     tipo: conta.tipo,
 
+    paisBanco: conta.paisBanco,
+    nomeBanco: conta.nomeBanco,
+    swiftBic: conta.swiftBic,
+    iban: conta.iban,
+    routingNumber: conta.routingNumber,
     bancoCodigo: conta.bancoCodigo,
     agencia: conta.agencia,
     conta: conta.conta,
@@ -106,6 +113,8 @@ function serializarConta(conta: any) {
     webhookAtivo: conta.webhookAtivo,
 
     ultimaSincronizacaoEm: conta.ultimaSincronizacaoEm,
+    conexaoVerificadaEm: conta.conexaoVerificadaEm,
+    identidadeFinanceiraVinculada: Boolean(conta.identidadeCarteiraVerificada),
 
     credenciaisConfiguradas:
       Boolean(conta.credenciaisCriptografadas),
@@ -264,6 +273,7 @@ export async function POST(
       body?.moeda,
       "BRL"
     );
+    if (!moedaValidaConta(moeda)) return NextResponse.json({error:"Moeda inválida."},{status:400});
 
     const ambienteIntegracao =
       normalizarMaiusculo(
@@ -301,6 +311,14 @@ export async function POST(
           error:
             "Ambiente de integração inválido.",
         },
+        { status: 400 }
+      );
+    }
+
+    // Somente provedores homologados podem processar recebimentos automáticos.
+    if (provedor !== "ASAAS" && (body?.integracaoAtiva || body?.webhookAtivo || body?.suportaBoleto)) {
+      return NextResponse.json(
+        { error: "Provedor ainda não homologado para integração automática.", codigo: "PROVEDOR_NAO_HOMOLOGADO" },
         { status: 400 }
       );
     }
@@ -355,6 +373,11 @@ export async function POST(
               provedor,
               tipo,
 
+              paisBanco: textoOuNull(body?.paisBanco),
+              nomeBanco: textoOuNull(body?.nomeBanco),
+              swiftBic: textoOuNull(body?.swiftBic),
+              iban: textoOuNull(body?.iban),
+              routingNumber: textoOuNull(body?.routingNumber),
               bancoCodigo:
                 textoOuNull(
                   body?.bancoCodigo
@@ -608,6 +631,11 @@ export async function PATCH(
     }
 
     const camposTexto = [
+      "paisBanco",
+      "nomeBanco",
+      "swiftBic",
+      "iban",
+      "routingNumber",
       "bancoCodigo",
       "agencia",
       "conta",
@@ -760,6 +788,33 @@ export async function PATCH(
       );
     }
 
+    const provedorFinal = String(dados.provedor ?? existente.provedor).trim().toUpperCase();
+    const suportaBoletoFinal = Boolean(dados.suportaBoleto ?? existente.suportaBoleto);
+    if (provedorFinal !== "ASAAS" && (integracaoAtivaFinal || webhookAtivoFinal || suportaBoletoFinal)) {
+      return NextResponse.json(
+        { error: "Provedor ainda não homologado para integração automática.", codigo: "PROVEDOR_NAO_HOMOLOGADO" },
+        { status: 400 }
+      );
+    }
+    // Não reutilizar credenciais antigas em outro provedor ou ambiente.
+    if ((provedorFinal !== existente.provedor ||
+         (dados.ambienteIntegracao !== undefined && dados.ambienteIntegracao !== existente.ambienteIntegracao)) &&
+        (existente.credenciaisCriptografadas || existente.webhookSecretCriptografado || existente.integracaoAtiva)) {
+      return NextResponse.json(
+        { error: "Cadastre uma nova conta para mudar o provedor ou ambiente de uma integração existente.", codigo: "CONTA_INTEGRADA_PROTEGIDA" },
+        { status: 409 }
+      );
+    }
+
+    if (dados.moeda !== undefined && dados.moeda !== existente.moeda) {
+      const historico = await prisma.contaFinanceiraInstituicao.findFirst({where:{id,instituicaoId:usuario.instituicaoId!},select:{_count:{select:{cobrancas:true,recebimentosOnline:true,clientesExternos:true,eventosWebhook:true}}}});
+      const protegida = Boolean(existente.integracaoAtiva || existente.credenciaisCriptografadas || existente.identidadeCarteiraVerificada || !historico || Object.values(historico._count).some(n => typeof n !== "number" || n > 0));
+      if (!podeAlterarMoedaConta(existente.moeda,String(dados.moeda),protegida)) return NextResponse.json({error:"Cadastre outra conta para alterar a moeda de uma conta com integração ou histórico.",codigo:"MOEDA_CONTA_PROTEGIDA"},{status:409});
+    }
+
+    // Nunca liberar a identidade previamente vinculada por uma simples edicao.
+    if (alteracaoInvalidaVerificacao(dados, existente)) dados.conexaoVerificadaEm = null;
+
     const alterarPadrao =
       body?.padraoRecebimentos !==
       undefined;
@@ -799,9 +854,7 @@ export async function PATCH(
           }
 
           return tx.contaFinanceiraInstituicao.update({
-            where: {
-              id,
-            },
+            where: { id, instituicaoId: usuario.instituicaoId!, updatedAt: existente.updatedAt },
             data: dados,
           });
         }
@@ -828,5 +881,40 @@ export async function PATCH(
       },
       { status: 500 }
     );
+  }
+}
+
+// Exclusão definitiva apenas de contas sem vínculos nem integração configurada.
+export async function DELETE(req: NextRequest) {
+  try {
+    const { usuario, resposta } = await autenticar();
+    if (!usuario) return resposta!;
+    if (!podeEditarContas(usuario)) {
+      return NextResponse.json({ codigo: "CONTA_SEM_PERMISSAO" }, { status: 403 });
+    }
+    const id = Number(req.nextUrl.searchParams.get("id"));
+    if (!Number.isSafeInteger(id) || id <= 0) {
+      return NextResponse.json({ codigo: "CONTA_INVALIDA" }, { status: 400 });
+    }
+    const instituicaoId = usuario.instituicaoId!;
+    const resultado = await prisma.$transaction(async (tx) => {
+      // Bloqueia a linha durante a verificação de vínculos e a exclusão.
+      await tx.$queryRaw`SELECT "id" FROM "ContaFinanceiraInstituicao" WHERE "id" = ${id} AND "instituicaoId" = ${instituicaoId} FOR UPDATE`;
+      const conta = await tx.contaFinanceiraInstituicao.findFirst({
+        where: { id, instituicaoId },
+        include: { _count: { select: { cobrancas: true, clientesExternos: true, eventosWebhook: true, recebimentosOnline: true } } },
+      });
+      if (!conta) return "CONTA_NAO_ENCONTRADA";
+      if (conta.padraoRecebimentos) return "CONTA_PADRAO_PROTEGIDA";
+      if (conta.integracaoAtiva || conta.webhookAtivo || conta.credenciaisCriptografadas || conta.webhookSecretCriptografado || conta.contaExternaId) return "CONTA_INTEGRADA_PROTEGIDA";
+      if (conta._count.cobrancas || conta._count.clientesExternos || conta._count.eventosWebhook || conta._count.recebimentosOnline) return "CONTA_COM_HISTORICO";
+      await tx.contaFinanceiraInstituicao.delete({ where: { id_instituicaoId: { id, instituicaoId } } });
+      return "CONTA_EXCLUIDA";
+    });
+    if (resultado === "CONTA_EXCLUIDA") return NextResponse.json({ codigo: resultado });
+    return NextResponse.json({ codigo: resultado }, { status: resultado === "CONTA_NAO_ENCONTRADA" ? 404 : 409 });
+  } catch (error) {
+    console.error("Erro ao excluir conta financeira:", error);
+    return NextResponse.json({ codigo: "CONTA_ERRO_EXCLUSAO" }, { status: 500 });
   }
 }

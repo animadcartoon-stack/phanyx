@@ -12,6 +12,10 @@ import {
 } from "@/lib/server-auth";
 import { planoTemRecurso } from "@/lib/plano-acesso";
 import { obterProvedorFinanceiro } from "@/lib/financeiro/provedores";
+import { validarContaBoleto } from "@/lib/financeiro/validar-conta-boleto";
+import { confirmarIdentidadeParaEmissaoAsaas, confirmarCredencialHistoricaAsaas } from "@/lib/financeiro/provedores/asaas";
+
+import { selecionarContaRecebimento, reservaPodeProsseguir, rotaRegistrada } from "@/lib/financeiro/roteamento-recebimento";
 
 export const dynamic = "force-dynamic";
 
@@ -246,53 +250,13 @@ async function obterContaFinanceira({
   instituicaoId: number;
   contaFinanceiraId: number | null;
 }) {
-  if (contaFinanceiraId) {
-    return prisma
-      .contaFinanceiraInstituicao
-      .findFirst({
-        where: {
-          id: contaFinanceiraId,
-          instituicaoId,
-          ativa: true,
-          suportaBoleto: true,
-        },
-      });
+  const contas = prisma.contaFinanceiraInstituicao;
+  if (contaFinanceiraId !== null) {
+    return contas.findFirst({ where: { id: contaFinanceiraId, instituicaoId } });
   }
-
-  const padrao =
-    await prisma
-      .contaFinanceiraInstituicao
-      .findFirst({
-        where: {
-          instituicaoId,
-          ativa: true,
-          suportaBoleto: true,
-          padraoRecebimentos: true,
-        },
-      });
-
-  if (padrao) {
-    return padrao;
-  }
-
-  const contas =
-    await prisma
-      .contaFinanceiraInstituicao
-      .findMany({
-        where: {
-          instituicaoId,
-          ativa: true,
-          suportaBoleto: true,
-        },
-
-        take: 2,
-      });
-
-  if (contas.length === 1) {
-    return contas[0];
-  }
-
-  return null;
+  // Uma conta padrao incompativel nao autoriza redirecionar para outra conta.
+  const locais = await contas.findMany({ where: { instituicaoId } });
+  return selecionarContaRecebimento(locais, instituicaoId, "BOLETO");
 }
 
 export async function POST(
@@ -597,9 +561,21 @@ export async function POST(
       );
     }
 
+    const impedimentoConta = validarContaBoleto(conta, instituicaoId);
+    if (impedimentoConta) {
+      return NextResponse.json({ codigo: impedimentoConta, error: "A conta selecionada nao esta habilitada para boletos Asaas em reais. Revise a conta financeira." }, { status: 409 });
+    }
+
+    try {
+      await confirmarIdentidadeParaEmissaoAsaas(conta);
+    } catch {
+      return NextResponse.json({ codigo: "IDENTIDADE_FINANCEIRA_NAO_CONFIRMADA", error: "Nao foi possivel confirmar a identidade da conta selecionada. Verifique a conexao ou solicite a migracao da integracao existente." }, { status: 409 });
+    }
+
     const provedor =
       obterProvedorFinanceiro({
         id: conta.id,
+        origemCredencial: "CONTA",
 
         instituicaoId:
           conta.instituicaoId,
@@ -698,7 +674,7 @@ export async function POST(
               valorCobrado:
                 saldo,
 
-              ...(pontualidade ? { metadata: { pontualidade } } : {}),
+              metadata: { identidadeRoteamento: conta.identidadeCarteiraVerificada!, ...(pontualidade ? { pontualidade } : {}) },
 
               vencimento:
                 lancamento.vencimento,
@@ -734,8 +710,6 @@ export async function POST(
       );
     }
 
-    cobrancaReservaId =
-      cobranca.id;
 
     if (
       cobranca.instituicaoId !==
@@ -769,6 +743,10 @@ export async function POST(
       );
     }
 
+    const identidadeAnterior = rotaRegistrada(cobranca.metadata);
+    if (identidadeAnterior && identidadeAnterior !== conta.identidadeCarteiraVerificada) {
+      return NextResponse.json({ codigo: "IDENTIDADE_FINANCEIRA_DIVERGENTE" }, { status: 409 });
+    }
     if (cancelamentoBancarioPendente(cobranca.metadata)) {
       return NextResponse.json({ codigo: "CANCELAMENTO_BANCARIO_PENDENTE" }, { status: 409 });
     }
@@ -860,12 +838,19 @@ export async function POST(
       );
     }
 
+    if (!identidadeAnterior) {
+      try { confirmarCredencialHistoricaAsaas(conta); }
+      catch { return NextResponse.json({ codigo: "INTEGRACAO_REQUER_MIGRACAO" }, { status: 409 }); }
+    }
     const reservaEmissao = await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
+      await tx.$queryRaw`SELECT "id" FROM "ContaFinanceiraInstituicao" WHERE "id" = ${conta.id} AND "instituicaoId" = ${instituicaoId} FOR UPDATE`;
+      const contaAtual = await tx.contaFinanceiraInstituicao.findFirst({ where: { id: conta.id, instituicaoId, updatedAt: conta.updatedAt }, select: { id: true } });
+      if (!contaAtual) return null;
       await tx.$queryRaw`SELECT "id" FROM "CobrancaFinanceira" WHERE "id" = ${cobranca!.id} AND "instituicaoId" = ${instituicaoId} FOR UPDATE`;
       const atual = await tx.cobrancaFinanceira.findFirst({ where: { id: cobranca!.id, instituicaoId },
         include: { lancamentoFinanceiro: { include: { matricula: { select: { status: true, canceladaEm: true } } } } } });
       if (!atual || cancelamentoBancarioPendente(atual.metadata) || atual.statusBancario === "CANCELADO" ||
-          atual.statusBancario === "EM_PROCESSAMENTO" || atual.statusOperacional === "CANCELADO" ||
+          !reservaPodeProsseguir(atual.statusBancario, reservaCriadaAgora, atual.updatedAt.getTime() === cobranca!.updatedAt.getTime()) || atual.statusOperacional === "CANCELADO" ||
           atual.lancamentoFinanceiro.updatedAt.getTime() !== lancamento.updatedAt.getTime() ||
           atual.lancamentoFinanceiro.status === "CANCELADO" || matriculaCancelada(atual.lancamentoFinanceiro.matricula)) return null;
       return tx.cobrancaFinanceira.update({ where: { id: atual.id }, data: {
@@ -874,6 +859,7 @@ export async function POST(
     });
     if (!reservaEmissao) return NextResponse.json({ codigo: "COBRANCA_CANCELADA_OU_EM_PROCESSAMENTO" }, { status: 409 });
     cobranca = reservaEmissao;
+    cobrancaReservaId = cobranca.id;
 
     /*
      * Cliente externo.
@@ -991,6 +977,10 @@ export async function POST(
       metadataCliente.status ===
       "FALHA";
 
+    if (!clientePendente) {
+      const confirmado = await provedor.buscarClientePorReferencia(referenciaCliente);
+      if (!confirmado || confirmado.clienteExternoId !== clienteExternoId) throw new Error("CLIENTE_EXTERNO_REQUER_REVISAO");
+    }
     if (clientePendente) {
       /*
        * Primeiro procura no provedor.
@@ -1164,10 +1154,24 @@ export async function POST(
           referenciaCobranca
         );
 
+    if (boleto && boleto.metadata?.customer !== clienteExternoId) throw new Error("COBRANCA_EXTERNA_DIVERGENTE");
     let recuperada =
       Boolean(boleto);
 
     if (!boleto) {
+      // A request may have succeeded remotely despite a timeout. Never issue a second payment on uncertainty.
+      // Historical reservations without a verified origin must be recovered, not recreated.
+      if (!identidadeAnterior) throw new Error("COBRANCA_HISTORICA_REQUER_REVISAO");
+      const tentativa = await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
+        await tx.$queryRaw`SELECT "id" FROM "CobrancaFinanceira" WHERE "id" = ${cobranca!.id} AND "instituicaoId" = ${instituicaoId} FOR UPDATE`;
+        const atual = await tx.cobrancaFinanceira.findFirst({ where: { id: cobranca!.id, instituicaoId, statusBancario: "EM_PROCESSAMENTO" } });
+        if (!atual || cancelamentoBancarioPendente(atual.metadata)) return false;
+        const meta = atual.metadata && typeof atual.metadata === "object" && !Array.isArray(atual.metadata) ? atual.metadata : {};
+        if (meta.tentativaEmissaoExterna) return false;
+        await tx.cobrancaFinanceira.update({ where: { id: atual.id }, data: { metadata: { ...meta, tentativaEmissaoExterna: new Date().toISOString() } as Prisma.InputJsonValue } });
+        return true;
+      });
+      if (!tentativa) throw new Error("EMISSAO_EXTERNA_REQUER_CONCILIACAO");
       boleto =
         await provedor
           .criarBoleto({
@@ -1271,6 +1275,7 @@ export async function POST(
 
             metadata: {
               ...metadataAtual,
+              identidadeRoteamento: conta.identidadeCarteiraVerificada!,
               ...(!recuperada && pontualidade ? { pontualidade } : {}),
               ...(temPontualidade && statusBancario === "COMPENSADO" && boleto.diaPagamento && !estadoFinal
                 ? { diaPagamentoPontualidade: boleto.diaPagamento } : {}),

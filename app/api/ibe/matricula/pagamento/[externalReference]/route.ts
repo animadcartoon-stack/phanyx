@@ -4,6 +4,8 @@ import { lerPrecoIntegralOnline } from "@/lib/matriculas/preco-integral-curso";
 import { OFERTA_PROFETAS_MENORES as oferta, ofertaProfetasMenoresAberta } from "@/lib/ibe/profetas-menores-oferta";
 import { ErroInscricaoProfetasMenores, reservarVagaProfetasMenores } from "@/lib/ibe/profetas-menores-inscricao";
 
+import { origemHistoricaAutorizada, resolverCheckoutRecebimento } from "@/lib/financeiro/checkout-recebimento";
+
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 export const runtime = "nodejs";
@@ -85,8 +87,7 @@ function obterMensagemErroAsaas(
   );
 }
 
-function obterHeadersAsaas() {
-  const token = ASAAS_API_KEY;
+function obterHeadersAsaas(token: string) {
 
   if (!token) {
     throw new Error(
@@ -161,18 +162,20 @@ function dataDaquiDias(
 }
 
 async function obterOuCriarClienteAsaas({
+  credencial,
   nome,
   email,
   whatsapp,
   cpf,
 }: {
+  credencial: { base: string; token: string };
   nome: string;
   email: string;
   whatsapp: string;
   cpf: string;
 }) {
   const url = new URL(
-    `${ASAAS_API_URL}/customers`
+    `${credencial.base}/customers`
   );
 
   url.searchParams.set(
@@ -189,7 +192,8 @@ async function obterOuCriarClienteAsaas({
     url.toString(),
     {
       method: "GET",
-      headers: obterHeadersAsaas(),
+          redirect: "error",
+      headers: obterHeadersAsaas(credencial.token),
       cache: "no-store",
     }
   );
@@ -236,11 +240,12 @@ async function obterOuCriarClienteAsaas({
 
     const atualizacaoRes =
       await fetch(
-        `${ASAAS_API_URL}/customers/${clienteId}`,
+        `${credencial.base}/customers/${clienteId}`,
         {
           method: "PUT",
+          redirect: "error",
           headers:
-            obterHeadersAsaas(),
+            obterHeadersAsaas(credencial.token),
 
           body: JSON.stringify(
             dadosCliente
@@ -266,10 +271,11 @@ async function obterOuCriarClienteAsaas({
   }
 
     const clienteRes = await fetch(
-    `${ASAAS_API_URL}/customers`,
+    `${credencial.base}/customers`,
     {
       method: "POST",
-      headers: obterHeadersAsaas(),
+          redirect: "error",
+      headers: obterHeadersAsaas(credencial.token),
       body: JSON.stringify(
         dadosCliente
       ),
@@ -299,6 +305,7 @@ async function obterOuCriarClienteAsaas({
 class CheckoutProfetasRecusado extends Error {}
 
 async function criarRecursoAsaas({
+  credencial,
   parte,
   matriculaExternalReference,
   quantidadePartes,
@@ -306,6 +313,7 @@ async function criarRecursoAsaas({
   origin,
   pacoteProfetas,
 }: {
+  credencial: { base: string; token: string };
   parte: PartePagamento;
   matriculaExternalReference: string;
   quantidadePartes: number;
@@ -398,12 +406,13 @@ async function criarRecursoAsaas({
 
     const checkoutRes =
       await fetch(
-        `${ASAAS_API_URL}/checkouts`,
+        `${credencial.base}/checkouts`,
         {
           method: "POST",
+          redirect: "error",
           ...(pacoteProfetas && { signal: AbortSignal.timeout(12_000) }),
           headers:
-            obterHeadersAsaas(),
+            obterHeadersAsaas(credencial.token),
 
           body: JSON.stringify(
             payload
@@ -444,7 +453,7 @@ async function criarRecursoAsaas({
             checkoutId
           )}`;
 
-    const hostAsaas = ASAAS_API_URL.includes("api-sandbox.") ? "sandbox.asaas.com" : "asaas.com";
+    const hostAsaas = credencial.base.includes("api-sandbox.") ? "sandbox.asaas.com" : "asaas.com";
     const urlProfetas = new URL(`https://${hostAsaas}/checkoutSession/show`);
     urlProfetas.searchParams.set("id", checkoutId);
     const linkAsaas = URL.canParse(urlPagamentoInformada) ? new URL(urlPagamentoInformada) : null;
@@ -502,10 +511,11 @@ async function criarRecursoAsaas({
       : "CREDIT_CARD";
 
   const pagamentoRes = await fetch(
-    `${ASAAS_API_URL}/payments`,
+    `${credencial.base}/payments`,
     {
       method: "POST",
-      headers: obterHeadersAsaas(),
+          redirect: "error",
+      headers: obterHeadersAsaas(credencial.token),
 
       body: JSON.stringify({
         customer: clienteAsaasId,
@@ -582,7 +592,7 @@ async function criarRecursoAsaas({
 }
 
 async function cancelarRecursosAsaas(
-  recursos: RecursoAsaas[]
+  recursos: RecursoAsaas[], credencial: { base: string; token: string }
 ) {
   for (
     const recurso of [...recursos].reverse()
@@ -590,11 +600,12 @@ async function cancelarRecursosAsaas(
     try {
       if (recurso.asaasCheckoutId) {
         await fetch(
-          `${ASAAS_API_URL}/checkouts/${recurso.asaasCheckoutId}/cancel`,
+          `${credencial.base}/checkouts/${recurso.asaasCheckoutId}/cancel`,
           {
             method: "POST",
+          redirect: "error",
             headers:
-              obterHeadersAsaas(),
+              obterHeadersAsaas(credencial.token),
           }
         );
 
@@ -603,11 +614,12 @@ async function cancelarRecursosAsaas(
 
       if (recurso.asaasPaymentId) {
         await fetch(
-          `${ASAAS_API_URL}/payments/${recurso.asaasPaymentId}`,
+          `${credencial.base}/payments/${recurso.asaasPaymentId}`,
           {
             method: "DELETE",
+          redirect: "error",
             headers:
-              obterHeadersAsaas(),
+              obterHeadersAsaas(credencial.token),
           }
         );
       }
@@ -810,6 +822,7 @@ export async function POST(
     string | null = null;
   let pacoteProfetas = false;
   let checkoutProfetasTentado = false;
+  let recebimento: Awaited<ReturnType<typeof resolverCheckoutRecebimento>> | null = null;
 
   try {
     if (!ASAAS_API_KEY) {
@@ -1026,6 +1039,15 @@ export async function POST(
      * Impede dois cliques simultâneos de
      * criarem pagamentos duplicados.
      */
+    if (!preMatricula.instituicaoId) {
+      return NextResponse.json({ codigo: "MATRICULA_SEM_INSTITUICAO", error: "Solicite um novo link de matrícula à instituição." }, { status: 409 });
+    }
+    try {
+      const transicaoHistorica = origemHistoricaAutorizada(preMatricula.instituicaoId, preMatricula.origem, Number(process.env.IBE_INSTITUICAO_ID || 0));
+      recebimento = await resolverCheckoutRecebimento(preMatricula.instituicaoId, ASAAS_API_KEY, ASAAS_API_URL, pacoteProfetas, transicaoHistorica);
+    } catch {
+      return NextResponse.json({ codigo: "CHECKOUT_REQUER_CONFIGURACAO", error: "A conta de recebimento da instituição precisa ser verificada ou migrada. Nenhuma cobrança foi criada." }, { status: 409 });
+    }
     if (pacoteProfetas) {
       await reservarVagaProfetasMenores(preMatricula);
       preMatriculaId = preMatricula.id;
@@ -1086,6 +1108,7 @@ export async function POST(
 
       clienteAsaasId =
         await obterOuCriarClienteAsaas({
+          credencial: recebimento,
           nome:
             preMatricula.nome,
 
@@ -1110,6 +1133,7 @@ export async function POST(
       checkoutProfetasTentado = pacoteProfetas;
       const recurso =
         await criarRecursoAsaas({
+          credencial: recebimento,
           parte,
 
           matriculaExternalReference:
@@ -1129,6 +1153,7 @@ export async function POST(
       );
     }
 
+    const rotaRecebimento = recebimento;
     await prisma.$transaction([
       prisma
         .matriculaOnlineIbePagamento
@@ -1138,6 +1163,9 @@ export async function POST(
               (recurso) => ({
                 matriculaOnlineIbeId:
                   preMatricula.id,
+                instituicaoRecebimentoId: rotaRecebimento.instituicaoId,
+                contaRecebimentoId: rotaRecebimento.id,
+                moedaRecebimento: rotaRecebimento.moeda,
 
                 ordem:
                   recurso.ordem,
@@ -1239,9 +1267,7 @@ export async function POST(
       error
     );
 
-    await cancelarRecursosAsaas(
-      recursosCriados
-    );
+    if (recebimento) await cancelarRecursosAsaas(recursosCriados, recebimento);
 
     // Quando o Asaas pode ter recebido a solicitação, a reserva só é liberada após o prazo.
     if (preMatriculaId && (!checkoutProfetasTentado || error instanceof CheckoutProfetasRecusado)) {

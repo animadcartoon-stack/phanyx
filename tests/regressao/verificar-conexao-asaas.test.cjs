@@ -1,0 +1,10 @@
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),ts=require('typescript');
+const m={exports:{}};new Function('module','exports',ts.transpileModule(fs.readFileSync('lib/financeiro/verificar-conexao-asaas.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText)(m,m.exports);
+const f=m.exports;
+test('producao usa apenas host oficial e segredo local',()=>assert.deepEqual(f.configuracaoConsultaAsaas('PRODUCAO','local'),{base:'https://api.asaas.com/v3',token:'local'}));
+test('rejeita host arbitrario',()=>assert.throws(()=>f.configuracaoConsultaAsaas('PRODUCAO',JSON.stringify({apiKey:'local',baseUrl:'https://example.org'}))));
+test('rejeita ambiente desconhecido',()=>assert.throws(()=>f.configuracaoConsultaAsaas('OUTRO','local')));
+test('rejeita segredo vazio',()=>assert.throws(()=>f.configuracaoConsultaAsaas('PRODUCAO',' ')));
+test('documentos coincidentes, divergentes e ausentes',()=>{assert.equal(f.compararDocumento('123.456.789-00','12345678900'),'COINCIDE');assert.equal(f.compararDocumento('12345678900','12345678901'),'DIVERGENTE');assert.equal(f.compararDocumento(null,'12345678900'),'NAO_COMPARADO');});
+test('consulta usa somente GET e nao retorna segredo ou identificador integral',async()=>{const chamadas=[];const mock=async(url,opt)=>{chamadas.push([url,opt]);return {ok:true,json:async()=>({agency:'12345',account:'12345678',id:'wallet-12345678',general:'APPROVED',cpfCnpj:'12345678900'})}};const r=await f.consultarContaAsaas('PRODUCAO','segredo-local','12345678900',mock);assert.equal(chamadas.length,4);assert.ok(chamadas.every(([u,o])=>u.startsWith('https://api.asaas.com/v3/')&&o.method==='GET'&&o.redirect==='error'&&o.headers.access_token==='segredo-local'));assert.equal(r.documento,'COINCIDE');assert.equal(r.conta,'••••5678');assert.ok(!JSON.stringify(r).includes('segredo-local'));assert.ok(!JSON.stringify(r).includes('12345678900'));});
+test('falha do provedor nao vira sucesso',async()=>assert.rejects(f.consultarContaAsaas('PRODUCAO','local',null,async()=>({ok:false})),/CONSULTA_RECUSADA/));

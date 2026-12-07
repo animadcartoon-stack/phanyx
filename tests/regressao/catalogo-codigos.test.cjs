@@ -1,0 +1,14 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const ts=require('typescript');
+const src=fs.readFileSync('lib/financeiro/catalogo-codigos.ts','utf8');
+const js=ts.transpileModule(src,{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText;
+const mod={exports:{}};new Function('module','exports',js)(mod,mod.exports);
+const {combinarCodigosCatalogo:f}=mod.exports;
+const base=[{tipo:'NUMERO_BANCARIO',valor:'001'},{tipo:'ISPB',valor:'00000000'}];
+test('preserva identificadores e zeros',()=>assert.deepEqual(f(base,'001'),base));
+test('codigo alterado nao recebe tipo presumido',()=>assert.deepEqual(f(base,'002'),[{tipo:'CODIGO_LOCAL',valor:'002'},base[1]]));
+test('remocao do primeiro preserva secundarios',()=>assert.deepEqual(f(base,null),[base[1]]));
+test('banco novo aceita codigo local',()=>assert.deepEqual(f([],'009'),[{tipo:'CODIGO_LOCAL',valor:'009'}]));
+test('banco novo sem codigo',()=>assert.deepEqual(f([],null),[]));

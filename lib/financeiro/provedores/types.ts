@@ -9,6 +9,7 @@ export type ConfiguracaoProvedorFinanceiro = {
   provedor: string;
   ambienteIntegracao: string;
   credenciaisCriptografadas: string | null;
+  origemCredencial?: "CONTA" | "HISTORICO";
 };
 
 export type CriarClienteFinanceiroInput = {

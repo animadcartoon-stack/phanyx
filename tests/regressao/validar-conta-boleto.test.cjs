@@ -1,0 +1,17 @@
+const assert = require('node:assert/strict');
+const test = require('node:test');
+const fs = require('node:fs');
+const path = require('node:path');
+const ts = require('typescript');
+const src = fs.readFileSync(path.join(__dirname,'../../lib/financeiro/validar-conta-boleto.ts'),'utf8');
+const m = {exports:{}};
+new Function('module','exports',ts.transpileModule(src,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText)(m,m.exports);
+const {validarContaBoleto: validar}=m.exports;
+const conta={instituicaoId:1,ativa:true,suportaBoleto:true,integracaoAtiva:true,credenciaisCriptografadas:'ficticia',provedor:'ASAAS',moeda:'BRL'};
+test('conta Asaas BRL elegivel',()=>assert.equal(validar(conta,1),null));
+test('outra instituicao bloqueada',()=>assert.equal(validar(conta,2),'CONTA_OUTRA_INSTITUICAO'));
+test('conta inativa bloqueada',()=>assert.equal(validar({...conta,ativa:false},1),'CONTA_INATIVA'));
+test('sem boleto bloqueada',()=>assert.equal(validar({...conta,suportaBoleto:false},1),'CONTA_NAO_SUPORTA_BOLETO'));
+test('provedor manual bloqueado',()=>assert.equal(validar({...conta,provedor:'MANUAL'},1),'PROVEDOR_NAO_HOMOLOGADO'));
+test('moeda estrangeira bloqueada',()=>assert.equal(validar({...conta,moeda:'USD'},1),'MOEDA_NAO_SUPORTADA'));
+test('sem integracao ou credencial bloqueada',()=>{assert.equal(validar({...conta,integracaoAtiva:false},1),'INTEGRACAO_FINANCEIRA_NAO_CONFIGURADA');assert.equal(validar({...conta,credenciaisCriptografadas:null},1),'INTEGRACAO_FINANCEIRA_NAO_CONFIGURADA');});

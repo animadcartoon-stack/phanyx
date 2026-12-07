@@ -2,6 +2,7 @@ import { createHmac } from "node:crypto";
 import bcrypt from "bcryptjs";
 import type { MatriculaOnlineIbePagamento, Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { resolverConsultaRecebimentoOnline, tipoVinculoOnline } from "@/lib/financeiro/consulta-recebimento-online";
 import { enviarEmailMatriculaProfetasMenores } from "@/lib/email";
 import { congelarPlanoContratado } from "@/lib/matriculas/plano-contratado";
 import { lerPrecoIntegralOnline, planoPrecoIntegralAVista } from "@/lib/matriculas/preco-integral-curso";
@@ -31,24 +32,26 @@ function gerarSenhaTemporaria(referencia: string) {
 async function consultarCobranca(
   parte: MatriculaOnlineIbePagamento, asaasPaymentId = "",
 ) {
-  const apiKey = process.env.ASAAS_API_KEY;
-  if (!apiKey || !parte.asaasCheckoutId) throw new Error("Checkout Asaas indisponível.");
-  const base = process.env.ASAAS_ENV === "production" ? "https://api.asaas.com/v3" : "https://api-sandbox.asaas.com/v3";
+  if (!parte.asaasCheckoutId) throw new Error("Checkout Asaas indisponível.");
+  const { base, token: apiKey } = await resolverConsultaRecebimentoOnline(parte);
   const url = new URL(`${base}/payments`);
   url.searchParams.set("checkoutSession", parte.asaasCheckoutId);
   url.searchParams.set("limit", "10");
   const resposta = await fetch(url, {
     headers: { accept: "application/json", access_token: apiKey, "User-Agent": "PHANYX/1.0" },
-    cache: "no-store", signal: AbortSignal.timeout(10_000),
+    method: "GET", redirect: "error", cache: "no-store", signal: AbortSignal.timeout(10_000),
   });
   if (!resposta.ok) throw new Error("Falha na consulta da cobrança no Asaas.");
   const resultado: { data?: CobrancaProfetasMenores[]; hasMore?: boolean } = await resposta.json();
+  if (parte.asaasPaymentId && asaasPaymentId && parte.asaasPaymentId !== asaasPaymentId) throw new Error("PAGAMENTO_ONLINE_DIVERGENTE");
   const id = asaasPaymentId || parte.asaasPaymentId;
   const candidatas = Array.isArray(resultado.data) ? resultado.data : [];
   const cobranca = id
     ? candidatas.find((item) => item.id === id)
     : candidatas.length === 1 && !resultado.hasMore ? candidatas[0] : undefined;
-  return cobranca?.id ? { ...cobranca, id: cobranca.id, checkoutSession: cobranca.checkoutSession ?? parte.asaasCheckoutId } : null;
+  if (!cobranca?.id) return null;
+  if (tipoVinculoOnline(parte) === "CONTA" && cobranca.checkoutSession !== parte.asaasCheckoutId && cobranca.externalReference !== parte.externalReference) throw new Error("SESSAO_ONLINE_NAO_COMPROVADA");
+  return { ...cobranca, id: cobranca.id, checkoutSession: cobranca.checkoutSession ?? parte.asaasCheckoutId };
 }
 
 async function bloquearInscricao(db: Prisma.TransactionClient, id: string) {
@@ -89,10 +92,16 @@ async function notificarAluno(id: string) {
   }, { timeout: 30_000 });
 }
 
-export async function processarAsaasProfetasMenores(parte: MatriculaOnlineIbePagamento, evento: string, asaasPaymentId: string) {
+export async function processarAsaasProfetasMenores(parte: MatriculaOnlineIbePagamento, evento: string, asaasPaymentId: string, contaWebhookId?: number) {
+  const vinculo = tipoVinculoOnline(parte);
+  if (contaWebhookId !== undefined && (vinculo !== "CONTA" || contaWebhookId !== parte.contaRecebimentoId)) throw new Error("WEBHOOK_CONTA_DIVERGENTE");
   const id = parte.matriculaOnlineIbeId;
   const encerrado = evento === "CHECKOUT_EXPIRED" || evento === "PAYMENT_OVERDUE" ? "EXPIRADO"
     : evento === "CHECKOUT_CANCELED" || evento === "PAYMENT_DELETED" ? "CANCELADO" : null;
+  if (encerrado && vinculo === "CONTA") {
+    const cobranca = await consultarCobranca(parte, asaasPaymentId);
+    return cobranca ? aplicarCobrancaProfetasMenores(parte, cobranca) : { ignorado: true };
+  }
   if (encerrado) {
     await prisma.$transaction(async (db) => {
       await bloquearInscricao(db, id);
@@ -127,6 +136,7 @@ async function aplicarCobrancaProfetasMenores(
   const resultado = await prisma.$transaction(async (db) => {
     await bloquearInscricao(db, id);
     const inscricao = await db.matriculaOnlineIbe.findUniqueOrThrow({ where: { id } });
+    if (tipoVinculoOnline(parte) === "CONTA" && inscricao.instituicaoId !== parte.instituicaoRecebimentoId) throw new Error("ORIGEM_FINANCEIRA_ONLINE_DIVERGENTE");
     const precoRegistrado = lerPrecoIntegralOnline(inscricao.precoIntegralContratado, inscricao.valorTotal);
     const cotacao = precoRegistrado?.cotacao ?? cotarOfertaProfetasMenores();
     if (

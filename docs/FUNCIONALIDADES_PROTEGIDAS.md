@@ -63,3 +63,10 @@ O cadastro opcional fornece valor integral, desconto comercial em porcentagem ou
 O checkout do Bacharel usa esta configuração para a seleção completa, preservando os preços de módulos e disciplinas e os pré-requisitos. O checkout de Profetas Menores mantém pagamento único, com os valores da promoção original quando o curso vinculado ao polo ainda não tem configuração. As inscrições guardam a condição aceita para o processamento do Asaas, o financeiro e o contrato.
 
 Na criação e na edição de cursos, o preço normal e o preço promocional são identificados no cadastro. O preço promocional exibido considera apenas o curso. A forma escolhida oferece pagamento único ou mensalidades na matrícula administrativa. Cadastros anteriores com as duas opções conservam ambas enquanto a forma de cobrança não for escolhida.
+
+
+## Recebimentos institucionais — confirmação de checkout por conta
+
+A parcela de matrícula online vinculada conserva a conta de recebimento original. A consulta de confirmação de Profetas Menores utiliza essa conta, sua instituição, moeda e identidade verificada; vínculos incompletos ou divergentes não recorrem à credencial global. Webhook autenticado por conta confere os identificadores da parcela e reutiliza o processador de compensação existente. Parcelas históricas sem vínculo mantêm a consulta de produção anterior. A habilitação de outra carteira é limitada ao fluxo acadêmico com confirmação individual implementada e webhook cadastrado; os demais checkouts mantêm a trava de compatibilidade. Não alterar adesões, assinaturas, créditos de IA ou as variáveis comerciais.
+
+A transição dos checkouts existentes só usa a carteira histórica quando o fluxo e a instituição original são autorizados no servidor e as credenciais apontam para a mesma carteira. Enquanto a identidade cadastral estiver incompleta, não atribuir vínculo novo à parcela. Depois de verificada, a conta deve ser usada explicitamente e a invalidação posterior não autoriza retroceder ao caminho antigo. Consulta de parcelas já vinculadas compara o hash imutável da carteira, inclusive após inativação ou rotação de chave.

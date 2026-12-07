@@ -1,4 +1,4 @@
-﻿import "server-only";
+import "server-only";
 
 import { timingSafeEqual } from "crypto";
 import { NextResponse } from "next/server";
@@ -6,6 +6,9 @@ import { Prisma } from "@prisma/client";
 
 import { prisma } from "@/lib/prisma";
 import { descriptografarCredencial } from "@/lib/crypto-credenciais";
+import { referenciasCheckoutOnline, referenciasCoincidem } from "@/lib/financeiro/webhook-checkout-online";
+import { OFERTA_PROFETAS_MENORES as ofertaOnline } from "@/lib/ibe/profetas-menores-oferta";
+import { eventoFinanceiroProfetasMenores, processarAsaasProfetasMenores } from "@/lib/ibe/profetas-menores-compensacao";
 
 export const dynamic = "force-dynamic";
 
@@ -554,6 +557,36 @@ export async function POST(
         : null;
 
     if (!cobranca) {
+      const refsOnline = referenciasCheckoutOnline(body);
+      const eventoOnline = eventoFinanceiroProfetasMenores(referencias.evento) || ["CHECKOUT_EXPIRED", "CHECKOUT_CANCELED", "PAYMENT_OVERDUE", "PAYMENT_DELETED"].includes(referencias.evento);
+      if (eventoOnline) {
+        const candidatosOnline: Prisma.MatriculaOnlineIbePagamentoWhereInput[] = [];
+        if (refsOnline.checkoutId) candidatosOnline.push({ asaasCheckoutId: refsOnline.checkoutId });
+        if (refsOnline.pagamentoId) candidatosOnline.push({ asaasPaymentId: refsOnline.pagamentoId });
+        if (refsOnline.referencia) candidatosOnline.push({ externalReference: refsOnline.referencia });
+        const parcelas = candidatosOnline.length ? await prisma.matriculaOnlineIbePagamento.findMany({
+          where: {
+            contaRecebimentoId: conta.id, instituicaoRecebimentoId: conta.instituicaoId, moedaRecebimento: "BRL",
+            tipoIntegracao: "CHECKOUT", matriculaOnlineIbe: { instituicaoId: conta.instituicaoId, origem: ofertaOnline.origem },
+            OR: candidatosOnline,
+          }, take: 2,
+        }) : [];
+        if (parcelas.length > 1 || (parcelas.length === 1 && !referenciasCoincidem(parcelas[0], refsOnline))) throw new Error("WEBHOOK_CHECKOUT_DIVERGENTE");
+        if (parcelas.length === 1) {
+          await processarAsaasProfetasMenores(parcelas[0], referencias.evento, refsOnline.pagamentoId, conta.id);
+          await prisma.eventoWebhookFinanceiro.update({ where: { id: eventoBancoId! }, data: { resultado: "PROCESSADO", processadoEm: new Date(), erro: null } });
+          return NextResponse.json({ received: true, processado: true, checkoutOnline: true });
+        }
+        // A notificação pode chegar antes da transação que persiste a parcela. Não confirmar como processada.
+        if (refsOnline.referencia.startsWith(ofertaOnline.prefixoReferencia) && eventoFinanceiroProfetasMenores(referencias.evento)) {
+          const conhecida = candidatosOnline.length ? await prisma.matriculaOnlineIbePagamento.findFirst({ where: { matriculaOnlineIbe: { instituicaoId: conta.instituicaoId }, OR: candidatosOnline }, select: { id: true } }) : null;
+          if (!conhecida) {
+            const referenciaPai = refsOnline.referencia.replace(/_P[1-9][0-9]*$/, "");
+            const preparando = await prisma.matriculaOnlineIbe.findFirst({ where: { externalReference: referenciaPai, instituicaoId: conta.instituicaoId, origem: ofertaOnline.origem, status: "PREPARANDO_PAGAMENTO" }, select: { id: true } });
+            if (preparando) throw new Error("CHECKOUT_ONLINE_AINDA_NAO_LOCALIZADO_NESTA_CONTA");
+          }
+        }
+      }
       const referenciaPhanyx =
         referencias.externalReference.startsWith(
           "PHANYX_COBRANCA:"

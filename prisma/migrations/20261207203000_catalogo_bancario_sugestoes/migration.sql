@@ -1,0 +1,3 @@
+CREATE TABLE "BancoCatalogoSugestao" ("id" SERIAL PRIMARY KEY,"instituicaoId" INTEGER NOT NULL,"autorId" TEXT NOT NULL,"chave" TEXT NOT NULL,"pais" TEXT NOT NULL,"nome" TEXT NOT NULL,"codigo" TEXT NOT NULL,"aliases" TEXT[] NOT NULL DEFAULT ARRAY[]::TEXT[],"status" TEXT NOT NULL DEFAULT 'PENDENTE',"criadoEm" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,"avaliadoEm" TIMESTAMP(3),"avaliadorId" TEXT);
+CREATE UNIQUE INDEX "BancoCatalogoSugestao_instituicaoId_chave_key" ON "BancoCatalogoSugestao"("instituicaoId","chave");
+CREATE INDEX "BancoCatalogoSugestao_status_criadoEm_idx" ON "BancoCatalogoSugestao"("status","criadoEm");

@@ -1,0 +1,14 @@
+const assert = require('node:assert/strict');
+const test = require('node:test');
+const fs = require('node:fs');
+const path = require('node:path');
+const ts = require('typescript');
+const src = fs.readFileSync(path.join(__dirname,'../../lib/financeiro/catalogo-bancario.ts'),'utf8');
+const m = {exports:{}};
+new Function('module','exports',ts.transpileModule(src,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText)(m,m.exports);
+const {catalogoBancario,buscarInstituicoesBancarias:buscar}=m.exports;
+test('codigo preserva zeros e filtra pais',()=>{assert.equal(buscar('001','BR')[0].nome,'Banco do Brasil');assert.equal(buscar('0033','PT')[0].nome,'Banco Comercial Portugues');});
+test('aliases e acentos',()=>{assert.equal(buscar('Nubank','BR')[0].nome,'Nu Pagamentos');assert.ok(buscar('Itaú','BR').length);});
+test('nao inventa routing numbers',()=>{assert.equal(buscar('Chase','US')[0].codigos.length,0);});
+test('ids unicos e limite',()=>{assert.equal(new Set(catalogoBancario.map(b=>b.id)).size,catalogoBancario.length);assert.equal(buscar('','',5).length,5);});
+test('pais sem catalogo permite busca vazia ou multinacionais',()=>{assert.ok(buscar('','NZ').every(b=>b.pais==='MULTI'));assert.equal(buscar('zzzz','NZ').length,0);});

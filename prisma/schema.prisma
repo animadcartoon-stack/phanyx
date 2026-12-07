@@ -2523,6 +2523,11 @@ model ContaFinanceiraInstituicao {
   provedor      String
   tipo          String @default("BANCO")
 
+  paisBanco String?
+  nomeBanco String?
+  swiftBic String?
+  iban String?
+  routingNumber String?
   bancoCodigo      String?
   agencia          String?
   conta            String?
@@ -2546,6 +2551,8 @@ model ContaFinanceiraInstituicao {
   ativa              Boolean @default(true)
 
   ultimaSincronizacaoEm DateTime?
+  identidadeCarteiraVerificada String? @unique
+  conexaoVerificadaEm DateTime?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -2560,6 +2567,8 @@ model ContaFinanceiraInstituicao {
   @@index([instituicaoId])
   @@index([provedor])
   @@index([ativa])
+
+  recebimentosOnline MatriculaOnlineIbePagamento[] @relation("ContaRecebimentoOnline")
 }
 
 model ClienteFinanceiroExterno {
@@ -3559,6 +3568,9 @@ model MatriculaOnlineIbe {
   @@index([origem])
   @@index([criadoPorId])
   @@index([asaasCustomerId])
+
+  pagamentosComConta MatriculaOnlineIbePagamento[] @relation("OrigemRecebimentoOnline")
+  @@unique([id, instituicaoId], map: "MatriculaOnlineIbe_id_instituicaoId_key")
 }
 
 model MatriculaOnlineIbePagamento {
@@ -3599,6 +3611,13 @@ model MatriculaOnlineIbePagamento {
 
   @@unique([matriculaOnlineIbeId, ordem])
   @@index([matriculaOnlineIbeId, status])
+
+  instituicaoRecebimentoId Int?
+  contaRecebimentoId Int?
+  moedaRecebimento String?
+  contaRecebimento ContaFinanceiraInstituicao? @relation("ContaRecebimentoOnline", fields: [contaRecebimentoId, instituicaoRecebimentoId], references: [id, instituicaoId], onDelete: Restrict, onUpdate: Restrict, map: "OnlinePagamento_conta_instituicao_fkey")
+  origemRecebimento MatriculaOnlineIbe? @relation("OrigemRecebimentoOnline", fields: [matriculaOnlineIbeId, instituicaoRecebimentoId], references: [id, instituicaoId], onDelete: Cascade, onUpdate: Restrict, map: "OnlinePagamento_origem_instituicao_fkey")
+  @@index([contaRecebimentoId, instituicaoRecebimentoId], map: "OnlinePagamento_conta_instituicao_idx")
 }
 
 model CreditoIA {
@@ -12356,4 +12375,41 @@ model TermoMatriculaEvento {
   usuario User? @relation("EventoTermoMatricula", fields: [usuarioId, instituicaoId], references: [id, instituicaoId], onDelete: Restrict)
 
   @@index([instituicaoId, aceiteId, criadoEm])
+}
+
+model BancoCatalogoGlobal {
+  id String @id
+  pais String
+  nome String
+  aliases String[] @default([])
+  codigo String?
+  ativa Boolean @default(true)
+  atualizadoEm DateTime @updatedAt
+  @@index([pais, ativa])
+}
+
+model BancoCatalogoAuditoria {
+ id Int @id @default(autoincrement())
+ administradorId String
+ acao String
+ detalhes Json
+ criadoEm DateTime @default(now())
+ @@index([criadoEm])
+}
+
+model BancoCatalogoSugestao {
+ id Int @id @default(autoincrement())
+ instituicaoId Int
+ autorId String
+ chave String
+ pais String
+ nome String
+ codigo String
+ aliases String[] @default([])
+ status String @default("PENDENTE")
+ criadoEm DateTime @default(now())
+ avaliadoEm DateTime?
+ avaliadorId String?
+ @@unique([instituicaoId, chave])
+ @@index([status, criadoEm])
 }
