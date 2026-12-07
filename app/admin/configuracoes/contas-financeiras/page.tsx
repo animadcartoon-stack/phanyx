@@ -9,6 +9,7 @@ import {
 import { useRouter } from "next/navigation";
 import SugerirBanco from "./SugerirBanco";
 import VerificarConexao from "./VerificarConexao";
+import ExtratoConta from "./ExtratoConta";
 import { AjudaCredenciaisAsaas, UrlWebhookAsaas } from "./AjudaIntegracaoAsaas";
 import { useLocale, useTranslations } from "next-intl";
 import { buscarInstituicoesBancarias, catalogoBancario, type InstituicaoCatalogo } from "@/lib/financeiro/catalogo-bancario";
@@ -629,6 +630,7 @@ export default function ContasFinanceirasPage() {
                     </div>
                   </div>
 
+                  <ExtratoConta id={conta.id} />
                   <VerificarConexao key={JSON.stringify([conta.id,conta.ambienteIntegracao,conta.conexaoVerificadaEm,conta.identidadeFinanceiraVinculada,conta.ativa,conta.integracaoAtiva,conta.credenciaisConfiguradas,conta.provedor])} id={conta.id} podeEditar={podeEditar} estado={{ativa:conta.ativa,provedor:conta.provedor,integracaoAtiva:conta.integracaoAtiva,credenciaisConfiguradas:conta.credenciaisConfiguradas,identidadeFinanceiraVinculada:!!conta.identidadeFinanceiraVinculada,conexaoVerificadaEm:conta.conexaoVerificadaEm || null}} />
                   {conta.provedor === "ASAAS" && (
                     <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-900">

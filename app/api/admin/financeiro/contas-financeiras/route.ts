@@ -1,4 +1,4 @@
-﻿import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import {
   getUserFromToken,
@@ -7,6 +7,7 @@ import {
 import { planoTemRecurso } from "@/lib/plano-acesso";
 import { criptografarCredencial } from "@/lib/crypto-credenciais";
 
+import { podeAlterarMoedaConta, moedaValidaConta } from "@/lib/financeiro/extrato-conta";
 import { alteracaoInvalidaVerificacao } from "@/lib/financeiro/identidade-conta-asaas";
 export const dynamic = "force-dynamic";
 
@@ -272,6 +273,7 @@ export async function POST(
       body?.moeda,
       "BRL"
     );
+    if (!moedaValidaConta(moeda)) return NextResponse.json({error:"Moeda inválida."},{status:400});
 
     const ambienteIntegracao =
       normalizarMaiusculo(
@@ -802,6 +804,12 @@ export async function PATCH(
         { error: "Cadastre uma nova conta para mudar o provedor ou ambiente de uma integração existente.", codigo: "CONTA_INTEGRADA_PROTEGIDA" },
         { status: 409 }
       );
+    }
+
+    if (dados.moeda !== undefined && dados.moeda !== existente.moeda) {
+      const historico = await prisma.contaFinanceiraInstituicao.findFirst({where:{id,instituicaoId:usuario.instituicaoId!},select:{_count:{select:{cobrancas:true,recebimentosOnline:true,clientesExternos:true,eventosWebhook:true}}}});
+      const protegida = Boolean(existente.integracaoAtiva || existente.credenciaisCriptografadas || existente.identidadeCarteiraVerificada || !historico || Object.values(historico._count).some(n => typeof n !== "number" || n > 0));
+      if (!podeAlterarMoedaConta(existente.moeda,String(dados.moeda),protegida)) return NextResponse.json({error:"Cadastre outra conta para alterar a moeda de uma conta com integração ou histórico.",codigo:"MOEDA_CONTA_PROTEGIDA"},{status:409});
     }
 
     // Nunca liberar a identidade previamente vinculada por uma simples edicao.
