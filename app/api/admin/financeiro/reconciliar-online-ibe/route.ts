@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getUserFromToken } from "@/lib/server-auth";
+import { reconciliarPagamentosProfetasMenores } from "@/lib/ibe/profetas-menores-compensacao";
+
+export const maxDuration = 300;
 
 const IBE_INSTITUICAO_ID = Number(process.env.IBE_INSTITUICAO_ID || 0);
 const ASAAS_API_URL =
@@ -220,10 +223,12 @@ export async function POST() {
       }
     }
 
+    const profetasMenores = await reconciliarPagamentosProfetasMenores();
     return NextResponse.json({
-      inspecionados: lancamentos.length,
-      regularizados,
-      acessosLiberados,
+      inspecionados: lancamentos.length + profetasMenores.inspecionados,
+      regularizados: regularizados + profetasMenores.regularizados,
+      acessosLiberados: acessosLiberados + profetasMenores.regularizados,
+      profetasMenores,
       pendencias,
       limiteAtingido: lancamentos.length === 100,
     });
