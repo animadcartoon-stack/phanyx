@@ -100,6 +100,8 @@ type ContaFinanceira = {
   integracaoAtiva: boolean;
   webhookAtivo: boolean;
   suportaBoleto: boolean;
+  conexaoVerificadaEm?: string | null;
+  identidadeFinanceiraVinculada?: boolean;
   padraoRecebimentos: boolean;
   ativa: boolean;
   credenciaisConfiguradas: boolean;
@@ -626,7 +628,7 @@ export default function ContasFinanceirasPage() {
                     </div>
                   </div>
 
-                  {podeEditar && conta.provedor === "ASAAS" && <VerificarConexao key={`${conta.id}-${conta.ambienteIntegracao}`} id={conta.id} />}
+                  <VerificarConexao key={JSON.stringify([conta.id,conta.ambienteIntegracao,conta.conexaoVerificadaEm,conta.identidadeFinanceiraVinculada,conta.ativa,conta.integracaoAtiva,conta.credenciaisConfiguradas,conta.provedor])} id={conta.id} podeEditar={podeEditar} estado={{ativa:conta.ativa,provedor:conta.provedor,integracaoAtiva:conta.integracaoAtiva,credenciaisConfiguradas:conta.credenciaisConfiguradas,identidadeFinanceiraVinculada:!!conta.identidadeFinanceiraVinculada,conexaoVerificadaEm:conta.conexaoVerificadaEm || null}} />
                   {conta.provedor === "ASAAS" && (
                     <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-900">
                       <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">

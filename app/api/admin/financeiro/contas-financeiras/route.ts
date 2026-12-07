@@ -113,6 +113,7 @@ function serializarConta(conta: any) {
 
     ultimaSincronizacaoEm: conta.ultimaSincronizacaoEm,
     conexaoVerificadaEm: conta.conexaoVerificadaEm,
+    identidadeFinanceiraVinculada: Boolean(conta.identidadeCarteiraVerificada),
 
     credenciaisConfiguradas:
       Boolean(conta.credenciaisCriptografadas),
