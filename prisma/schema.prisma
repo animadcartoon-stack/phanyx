@@ -2567,6 +2567,8 @@ model ContaFinanceiraInstituicao {
   @@index([instituicaoId])
   @@index([provedor])
   @@index([ativa])
+
+  recebimentosOnline MatriculaOnlineIbePagamento[] @relation("ContaRecebimentoOnline")
 }
 
 model ClienteFinanceiroExterno {
@@ -3566,6 +3568,9 @@ model MatriculaOnlineIbe {
   @@index([origem])
   @@index([criadoPorId])
   @@index([asaasCustomerId])
+
+  pagamentosComConta MatriculaOnlineIbePagamento[] @relation("OrigemRecebimentoOnline")
+  @@unique([id, instituicaoId], map: "MatriculaOnlineIbe_id_instituicaoId_key")
 }
 
 model MatriculaOnlineIbePagamento {
@@ -3606,6 +3611,13 @@ model MatriculaOnlineIbePagamento {
 
   @@unique([matriculaOnlineIbeId, ordem])
   @@index([matriculaOnlineIbeId, status])
+
+  instituicaoRecebimentoId Int?
+  contaRecebimentoId Int?
+  moedaRecebimento String?
+  contaRecebimento ContaFinanceiraInstituicao? @relation("ContaRecebimentoOnline", fields: [contaRecebimentoId, instituicaoRecebimentoId], references: [id, instituicaoId], onDelete: Restrict, onUpdate: Restrict, map: "OnlinePagamento_conta_instituicao_fkey")
+  origemRecebimento MatriculaOnlineIbe? @relation("OrigemRecebimentoOnline", fields: [matriculaOnlineIbeId, instituicaoRecebimentoId], references: [id, instituicaoId], onDelete: Cascade, onUpdate: Restrict, map: "OnlinePagamento_origem_instituicao_fkey")
+  @@index([contaRecebimentoId, instituicaoRecebimentoId], map: "OnlinePagamento_conta_instituicao_idx")
 }
 
 model CreditoIA {
