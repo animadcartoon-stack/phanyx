@@ -1,15 +1,13 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import type { MatriculaOnlineIbePagamento } from "@prisma/client";
+import { resolverConsultaRecebimentoOnline, tipoVinculoOnline } from "@/lib/financeiro/consulta-recebimento-online";
 import { getUserFromToken } from "@/lib/server-auth";
 import { reconciliarPagamentosProfetasMenores } from "@/lib/ibe/profetas-menores-compensacao";
 
 export const maxDuration = 300;
 
 const IBE_INSTITUICAO_ID = Number(process.env.IBE_INSTITUICAO_ID || 0);
-const ASAAS_API_URL =
-  process.env.ASAAS_ENV === "production"
-    ? "https://api.asaas.com/v3"
-    : "https://api-sandbox.asaas.com/v3";
 const STATUS_PAGOS = new Set(["CONFIRMED", "RECEIVED", "RECEIVED_IN_CASH"]);
 
 type PagamentoAsaas = {
@@ -17,18 +15,20 @@ type PagamentoAsaas = {
   status?: string;
   value?: number;
   externalReference?: string | null;
+  checkoutSession?: string | null;
 };
 
-async function consultarPagamento(id: string): Promise<PagamentoAsaas> {
+async function consultarPagamento(parte: MatriculaOnlineIbePagamento): Promise<PagamentoAsaas> {
+  const {base, token} = await resolverConsultaRecebimentoOnline(parte);
   const resposta = await fetch(
-    `${ASAAS_API_URL}/payments/${encodeURIComponent(id)}`,
+    `${base}/payments/${encodeURIComponent(parte.asaasPaymentId!)}`,
     {
       headers: {
         accept: "application/json",
-        access_token: process.env.ASAAS_API_KEY!,
+        access_token: token,
         "User-Agent": "PHANYX/1.0",
       },
-      cache: "no-store",
+      method: "GET", redirect: "error", cache: "no-store",
       signal: AbortSignal.timeout(10000),
     }
   );
@@ -51,13 +51,6 @@ export async function POST() {
       user.instituicaoId !== IBE_INSTITUICAO_ID
     ) {
       return NextResponse.json({ error: "NAO_AUTORIZADO" }, { status: 403 });
-    }
-
-    if (!process.env.ASAAS_API_KEY) {
-      return NextResponse.json(
-        { error: "ASAAS_API_KEY não configurada." },
-        { status: 503 }
-      );
     }
 
     // Somente lançamentos de matrícula online ainda abertos. O vínculo
@@ -84,12 +77,12 @@ export async function POST() {
     let acessosLiberados = 0;
     const alunosVerificados = new Set<number>();
     const pendencias: Array<{ lancamentoId: number; motivo: string }> = [];
-    const cacheAsaas = new Map<string, PagamentoAsaas>();
 
     for (const lancamento of lancamentos) {
       const preMatricula = lancamento.matriculaId
         ? await prisma.matriculaOnlineIbe.findFirst({
             where: {
+              instituicaoId: IBE_INSTITUICAO_ID,
               matriculaGeradaId: lancamento.matriculaId,
               alunoGeradoId: lancamento.alunoId,
               status: "PAGO",
@@ -128,16 +121,14 @@ export async function POST() {
 
         for (const parte of partes) {
           const id = parte.asaasPaymentId!;
-          let pagamento = cacheAsaas.get(id);
-          if (!pagamento) {
-            pagamento = await consultarPagamento(id);
-            cacheAsaas.set(id, pagamento);
-          }
+          const pagamento = await consultarPagamento(parte);
+          const vinculado = tipoVinculoOnline(parte) === "CONTA";
 
           if (
             pagamento.id !== id ||
             !STATUS_PAGOS.has(String(pagamento.status || "").toUpperCase()) ||
-            Math.abs(Number(pagamento.value) - Number(parte.valor)) > 0.01 ||
+            !Number.isFinite(Number(pagamento.value)) || Math.abs(Number(pagamento.value) - Number(parte.valor)) > 0.01 ||
+            (vinculado && pagamento.externalReference !== parte.externalReference && (!parte.asaasCheckoutId || pagamento.checkoutSession !== parte.asaasCheckoutId)) ||
             (pagamento.externalReference &&
               pagamento.externalReference !== parte.externalReference)
           ) {

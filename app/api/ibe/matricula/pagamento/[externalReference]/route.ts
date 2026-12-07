@@ -4,7 +4,7 @@ import { lerPrecoIntegralOnline } from "@/lib/matriculas/preco-integral-curso";
 import { OFERTA_PROFETAS_MENORES as oferta, ofertaProfetasMenoresAberta } from "@/lib/ibe/profetas-menores-oferta";
 import { ErroInscricaoProfetasMenores, reservarVagaProfetasMenores } from "@/lib/ibe/profetas-menores-inscricao";
 
-import { resolverCheckoutRecebimento } from "@/lib/financeiro/checkout-recebimento";
+import { origemHistoricaAutorizada, resolverCheckoutRecebimento } from "@/lib/financeiro/checkout-recebimento";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -1043,7 +1043,8 @@ export async function POST(
       return NextResponse.json({ codigo: "MATRICULA_SEM_INSTITUICAO", error: "Solicite um novo link de matrícula à instituição." }, { status: 409 });
     }
     try {
-      recebimento = await resolverCheckoutRecebimento(preMatricula.instituicaoId, ASAAS_API_KEY, ASAAS_API_URL);
+      const transicaoHistorica = origemHistoricaAutorizada(preMatricula.instituicaoId, preMatricula.origem, Number(process.env.IBE_INSTITUICAO_ID || 0));
+      recebimento = await resolverCheckoutRecebimento(preMatricula.instituicaoId, ASAAS_API_KEY, ASAAS_API_URL, pacoteProfetas, transicaoHistorica);
     } catch {
       return NextResponse.json({ codigo: "CHECKOUT_REQUER_CONFIGURACAO", error: "A conta de recebimento da instituição precisa ser verificada ou migrada. Nenhuma cobrança foi criada." }, { status: 409 });
     }

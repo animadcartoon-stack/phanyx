@@ -9,6 +9,7 @@ import {
 import { useRouter } from "next/navigation";
 import SugerirBanco from "./SugerirBanco";
 import VerificarConexao from "./VerificarConexao";
+import { AjudaCredenciaisAsaas, UrlWebhookAsaas } from "./AjudaIntegracaoAsaas";
 import { useLocale, useTranslations } from "next-intl";
 import { buscarInstituicoesBancarias, catalogoBancario, type InstituicaoCatalogo } from "@/lib/financeiro/catalogo-bancario";
 
@@ -635,9 +636,7 @@ export default function ContasFinanceirasPage() {
                         {t("labels.webhookEndpoint")}
                       </p>
 
-                      <code className="mt-1 block break-all text-xs text-slate-700 dark:text-slate-300">
-                        /api/webhooks/financeiro/asaas/{conta.id}
-                      </code>
+                      <UrlWebhookAsaas id={conta.id} />
                     </div>
                   )}
                 </div>
@@ -973,6 +972,7 @@ export default function ContasFinanceirasPage() {
             <p className="mt-3 rounded-xl border border-blue-200 bg-blue-50 p-3 text-xs leading-5 text-blue-800 dark:border-blue-900 dark:bg-blue-950/40 dark:text-blue-200">
               {t("security.explanation")}
             </p>
+            {form.provedor === "ASAAS" && <AjudaCredenciaisAsaas tokenExistente={!!editando?.webhookSecretConfigurado} tokenDigitado={!!form.webhookSecret} onGerar={valor => alterar("webhookSecret", valor)} />}
 
             <h3 className="mt-7 text-sm font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
               {t("sections.options")}

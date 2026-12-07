@@ -124,3 +124,15 @@ Teste local com PostgreSQL descartável, Asaas simulado e caixa de e-mail de tes
 - [ ] Em Profetas Menores, conferir o preço padrão, o preço configurado e as cobranças Asaas em ambiente de teste. Repetir o webhook após editar o cadastro e verificar valor, contrato, e-mail e ausência de duplicidade.
 - [ ] Conferir emissão de contrato e PDF, CI e Preview antes de solicitar autorização para o merge.
 - [ ] No cadastro de curso, alternar entre pagamento único e mensalidades. Conferir preço normal, desconto e preço promocional sem somar a taxa separada no resumo do curso. Reabrir um cadastro anterior com duas opções e conferir que ambas continuam disponíveis na matrícula administrativa.
+
+
+## Recebimentos institucionais — piloto IBE Polos
+
+- [ ] Regressão completa, TypeScript, CI e build na branch; preservar ofertas ativas e cobranças pendentes.
+- [ ] Conferir schema/migrações em revisão, sem executar produção antes de aprovação.
+- [ ] Após publicação controlada, abrir conta existente do piloto, conferir Asaas, BRL, Produção, titular e identidade; não gerar nova chave nem substituir webhook comercial.
+- [ ] Confirmar a conta padrão/selecionada por consulta de leitura. Para carteira diferente, conferir webhook individual e sua entrega antes de emitir cobrança.
+- [ ] Conciliar pagamento legítimo existente; conferir matrícula, lançamento, caixa, contrato e reenvio idempotente sem gerar cobrança fictícia.
+- [ ] Validar isolamento com dados simulados; revisar checkout acadêmico genérico, conciliação de boleto, caixa multimoeda e demais provedores antes de anunciar cobertura geral.
+
+- [ ] Consulta de produção de 07/12/2026: a conta padrão do IBE está ativa em BRL, com credencial e token salvos; titular sem documento e webhook individual desativado. Antes de liberar a nova rota, comprovar carteira coincidente e informar o documento no cadastro, sem compartilhar chaves. Não alterar os webhooks ou as variáveis comerciais existentes. As colunas de vínculo/identidade ainda não estão aplicadas em produção.

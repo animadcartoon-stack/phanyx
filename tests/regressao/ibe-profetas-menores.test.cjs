@@ -114,6 +114,12 @@ function prepararConciliacao({ pagamentos, modo = 'production', ambienteVercel =
   };
   const modulo = carregar('lib/ibe/profetas-menores-compensacao.ts', {
     '@/lib/prisma': { prisma: db },
+    '@/lib/financeiro/consulta-recebimento-online': carregar('lib/financeiro/consulta-recebimento-online.ts', {
+      'server-only': {}, '@/lib/prisma': { prisma: db },
+      '@/lib/crypto-credenciais': { descriptografarCredencial: (valor) => valor },
+      './verificar-conexao-asaas': { configuracaoConsultaAsaas: (ambiente, token) => ({ base: 'https://api.asaas.com/v3', token }) },
+      './carteira-asaas-producao': { consultarHashCarteiraProducao: async () => { throw new Error('O pagamento histórico não deve consultar carteira nova.'); } },
+    }, { process: { env: { ASAAS_ENV: modo, VERCEL_ENV: ambienteVercel, ASAAS_API_KEY: 'chave-de-teste' } } }),
     '@/lib/email': { enviarEmailMatriculaProfetasMenores: async (dados) => valores.emails.push(dados) },
     '@/lib/matriculas/plano-contratado': { congelarPlanoContratado: () => ({}) },
     '@/lib/matriculas/preco-integral-curso': precoIntegral,
