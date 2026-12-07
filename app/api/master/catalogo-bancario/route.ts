@@ -13,6 +13,7 @@ export async function POST(req:NextRequest){
  const atuais=await listarCatalogoGlobal(true);
  if(b.id && (typeof b.id!=='string'||!atuais.some(a=>a.id===b.id))) return NextResponse.json({error:'BANCO_NAO_ENCONTRADO'},{status:404});
  if(atuais.some(a=>a.id!==b.id && a.pais===b.pais && a.nome.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()===b.nome.trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase())) return NextResponse.json({error:'BANCO_DUPLICADO'},{status:409});
+ if(b.id && atuais.find(a=>a.id===b.id)?.pais!==b.pais) return NextResponse.json({error:'PAIS_DO_BANCO_NAO_PODE_SER_ALTERADO'},{status:409});
  const id=b.id||'global-'+randomUUID(); const data={nome:b.nome.trim(),pais:b.pais,aliases:b.aliases.split(',').map((x:string)=>x.trim()).filter(Boolean),codigo:b.codigo.trim()||null,ativa:b.ativa};
  await prisma.bancoCatalogoGlobal.upsert({where:{id},create:{id,...data},update:data});
  return NextResponse.json({ok:true});
