@@ -7,7 +7,64 @@ import {
   type FormEvent,
 } from "react";
 import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+
+const exclusaoTextos: Record<string, { botao: string; aviso: string; padrao: string; integrada: string; historico: string; erro: string; sucesso: string }> = {
+  "pt": {
+    "botao": "Excluir",
+    "aviso": "Esta operação é definitiva. Somente contas sem vínculos financeiros ou integração configurada podem ser excluídas.",
+    "padrao": "Defina outra conta padrão antes de excluir.",
+    "integrada": "Conta integrada protegida. Não exclua uma conta que possa receber pagamentos.",
+    "historico": "A conta possui histórico financeiro e não pode ser excluída.",
+    "erro": "Não foi possível excluir a conta.",
+    "sucesso": "Conta excluída com sucesso."
+  },
+  "en": {
+    "botao": "Delete",
+    "aviso": "This action is permanent. Only accounts without financial records or configured integration can be deleted.",
+    "padrao": "Set another default account before deleting.",
+    "integrada": "Integrated account protected. Do not delete an account that may receive payments.",
+    "historico": "This account has financial records and cannot be deleted.",
+    "erro": "Unable to delete the account.",
+    "sucesso": "Account deleted successfully."
+  },
+  "es": {
+    "botao": "Eliminar",
+    "aviso": "Esta acción es definitiva. Solo se pueden eliminar cuentas sin historial financiero ni integración configurada.",
+    "padrao": "Seleccione otra cuenta predeterminada antes de eliminar.",
+    "integrada": "Cuenta integrada protegida. No elimine una cuenta que pueda recibir pagos.",
+    "historico": "Esta cuenta tiene historial financiero y no se puede eliminar.",
+    "erro": "No se pudo eliminar la cuenta.",
+    "sucesso": "Cuenta eliminada correctamente."
+  },
+  "fr": {
+    "botao": "Supprimer",
+    "aviso": "Cette action est définitive. Seuls les comptes sans historique financier ni intégration configurée peuvent être supprimés.",
+    "padrao": "Choisissez un autre compte par défaut avant la suppression.",
+    "integrada": "Compte intégré protégé. Ne supprimez pas un compte susceptible de recevoir des paiements.",
+    "historico": "Ce compte possède un historique financier et ne peut pas être supprimé.",
+    "erro": "Impossible de supprimer le compte.",
+    "sucesso": "Compte supprimé avec succès."
+  },
+  "it": {
+    "botao": "Elimina",
+    "aviso": "Questa azione è definitiva. Si possono eliminare solo conti senza storico finanziario o integrazione configurata.",
+    "padrao": "Imposta un altro conto predefinito prima di eliminare.",
+    "integrada": "Conto integrato protetto. Non eliminare un conto che può ricevere pagamenti.",
+    "historico": "Questo conto ha uno storico finanziario e non può essere eliminato.",
+    "erro": "Impossibile eliminare il conto.",
+    "sucesso": "Conto eliminato correttamente."
+  },
+  "de": {
+    "botao": "Löschen",
+    "aviso": "Diese Aktion ist endgültig. Nur Konten ohne Finanzhistorie oder konfigurierte Integration können gelöscht werden.",
+    "padrao": "Legen Sie vor dem Löschen ein anderes Standardkonto fest.",
+    "integrada": "Integriertes Konto geschützt. Löschen Sie kein Konto, das Zahlungen empfangen kann.",
+    "historico": "Dieses Konto hat eine Finanzhistorie und kann nicht gelöscht werden.",
+    "erro": "Das Konto konnte nicht gelöscht werden.",
+    "sucesso": "Konto erfolgreich gelöscht."
+  }
+};
 
 type ContaFinanceira = {
   id: number;
@@ -79,6 +136,12 @@ const inicial: Formulario = {
 export default function ContasFinanceirasPage() {
   const router = useRouter();
   const t = useTranslations("AdminFinanceAccounts");
+  const idioma = useLocale().split("-")[0];
+  const textos = exclusaoTextos[idioma] ?? exclusaoTextos.en;
+  const [excluir, setExcluir] = useState<ContaFinanceira | null>(null);
+  const [excluindo, setExcluindo] = useState(false);
+  const [erroExclusao, setErroExclusao] = useState("");
+
 
   const [contas, setContas] = useState<ContaFinanceira[]>([]);
   const [podeEditar, setPodeEditar] = useState(false);
@@ -286,6 +349,29 @@ export default function ContasFinanceirasPage() {
     }
   }
 
+  async function confirmarExclusao() {
+    if (!excluir || excluindo) return;
+    setExcluindo(true);
+    setErroExclusao("");
+    setSucesso("");
+    try {
+      const res = await fetch("/api/admin/financeiro/contas-financeiras?id=" + excluir.id, { method: "DELETE", credentials: "include" });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const codigo = String(data.codigo || "");
+        setErroExclusao(codigo === "CONTA_PADRAO_PROTEGIDA" ? textos.padrao : codigo === "CONTA_INTEGRADA_PROTEGIDA" ? textos.integrada : codigo === "CONTA_COM_HISTORICO" ? textos.historico : textos.erro);
+        return;
+      }
+      setExcluir(null);
+      setSucesso(textos.sucesso);
+      await carregar();
+    } catch {
+      setErroExclusao(textos.erro);
+    } finally {
+      setExcluindo(false);
+    }
+  }
+
   const input =
     "w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100";
   return (
@@ -415,6 +501,7 @@ export default function ContasFinanceirasPage() {
                     </div>
 
                     {podeEditar && (
+                      <div className="flex flex-wrap gap-2">
                       <button
                         type="button"
                         onClick={() => editarConta(conta)}
@@ -422,6 +509,10 @@ export default function ContasFinanceirasPage() {
                       >
                         {t("edit")}
                       </button>
+                      <button type="button" onClick={() => { setErroExclusao(""); setExcluir(conta); }} className="rounded-xl border border-red-300 px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-50 dark:border-red-800 dark:text-red-300 dark:hover:bg-red-950">
+                        {textos.botao}
+                      </button>
+                      </div>
                     )}
                   </div>
 
@@ -488,6 +579,20 @@ export default function ContasFinanceirasPage() {
           )}
         </div>
       </div>
+
+      {excluir && (
+        <div className="fixed inset-0 z-[110] flex items-center justify-center bg-slate-950/60 p-4">
+          <div role="alertdialog" aria-modal="true" aria-labelledby="titulo-excluir-conta" className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-700 dark:bg-slate-950">
+            <h2 id="titulo-excluir-conta" className="text-lg font-bold text-slate-900 dark:text-slate-100">{textos.botao}: {excluir.nome}</h2>
+            <p className="mt-3 text-sm text-slate-600 dark:text-slate-300">{textos.aviso}</p>
+            {erroExclusao && <p role="alert" className="mt-3 text-sm text-red-700 dark:text-red-300">{erroExclusao}</p>}
+            <div className="mt-5 flex flex-wrap justify-end gap-2">
+              <button type="button" disabled={excluindo} onClick={() => setExcluir(null)} className="rounded-xl border border-slate-300 px-4 py-2 dark:border-slate-700">{t("cancel")}</button>
+              <button type="button" disabled={excluindo} onClick={confirmarExclusao} className="rounded-xl bg-red-700 px-4 py-2 font-semibold text-white disabled:opacity-50">{excluindo ? t("saving") : textos.botao}</button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {modal && (
         <div
