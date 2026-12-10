@@ -213,8 +213,14 @@ export async function GET() {
         ],
       });
 
+    const configuracao = await prisma.configuracaoInstituicao.findFirst({
+      where: { instituicaoId: usuario.instituicaoId! },
+      select: { fusoHorario: true },
+    });
+
     return NextResponse.json({
       contas: contas.map(serializarConta),
+      fusoHorario: configuracao?.fusoHorario || "UTC",
       podeEditar: podeEditarContas(usuario),
     });
   } catch (error) {
@@ -330,6 +336,13 @@ export async function POST(
 
     const webhookSecret =
       textoOuNull(body?.webhookSecret);
+
+    if (body?.integracaoAtiva && !credenciaisTexto) {
+      return NextResponse.json({ error: "Configure as credenciais antes de ativar a integração." }, { status: 400 });
+    }
+    if (body?.webhookAtivo && !webhookSecret) {
+      return NextResponse.json({ error: "Configure o token do webhook antes de ativá-lo." }, { status: 400 });
+    }
 
     const credenciaisCriptografadas =
       credenciaisTexto

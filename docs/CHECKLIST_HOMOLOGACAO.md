@@ -136,3 +136,15 @@ Teste local com PostgreSQL descartável, Asaas simulado e caixa de e-mail de tes
 - [ ] Validar isolamento com dados simulados; revisar checkout acadêmico genérico, conciliação de boleto, caixa multimoeda e demais provedores antes de anunciar cobertura geral.
 
 - [ ] Consulta de produção de 07/12/2026: a conta padrão do IBE está ativa em BRL, com credencial e token salvos; titular sem documento e webhook individual desativado. Antes de liberar a nova rota, comprovar carteira coincidente e informar o documento no cadastro, sem compartilhar chaves. Não alterar os webhooks ou as variáveis comerciais existentes. As colunas de vínculo/identidade ainda não estão aplicadas em produção.
+
+## Contas financeiras — ajuda e metadados (10/12/2026)
+
+- [x] Base main bcc4de8; sem migração nem alteração de conta real.
+- [x] Defeito de ativação sem segredo reproduzido antes da correção; validação retorna 400 e não grava parcialmente.
+- [x] Nove testes novos; 1.307 aprovações, zero falhas e um ignorado na suíte geral com Chromium disponível.
+- [x] Lint aprovado com avisos existentes; imagens, hashes, coordenadas e legendas nos cinco idiomas revisados.
+- [x] Verificação de tipos dos três arquivos afetados e dependências aprovada com configuração estendendo o projeto (heap 3.072 MB).
+- [ ] Typecheck integral: limite de memória, resultado inconclusivo. Build/CI remoto pendente.
+- [ ] Preview visual desktop/celular/temas; navegador remoto não acessou a prévia local.
+- [ ] Validação autenticada de conexão/webhook e recebimento real autorizado; não foi criada cobrança nem usado banco de produção nos testes.
+- [ ] Push/PR, CI, Preview e aprovação de merge. Conector GitHub recusou escrita com HTTP 403.
