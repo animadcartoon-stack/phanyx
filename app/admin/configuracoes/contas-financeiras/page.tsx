@@ -199,6 +199,10 @@ export default function ContasFinanceirasPage() {
   const [sugerirBanco, setSugerirBanco] = useState(false);
   const nomesPais = new Intl.DisplayNames([idioma], { type: "region" });
   const opcoesPais = paisesBancarios.map(c => ({ c, nome: nomesPais.of(c) || c })).sort((a,b) => a.nome.localeCompare(b.nome, idioma));
+  const arquivoLabels: Record<string,string[]> = {pt:["Arquivar","Arquivar conta? Novas emissões serão bloqueadas; histórico, credenciais e webhooks serão preservados.","Conta arquivada.","Não foi possível arquivar. Defina outra conta padrão ou atualize a página.","Exibir contas inativas / arquivadas"],en:["Archive","Archive account? New charges will be blocked; history, credentials and webhooks will be preserved.","Account archived.","Unable to archive. Set another default account or refresh.","Show inactive / archived accounts"],es:["Archivar","¿Archivar cuenta? Se bloquearán nuevos cobros; se conservarán historial, credenciales y webhooks.","Cuenta archivada.","No se pudo archivar. Defina otra cuenta predeterminada o actualice.","Mostrar cuentas inactivas / archivadas"],fr:["Archiver","Archiver le compte ? Les nouvelles émissions seront bloquées; historique, identifiants et webhooks seront conservés.","Compte archivé.","Archivage impossible. Choisissez un autre compte par défaut ou actualisez.","Afficher les comptes inactifs / archivés"],it:["Archivia","Archiviare il conto? Nuove emissioni bloccate; storico, credenziali e webhook conservati.","Conto archiviato.","Impossibile archiviare. Imposta un altro conto predefinito o aggiorna.","Mostra conti inattivi / archiviati"],de:["Archivieren","Konto archivieren? Neue Zahlungen werden blockiert; Verlauf, Zugangsdaten und Webhooks bleiben erhalten.","Konto archiviert.","Archivierung nicht möglich. Anderes Standardkonto festlegen oder aktualisieren.","Inaktive / archivierte Konten anzeigen"]};
+  const ar=arquivoLabels[idioma]||arquivoLabels.en;
+  const [mostrarInativas,setMostrarInativas]=useState(false);
+  const [arquivando,setArquivando]=useState(false);
   const [excluir, setExcluir] = useState<ContaFinanceira | null>(null);
   const [excluindo, setExcluindo] = useState(false);
   const [erroExclusao, setErroExclusao] = useState("");
@@ -437,15 +441,16 @@ export default function ContasFinanceirasPage() {
     setErroExclusao("");
     setSucesso("");
     try {
-      const res = await fetch("/api/admin/financeiro/contas-financeiras?id=" + excluir.id, { method: "DELETE", credentials: "include" });
+      const res = arquivando ? await fetch("/api/admin/financeiro/contas-financeiras",{method:"PATCH",credentials:"include",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:excluir.id,acao:"ARQUIVAR"})}) : await fetch("/api/admin/financeiro/contas-financeiras?id=" + excluir.id, { method: "DELETE", credentials: "include" });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         const codigo = String(data.codigo || "");
+        if(arquivando){setErroExclusao(ar[3]);return;}
         setErroExclusao(codigo === "CONTA_PADRAO_PROTEGIDA" ? textos.padrao : codigo === "CONTA_INTEGRADA_PROTEGIDA" ? textos.integrada : codigo === "CONTA_COM_HISTORICO" ? textos.historico : textos.erro);
         return;
       }
       setExcluir(null);
-      setSucesso(textos.sucesso);
+      setSucesso(arquivando?ar[2]:textos.sucesso);
       await carregar();
     } catch {
       setErroExclusao(textos.erro);
@@ -517,7 +522,7 @@ export default function ContasFinanceirasPage() {
               {t("summary.integrated")}
             </p>
             <p className="mt-2 text-3xl font-bold text-emerald-700 dark:text-emerald-300">
-              {contas.filter((conta) => conta.integracaoAtiva).length}
+              {contas.filter((conta) => conta.ativa && conta.integracaoAtiva).length}
             </p>
           </div>
 
@@ -532,12 +537,13 @@ export default function ContasFinanceirasPage() {
           </div>
         </div>
 
+        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={mostrarInativas} onChange={e=>setMostrarInativas(e.target.checked)}/>{ar[4]} ({contas.filter(c=>!c.ativa).length})</label>
         <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-950">
           {loading ? (
             <div className="p-8 text-center text-sm text-slate-500 dark:text-slate-400">
               {t("loading")}
             </div>
-          ) : contas.length === 0 ? (
+          ) : contas.filter(c=>mostrarInativas||c.ativa).length === 0 ? (
             <div className="p-8 text-center">
               <p className="font-semibold text-slate-900 dark:text-slate-100">
                 {t("emptyTitle")}
@@ -549,7 +555,7 @@ export default function ContasFinanceirasPage() {
             </div>
           ) : (
             <div className="divide-y divide-slate-200 dark:divide-slate-800">
-              {contas.map((conta) => (
+              {contas.filter(c=>mostrarInativas||c.ativa).map((conta) => (
                 <div key={conta.id} className="p-5">
                   <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                     <div>
@@ -594,7 +600,8 @@ export default function ContasFinanceirasPage() {
                       >
                         {t("edit")}
                       </button>
-                      <button type="button" onClick={() => { setErroExclusao(""); setExcluir(conta); }} className="rounded-xl border border-red-300 px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-50 dark:border-red-800 dark:text-red-300 dark:hover:bg-red-950">
+                      {conta.ativa&&!conta.padraoRecebimentos&&<button type="button" onClick={()=>{setArquivando(true);setErroExclusao("");setExcluir(conta);}} className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold dark:border-slate-700">{ar[0]}</button>}
+                      <button type="button" onClick={() => { setArquivando(false);setErroExclusao(""); setExcluir(conta); }} className="rounded-xl border border-red-300 px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-50 dark:border-red-800 dark:text-red-300 dark:hover:bg-red-950">
                         {textos.botao}
                       </button>
                       </div>
@@ -670,12 +677,12 @@ export default function ContasFinanceirasPage() {
       {excluir && (
         <div className="fixed inset-0 z-[110] flex items-center justify-center bg-slate-950/60 p-4">
           <div role="alertdialog" aria-modal="true" aria-labelledby="titulo-excluir-conta" className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-700 dark:bg-slate-950">
-            <h2 id="titulo-excluir-conta" className="text-lg font-bold text-slate-900 dark:text-slate-100">{textos.botao}: {excluir.nome}</h2>
-            <p className="mt-3 text-sm text-slate-600 dark:text-slate-300">{textos.aviso}</p>
+            <h2 id="titulo-excluir-conta" className="text-lg font-bold text-slate-900 dark:text-slate-100">{arquivando?ar[0]:textos.botao}: {excluir.nome}</h2>
+            <p className="mt-3 text-sm text-slate-600 dark:text-slate-300">{arquivando?ar[1]:textos.aviso}</p>
             {erroExclusao && <p role="alert" className="mt-3 text-sm text-red-700 dark:text-red-300">{erroExclusao}</p>}
             <div className="mt-5 flex flex-wrap justify-end gap-2">
               <button type="button" disabled={excluindo} onClick={() => setExcluir(null)} className="rounded-xl border border-slate-300 px-4 py-2 dark:border-slate-700">{t("cancel")}</button>
-              <button type="button" disabled={excluindo} onClick={confirmarExclusao} className="rounded-xl bg-red-700 px-4 py-2 font-semibold text-white disabled:opacity-50">{excluindo ? t("saving") : textos.botao}</button>
+              <button type="button" disabled={excluindo} onClick={confirmarExclusao} className="rounded-xl bg-red-700 px-4 py-2 font-semibold text-white disabled:opacity-50">{excluindo ? t("saving") : arquivando?ar[0]:textos.botao}</button>
             </div>
           </div>
         </div>

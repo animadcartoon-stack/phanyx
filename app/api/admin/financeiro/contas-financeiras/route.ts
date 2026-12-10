@@ -563,6 +563,16 @@ export async function PATCH(
       );
     }
 
+    // Arquivar impede novas emissões sem invalidar credenciais ou webhooks históricos.
+    if (body?.acao === "ARQUIVAR") {
+      const resultado = await prisma.contaFinanceiraInstituicao.updateMany({
+        where: { id, instituicaoId: usuario.instituicaoId!, ativa: true, padraoRecebimentos: false, updatedAt: existente.updatedAt },
+        data: { ativa: false },
+      });
+      if (resultado.count !== 1) return NextResponse.json({ codigo: "CONTA_PADRAO_PROTEGIDA", error: "Defina outra conta padrão ou atualize a listagem." }, { status: 409 });
+      return NextResponse.json({ codigo: "CONTA_ARQUIVADA" });
+    }
+
     const dados: Record<
       string,
       unknown

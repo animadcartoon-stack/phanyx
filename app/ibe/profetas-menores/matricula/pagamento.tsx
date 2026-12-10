@@ -75,7 +75,7 @@ export function PagamentoProfetasMenores({
                   <legend>{manual?"PIX direto para a instituição":"Escolha como pagar"}</legend>
                   {formasProfetas.filter(opcao=>!manual||opcao.id==="PIX").map((opcao) => (
                     <label key={opcao.id}>
-                      <input type="radio" name="forma-pagamento" value={opcao.id} checked={forma === opcao.id} onChange={() => selecionarForma(opcao.id)} />
+                      <input type="radio" name="forma-pagamento" value={opcao.id} checked={manual ? opcao.id === "PIX" : forma === opcao.id} onChange={() => selecionarForma(opcao.id)} />
                       <span><strong>{opcao.nome}</strong><small>{opcao.descricao}</small></span>
                     </label>
                   ))}
@@ -103,7 +103,7 @@ export function PagamentoProfetasMenores({
             {sessao && <a className={styles.cta} href={sessao} rel="noreferrer">Abrir pagamento no Asaas <span aria-hidden="true">→</span></a>}
             {estado === "PAGO" && acessoEnviado && <a className={styles.cta} href="/login?portal=aluno">Acessar Portal do Aluno <span aria-hidden="true">→</span></a>}
             {!novaCobranca && <button className={styles.textButton} type="button" onClick={atualizar} disabled={aguardando}>Atualizar situação</button>}
-            {(estado === "EXPIRADO" || estado === "CANCELADO") && ofertaAberta && <a className={styles.textButton} href={oferta.caminho}>Voltar à inscrição</a>}
+            {(!manual && (estado === "EXPIRADO" || estado === "CANCELADO")) && ofertaAberta && <a className={styles.textButton} href={oferta.caminho}>Voltar à inscrição</a>}
           </div>
         </section>
       </div>

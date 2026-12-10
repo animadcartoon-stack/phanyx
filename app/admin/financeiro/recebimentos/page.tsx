@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import PhanyxToast from "@/components/ui/PhanyxToast";
+import PixRecebimentos from "./PixRecebimentos";
 
 
 type PagamentoItem = {
@@ -1013,6 +1014,8 @@ useEffect(() => {
         <h1 className="text-2xl font-bold">💵 {t("title")}</h1>
         <p className="text-gray-600 mt-1">{t("subtitle")}</p>
       </div>
+
+      <PixRecebimentos onConfirmed={carregarRecebimentos} />
 
       <div
         data-tour="recebimentos-resumo"
