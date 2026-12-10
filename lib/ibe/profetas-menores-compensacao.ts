@@ -93,6 +93,7 @@ async function notificarAluno(id: string) {
 }
 
 export async function processarAsaasProfetasMenores(parte: MatriculaOnlineIbePagamento, evento: string, asaasPaymentId: string, contaWebhookId?: number) {
+  if(parte.tipoIntegracao==="PIX_INSTITUCIONAL")return {ignorado:true};
   const vinculo = tipoVinculoOnline(parte);
   if (contaWebhookId !== undefined && (vinculo !== "CONTA" || contaWebhookId !== parte.contaRecebimentoId)) throw new Error("WEBHOOK_CONTA_DIVERGENTE");
   const id = parte.matriculaOnlineIbeId;
@@ -127,33 +128,40 @@ async function registrarCaixaLiquidado(
   lancamentoId: number,
   referenciaInscricao: string,
   referenciaParte: string,
-  cobranca: { id: string; billingType?: string },
+  cobranca: { id: string; billingType?: string } | null,
   valor: number,
   agora: Date,
+  manual?: {referencia:string;responsavelId:number;contaId:number},
 ) {
+  const origem=manual?"ONLINE_PIX_INSTITUCIONAL":"ONLINE_ASAAS_IBE";
   const caixa = await db.caixa.create({ data: {
-    instituicaoId, origem: "ONLINE_ASAAS_IBE", identificadorOnline: `ONLINE_ASAAS_IBE_${referenciaInscricao}`,
+    instituicaoId, origem, identificadorOnline: `${origem}_${referenciaInscricao}`,
     fechamentoAutomatico: true, status: "ABERTO", saldoInicial: 0, saldoSistema: 0, dataAbertura: agora,
   } });
   await db.movimentoCaixa.create({ data: {
-    tipo: "ENTRADA", descricao: `Recebimento online Asaas - ${oferta.curso}`, valor,
-    formaPagamento: cobranca.billingType === "PIX" ? "PIX" : "CARTAO",
-    origem: "ONLINE_ASAAS_IBE", externalReference: referenciaParte, asaasPaymentId: cobranca.id,
+    tipo: "ENTRADA", descricao: `Recebimento ${manual?"PIX institucional":"online Asaas"} - ${oferta.curso}`, valor,
+    formaPagamento: manual || cobranca?.billingType === "PIX" ? "PIX" : "CARTAO",
+    origem, externalReference: referenciaParte, ...(manual?{}:{asaasPaymentId:cobranca!.id}),
     instituicaoId, caixaId: caixa.id, alunoId: alunoId, lancamentoId: lancamentoId,
   } });
   await db.caixa.update({ where: { id: caixa.id }, data: {
     status: "FECHADO", dataFechamento: agora, saldoSistema: valor, saldoInformado: valor,
-    diferenca: 0, observacaoFechamento: "Fechamento automático após a compensação do pagamento pelo Asaas.",
+    diferenca: 0, observacaoFechamento: manual?"Crédito PIX conferido pelo financeiro da instituição.":"Fechamento automático após a compensação do pagamento pelo Asaas.",
+    ...(manual?{fechadoPorId:manual.responsavelId}:{ }),
   } });
 }
 
 async function aplicarCobrancaProfetasMenores(
   parte: MatriculaOnlineIbePagamento,
-  cobranca: NonNullable<Awaited<ReturnType<typeof consultarCobranca>>>,
+  cobranca: NonNullable<Awaited<ReturnType<typeof consultarCobranca>>> | null,
   evento?: string,
+  manual?: {referencia:string;responsavelId:number;instituicaoId:number;valor:number;contaId:number},
 ) {
-  const estado = classificarPagamentoProfetasMenores(parte, cobranca, Number(parte.valor));
-  const liquidado = cobranca.status === "RECEIVED";
+  if(manual ? (cobranca!==null || parte.tipoIntegracao!=="PIX_INSTITUCIONAL") : (!cobranca || parte.tipoIntegracao==="PIX_INSTITUCIONAL")) throw Error("TIPO_PAGAMENTO_DIVERGENTE");
+  const estado = manual ? "PAGO" : classificarPagamentoProfetasMenores(parte, cobranca!, Number(parte.valor));
+  const liquidado = !!manual || cobranca?.status === "RECEIVED";
+  const dadosAsaas = manual ? {} : {asaasPaymentId:cobranca!.id,billingTypeAsaas:cobranca!.billingType};
+  const dadosAsaasInscricao = manual ? {} : {asaasPaymentId:cobranca!.id};
   if (!estado) {
     if (evento === "PAYMENT_RECEIVED" || evento === "PAYMENT_CONFIRMED" || cobranca.status === "RECEIVED" || cobranca.status === "CONFIRMED") {
       throw new Error("Cobrança compensada incompatível com a oferta de Profetas Menores.");
@@ -166,6 +174,14 @@ async function aplicarCobrancaProfetasMenores(
     await bloquearInscricao(db, id);
     const inscricao = await db.matriculaOnlineIbe.findUniqueOrThrow({ where: { id } });
     if (tipoVinculoOnline(parte) === "CONTA" && inscricao.instituicaoId !== parte.instituicaoRecebimentoId) throw new Error("ORIGEM_FINANCEIRA_ONLINE_DIVERGENTE");
+    let dadosPix: {pixEndToEndId?:string;pixConfirmadoPorId?:number;pixConfirmadoEm?:Date}={};
+    if(manual){
+      const atual=await db.matriculaOnlineIbePagamento.findUniqueOrThrow({where:{id:parte.id}});
+      if(atual.matriculaOnlineIbeId!==id || atual.tipoIntegracao!=="PIX_INSTITUCIONAL" || atual.formaSolicitada!=="PIX" || atual.asaasPaymentId || atual.asaasCheckoutId || inscricao.asaasPaymentId || inscricao.instituicaoId!==manual.instituicaoId || atual.instituicaoRecebimentoId!==manual.instituicaoId || atual.contaRecebimentoId!==manual.contaId || atual.moedaRecebimento!=="BRL" || !atual.pixChaveSnapshot || Math.round(Number(atual.valor)*100)!==Math.round(manual.valor*100) || !/^E[0-9]{16}[A-Z0-9]{15}$/.test(manual.referencia) || (atual.pixEndToEndId && atual.pixEndToEndId!==manual.referencia))throw Error("PIX_INSTITUCIONAL_DIVERGENTE");
+      if(atual.status==="PAGO" && inscricao.status==="PAGO" && inscricao.matriculaGeradaId && atual.pixEndToEndId===manual.referencia)return {status:"PAGO"};
+      if(!["AGUARDANDO_PAGAMENTO","EM_CONCILIACAO"].includes(atual.status) || !["AGUARDANDO_PAGAMENTO","EM_CONCILIACAO"].includes(inscricao.status) || inscricao.matriculaGeradaId)throw Error("PIX_NAO_PODE_SER_CONFIRMADO");
+      if(!atual.pixEndToEndId)dadosPix={pixEndToEndId:manual.referencia,pixConfirmadoPorId:manual.responsavelId,pixConfirmadoEm:new Date()};
+    }
     const precoRegistrado = lerPrecoIntegralOnline(inscricao.precoIntegralContratado, inscricao.valorTotal);
     const cotacao = precoRegistrado?.cotacao ?? cotarOfertaProfetasMenores();
     if (
@@ -173,7 +189,7 @@ async function aplicarCobrancaProfetasMenores(
       inscricao.origem !== oferta.origem || !inscricao.instituicaoId ||
       Number(inscricao.valorTotal) !== cotacao.totalCentavos / 100 ||
       inscricao.quantidadePartes !== 1 || Number(parte.valor) !== cotacao.totalCentavos / 100 ||
-      (inscricao.asaasPaymentId && inscricao.asaasPaymentId !== cobranca.id)
+      (inscricao.asaasPaymentId && inscricao.asaasPaymentId !== cobranca?.id)
     ) throw new Error("Inscrição incompatível com a cobrança de Profetas Menores.");
 
     if (inscricao.status === "ESTORNADO" || (estado === "AGUARDANDO_COMPENSACAO" && inscricao.matriculaGeradaId)) {
@@ -189,7 +205,7 @@ async function aplicarCobrancaProfetasMenores(
     if (inscricao.matriculaGeradaId) {
       // Releitura sob FOR UPDATE: eventos simultâneos não podem repetir a entrada.
       const atual = await db.matriculaOnlineIbePagamento.findUniqueOrThrow({ where: { id: parte.id } });
-      if (liquidado && atual.status === "AGUARDANDO_COMPENSACAO" && inscricao.status === "PAGO") {
+      if (!manual && liquidado && atual.status === "AGUARDANDO_COMPENSACAO" && inscricao.status === "PAGO") {
         if (!inscricao.alunoGeradoId || atual.asaasPaymentId !== cobranca.id) throw new Error("Vínculo de liquidação divergente.");
         const lancamento = await db.lancamentoFinanceiro.findFirstOrThrow({ where: {
           instituicaoId: inscricao.instituicaoId, alunoId: inscricao.alunoGeradoId,
@@ -221,11 +237,12 @@ async function aplicarCobrancaProfetasMenores(
     const agora = new Date();
     if (!turma.capacidadeMaxima || ocupadas >= turma.capacidadeMaxima) {
       await db.matriculaOnlineIbePagamento.update({ where: { id: parte.id }, data: {
-        status: "EM_CONCILIACAO", asaasPaymentId: cobranca.id, billingTypeAsaas: cobranca.billingType, pagoEm: agora,
+        status: "EM_CONCILIACAO", ...dadosAsaas, ...dadosPix, pagoEm: agora,
       } });
       await db.matriculaOnlineIbe.update({ where: { id }, data: {
-        status: "EM_CONCILIACAO", asaasPaymentId: cobranca.id, valorPago: inscricao.valorTotal,
+        status: "EM_CONCILIACAO", ...dadosAsaasInscricao, valorPago: inscricao.valorTotal,
       } });
+      if(manual && dadosPix.pixEndToEndId) await db.historicoCobranca.create({data:{instituicaoId, responsavelId:manual.responsavelId,canal:"SISTEMA",acao:"PIX_INSTITUCIONAL_EM_CONCILIACAO",observacao:"Crédito confirmado; aguarda resolução acadêmica.",metadata:{contaId:manual.contaId,endToEndId:manual.referencia,externalReference:inscricao.externalReference}}});
       return { status: "EM_CONCILIACAO" };
     }
 
@@ -269,24 +286,36 @@ async function aplicarCobrancaProfetasMenores(
       tipo: "MATRICULA", descricao: `Matrícula online IBE - ${oferta.curso}`,
       valorOriginal: (cotacao.valorIntegralCentavos + cotacao.taxaSeparadaCentavos) / 100, descontoValor: cotacao.descontoCentavos / 100,
       valorFinal: valor, valorPago: valor, vencimento: agora, pagoEm: agora, status: "PAGO",
-      observacao: `Pagamento ${liquidado ? "compensado" : "confirmado, aguardando liquidação financeira"} pelo Asaas. Referência: ${inscricao.externalReference}`,
+      observacao: manual ? `PIX institucional conferido. Conta ${manual.contaId}. Referência: ${inscricao.externalReference}` : `Pagamento ${liquidado ? "compensado" : "confirmado, aguardando liquidação financeira"} pelo Asaas. Referência: ${inscricao.externalReference}`,
       instituicaoId, poloId, alunoId: aluno.id, matriculaId: matricula.id,
     } });
     if (liquidado) await registrarCaixaLiquidado(db, instituicaoId, aluno.id, lancamento.id,
-      inscricao.externalReference, parte.externalReference, cobranca, valor, agora);
+      inscricao.externalReference, parte.externalReference, cobranca, valor, agora, manual);
+    if(manual){
+      await db.pagamento.create({data:{instituicaoId,alunoId:aluno.id,lancamentoId:lancamento.id,valorPago:valor,formaPagamento:"PIX",pagoEm:agora,observacao:"PIX institucional conferido no extrato. Conta "+manual.contaId}});
+      await db.historicoCobranca.create({data:{instituicaoId,alunoId:aluno.id,lancamentoFinanceiroId:lancamento.id,responsavelId:manual.responsavelId,canal:"SISTEMA",acao:"PIX_INSTITUCIONAL_CONFIRMADO",observacao:"Crédito conferido pelo financeiro da instituição.",metadata:{contaId:manual.contaId,endToEndId:manual.referencia,externalReference:inscricao.externalReference}}});
+    }
     await criarContratoPendenteMatricula({ db, instituicaoId, matriculaId: matricula.id });
     await db.matriculaOnlineIbePagamento.update({ where: { id: parte.id }, data: {
-      status: liquidado ? "PAGO" : "AGUARDANDO_COMPENSACAO", asaasPaymentId: cobranca.id, billingTypeAsaas: cobranca.billingType, pagoEm: agora,
+      status: liquidado ? "PAGO" : "AGUARDANDO_COMPENSACAO", ...dadosAsaas, ...dadosPix, pagoEm: agora,
     } });
     await db.matriculaOnlineIbe.update({ where: { id }, data: {
-      status: "PAGO", valorPago: valor, asaasPaymentId: cobranca.id, alunoGeradoId: aluno.id,
+      status: "PAGO", valorPago: valor, ...dadosAsaasInscricao, alunoGeradoId: aluno.id,
       matriculaGeradaId: matricula.id, acessoLiberadoEm: agora,
     } });
     return { status: "PAGO", matriculaCriada: true };
   }, { timeout: 20_000 });
 
-  if (resultado.status === "PAGO") await notificarAluno(id);
+  if (resultado.status === "PAGO") {
+    if(manual){try{await notificarAluno(id);}catch{return {...resultado,emailPendente:true};}}
+    else await notificarAluno(id);
+  }
   return resultado;
+}
+
+// Chamado exclusivamente pela API administrativa autenticada após confirmação do crédito bancário.
+export async function confirmarPixInstitucionalProfetasMenores(parte:MatriculaOnlineIbePagamento, dados:{referencia:string;responsavelId:number;instituicaoId:number;valor:number;contaId:number}) {
+  return aplicarCobrancaProfetasMenores(parte,null,undefined,dados);
 }
 
 export async function reconciliarPagamentosProfetasMenores() {

@@ -2,6 +2,7 @@ import { Prisma } from "@prisma/client";
 import type { MatriculaOnlineIbe } from "@prisma/client";
 import { lerPrecoIntegralOnline } from "@/lib/matriculas/preco-integral-curso";
 import { prisma } from "@/lib/prisma";
+import { destinoPix, TIPO_PIX_INSTITUCIONAL } from "@/lib/financeiro/pix-checkout-institucional";
 import { OFERTA_PROFETAS_MENORES as oferta, ofertaProfetasMenoresAberta } from "./profetas-menores-oferta";
 
 export class ErroInscricaoProfetasMenores extends Error {
@@ -108,7 +109,7 @@ export async function verificarCadastroProfetasMenores(
   return user;
 }
 
-export async function reservarVagaProfetasMenores(preMatricula: MatriculaOnlineIbe) {
+export async function reservarVagaProfetasMenores(preMatricula: MatriculaOnlineIbe, contaPix?: { id:number; updatedAt:Date }) {
   await prisma.$transaction(async (db) => {
     const turma = await obterTurmaProfetasMenores(db);
     const precoRegistrado = lerPrecoIntegralOnline(preMatricula.precoIntegralContratado, preMatricula.valorTotal);
@@ -145,15 +146,25 @@ export async function reservarVagaProfetasMenores(preMatricula: MatriculaOnlineI
       throw new ErroInscricaoProfetasMenores("As vagas disponíveis estão preenchidas ou reservadas. Tente novamente mais tarde.");
     }
 
+    // O destino é revalidado sob bloqueio e congelado no pedido; não é aceito do navegador.
+    let dadosPix: ReturnType<typeof destinoPix> = null;
+    if (contaPix) {
+      await db.$queryRaw`SELECT 1 FROM "ContaFinanceiraInstituicao" WHERE id = ${contaPix.id} AND "instituicaoId" = ${turma.instituicaoId} FOR UPDATE`;
+      const conta = await db.contaFinanceiraInstituicao.findFirst({where:{id:contaPix.id,instituicaoId:turma.instituicaoId,updatedAt:contaPix.updatedAt}});
+      dadosPix=destinoPix(conta ?? undefined,turma.instituicaoId);
+      if(!dadosPix)throw new ErroInscricaoProfetasMenores("A configuração PIX da instituição mudou ou está incompleta. Atualize a página.");
+    }
+    const vencimento = new Date(contaPix ? Math.min(agora.getTime()+24*60*60_000,Date.parse(oferta.terminaEm)) : agora.getTime()+(oferta.minutosCheckout+10)*60_000);
     const reserva = await db.matriculaOnlineIbe.updateMany({
       where: { id: preMatricula.id, status: "AGUARDANDO_ESCOLHA_PAGAMENTO", quantidadePartes: 0 },
       data: {
-        status: "PREPARANDO_PAGAMENTO", modoPagamento: "UNICO", quantidadePartes: 1,
-        vencimentoEscolhido: new Date(agora.getTime() + (oferta.minutosCheckout + 10) * 60_000),
+        status: contaPix ? "AGUARDANDO_PAGAMENTO" : "PREPARANDO_PAGAMENTO", modoPagamento: "UNICO", quantidadePartes: 1,
+        vencimentoEscolhido: vencimento,
       },
     });
     if (reserva.count !== 1) {
       throw new ErroInscricaoProfetasMenores("O pagamento desta matrícula já está sendo preparado.");
     }
+    if(contaPix && dadosPix) await db.matriculaOnlineIbePagamento.create({data:{matriculaOnlineIbeId:preMatricula.id,ordem:1,tipoIntegracao:TIPO_PIX_INSTITUCIONAL,formaSolicitada:"PIX",valor:preMatricula.valorTotal,status:"AGUARDANDO_PAGAMENTO",externalReference:preMatricula.externalReference+"_PIX1",expiraEm:vencimento,instituicaoRecebimentoId:turma.instituicaoId,contaRecebimentoId:contaPix.id,moedaRecebimento:"BRL",...dadosPix}});
   });
 }
