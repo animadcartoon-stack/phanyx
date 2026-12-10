@@ -119,14 +119,43 @@ export async function processarAsaasProfetasMenores(parte: MatriculaOnlineIbePag
   return aplicarCobrancaProfetasMenores(parte, cobranca, evento);
 }
 
+// Executado somente na liquidação efetiva, sob o bloqueio da inscrição.
+async function registrarCaixaLiquidado(
+  db: Prisma.TransactionClient,
+  instituicaoId: number,
+  alunoId: number,
+  lancamentoId: number,
+  referenciaInscricao: string,
+  referenciaParte: string,
+  cobranca: { id: string; billingType?: string },
+  valor: number,
+  agora: Date,
+) {
+  const caixa = await db.caixa.create({ data: {
+    instituicaoId, origem: "ONLINE_ASAAS_IBE", identificadorOnline: `ONLINE_ASAAS_IBE_${referenciaInscricao}`,
+    fechamentoAutomatico: true, status: "ABERTO", saldoInicial: 0, saldoSistema: 0, dataAbertura: agora,
+  } });
+  await db.movimentoCaixa.create({ data: {
+    tipo: "ENTRADA", descricao: `Recebimento online Asaas - ${oferta.curso}`, valor,
+    formaPagamento: cobranca.billingType === "PIX" ? "PIX" : "CARTAO",
+    origem: "ONLINE_ASAAS_IBE", externalReference: referenciaParte, asaasPaymentId: cobranca.id,
+    instituicaoId, caixaId: caixa.id, alunoId: alunoId, lancamentoId: lancamentoId,
+  } });
+  await db.caixa.update({ where: { id: caixa.id }, data: {
+    status: "FECHADO", dataFechamento: agora, saldoSistema: valor, saldoInformado: valor,
+    diferenca: 0, observacaoFechamento: "Fechamento automático após a compensação do pagamento pelo Asaas.",
+  } });
+}
+
 async function aplicarCobrancaProfetasMenores(
   parte: MatriculaOnlineIbePagamento,
   cobranca: NonNullable<Awaited<ReturnType<typeof consultarCobranca>>>,
   evento?: string,
 ) {
   const estado = classificarPagamentoProfetasMenores(parte, cobranca, Number(parte.valor));
+  const liquidado = cobranca.status === "RECEIVED";
   if (!estado) {
-    if (evento === "PAYMENT_RECEIVED" || cobranca.status === "RECEIVED") {
+    if (evento === "PAYMENT_RECEIVED" || evento === "PAYMENT_CONFIRMED" || cobranca.status === "RECEIVED" || cobranca.status === "CONFIRMED") {
       throw new Error("Cobrança compensada incompatível com a oferta de Profetas Menores.");
     }
     return { ignorado: true };
@@ -158,6 +187,25 @@ async function aplicarCobrancaProfetasMenores(
       return { status: estado };
     }
     if (inscricao.matriculaGeradaId) {
+      // Releitura sob FOR UPDATE: eventos simultâneos não podem repetir a entrada.
+      const atual = await db.matriculaOnlineIbePagamento.findUniqueOrThrow({ where: { id: parte.id } });
+      if (liquidado && atual.status === "AGUARDANDO_COMPENSACAO" && inscricao.status === "PAGO") {
+        if (!inscricao.alunoGeradoId || atual.asaasPaymentId !== cobranca.id) throw new Error("Vínculo de liquidação divergente.");
+        const lancamento = await db.lancamentoFinanceiro.findFirstOrThrow({ where: {
+          instituicaoId: inscricao.instituicaoId, alunoId: inscricao.alunoGeradoId,
+          matriculaId: inscricao.matriculaGeradaId, tipo: "MATRICULA", status: "PAGO",
+          observacao: { contains: inscricao.externalReference },
+        } });
+        const valor = Number(parte.valor);
+        if (Number(lancamento.valorPago) !== valor) throw new Error("Valor de liquidação divergente.");
+        const agora = new Date();
+        await registrarCaixaLiquidado(db, inscricao.instituicaoId, inscricao.alunoGeradoId, lancamento.id,
+          inscricao.externalReference, parte.externalReference, cobranca, valor, agora);
+        await db.lancamentoFinanceiro.update({ where: { id: lancamento.id }, data: {
+          observacao: `Pagamento compensado pelo Asaas. Referência: ${inscricao.externalReference}`,
+        } });
+        await db.matriculaOnlineIbePagamento.update({ where: { id: parte.id }, data: { status: "PAGO" } });
+      }
       return { status: inscricao.status };
     }
 
@@ -221,26 +269,14 @@ async function aplicarCobrancaProfetasMenores(
       tipo: "MATRICULA", descricao: `Matrícula online IBE - ${oferta.curso}`,
       valorOriginal: (cotacao.valorIntegralCentavos + cotacao.taxaSeparadaCentavos) / 100, descontoValor: cotacao.descontoCentavos / 100,
       valorFinal: valor, valorPago: valor, vencimento: agora, pagoEm: agora, status: "PAGO",
-      observacao: `Pagamento compensado pelo Asaas. Referência: ${inscricao.externalReference}`,
+      observacao: `Pagamento ${liquidado ? "compensado" : "confirmado, aguardando liquidação financeira"} pelo Asaas. Referência: ${inscricao.externalReference}`,
       instituicaoId, poloId, alunoId: aluno.id, matriculaId: matricula.id,
     } });
-    const caixa = await db.caixa.create({ data: {
-      instituicaoId, origem: "ONLINE_ASAAS_IBE", identificadorOnline: `ONLINE_ASAAS_IBE_${inscricao.externalReference}`,
-      fechamentoAutomatico: true, status: "ABERTO", saldoInicial: 0, saldoSistema: 0, dataAbertura: agora,
-    } });
-    await db.movimentoCaixa.create({ data: {
-      tipo: "ENTRADA", descricao: `Recebimento online Asaas - ${oferta.curso}`, valor,
-      formaPagamento: cobranca.billingType === "PIX" ? "PIX" : "CARTAO",
-      origem: "ONLINE_ASAAS_IBE", externalReference: parte.externalReference, asaasPaymentId: cobranca.id,
-      instituicaoId, caixaId: caixa.id, alunoId: aluno.id, lancamentoId: lancamento.id,
-    } });
-    await db.caixa.update({ where: { id: caixa.id }, data: {
-      status: "FECHADO", dataFechamento: agora, saldoSistema: valor, saldoInformado: valor,
-      diferenca: 0, observacaoFechamento: "Fechamento automático após a compensação do pagamento pelo Asaas.",
-    } });
+    if (liquidado) await registrarCaixaLiquidado(db, instituicaoId, aluno.id, lancamento.id,
+      inscricao.externalReference, parte.externalReference, cobranca, valor, agora);
     await criarContratoPendenteMatricula({ db, instituicaoId, matriculaId: matricula.id });
     await db.matriculaOnlineIbePagamento.update({ where: { id: parte.id }, data: {
-      status: "PAGO", asaasPaymentId: cobranca.id, billingTypeAsaas: cobranca.billingType, pagoEm: agora,
+      status: liquidado ? "PAGO" : "AGUARDANDO_COMPENSACAO", asaasPaymentId: cobranca.id, billingTypeAsaas: cobranca.billingType, pagoEm: agora,
     } });
     await db.matriculaOnlineIbe.update({ where: { id }, data: {
       status: "PAGO", valorPago: valor, asaasPaymentId: cobranca.id, alunoGeradoId: aluno.id,

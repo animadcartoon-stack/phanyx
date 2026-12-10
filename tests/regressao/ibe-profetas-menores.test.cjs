@@ -90,6 +90,12 @@ test('a cobrança só libera a matrícula quando a sessão, a forma e os 4.990 c
   const classificar = (alteracoes) => classificarPagamentoProfetasMenores(parte, { ...pagamento, ...alteracoes });
   assert.equal(classificar({}), 'PAGO');
   assert.equal(classificar({ status: 'CONFIRMED' }), 'AGUARDANDO_COMPENSACAO');
+  const cartao = { ...parte, formaSolicitada: 'CREDIT_CARD' };
+  const confirmado = { ...pagamento, billingType: 'CREDIT_CARD', status: 'CONFIRMED' };
+  assert.equal(classificarPagamentoProfetasMenores(cartao, confirmado), 'PAGO');
+  assert.equal(classificarPagamentoProfetasMenores(cartao, { ...confirmado, value: 49.89 }), null);
+  assert.equal(classificarPagamentoProfetasMenores(cartao, { ...confirmado, status: 'PENDING' }), null);
+  assert.equal(classificarPagamentoProfetasMenores(cartao, { ...confirmado, status: 'CHARGEBACK_REQUESTED' }), 'EM_CONCILIACAO');
   assert.equal(classificar({ status: 'PENDING' }), null);
   assert.equal(classificar({ status: 'RECEIVED_IN_CASH' }), null);
   assert.equal(classificar({ status: 'REFUNDED' }), 'ESTORNADO');
@@ -114,10 +120,10 @@ test('o preço configurado no curso é usado sem reprecificar pagamentos anterio
   assert.equal(classificarPagamentoProfetasMenores(parte, { ...pagamento, value: 100 }, 100), 'PAGO');
 });
 
-function prepararConciliacao({ pagamentos, modo = 'production', ambienteVercel = 'production' }) {
+function prepararConciliacao({ pagamentos, formaSolicitada = 'PIX', modo = 'production', ambienteVercel = 'production' }) {
   const parte = {
     id: 'parte-teste', matriculaOnlineIbeId: 'inscricao-teste', status: 'AGUARDANDO_PAGAMENTO',
-    formaSolicitada: 'PIX', asaasCheckoutId: 'chk-teste', asaasPaymentId: null,
+    formaSolicitada, asaasCheckoutId: 'chk-teste', asaasPaymentId: null,
     externalReference: 'referencia-teste_P1', valor: 49.9, updatedAt: new Date('2026-12-05T13:00:00Z'),
   };
   const inscricao = {
@@ -143,6 +149,7 @@ function prepararConciliacao({ pagamentos, modo = 'production', ambienteVercel =
         Object.assign(parte, data);
         return { count: 1 };
       },
+      findUniqueOrThrow: async () => ({ ...parte }),
       update: async ({ data }) => Object.assign(parte, data),
     },
     matriculaOnlineIbe: {
@@ -156,7 +163,11 @@ function prepararConciliacao({ pagamentos, modo = 'production', ambienteVercel =
     aluno: { findFirstOrThrow: async () => alu },
     contrato: { findFirstOrThrow: async () => ({ tokenAssinatura: 'token-ficticio' }) },
     itemMatricula: { createMany: async ({ data }) => valores.itens.push(...data) },
-    lancamentoFinanceiro: { create: async ({ data }) => { valores.lancamentos.push(data); return { id: 33 }; } },
+    lancamentoFinanceiro: {
+      create: async ({ data }) => { valores.lancamentos.push(data); return { id: 33 }; },
+      findFirstOrThrow: async () => ({ id: 33, ...valores.lancamentos[0] }),
+      update: async ({ data }) => Object.assign(valores.lancamentos[0], data),
+    },
     caixa: {
       create: async ({ data }) => { valores.caixa.push(data); return { id: 44 }; },
       update: async ({ data }) => { valores.caixa.push(data); },
@@ -210,6 +221,30 @@ test('Pix recebido sem webhook efetiva matrícula, caixa, contrato e e-mail uma 
   const seguinte = await modulo.reconciliarPagamentosProfetasMenores();
   assert.equal(seguinte.regularizados, 0);
   await modulo.processarAsaasProfetasMenores(parte, 'PAYMENT_RECEIVED', pixRecebido.id);
+  for (const chave of ['entradas', 'lancamentos', 'matriculas', 'contratos', 'emails']) assert.equal(valores[chave].length, 1);
+});
+
+test('cartão confirmado libera acesso antes do caixa e liquidação posterior não duplica matrícula, contrato, e-mail ou recebimento', async () => {
+  const confirmado = { ...pixRecebido, billingType: 'CREDIT_CARD', status: 'CONFIRMED' };
+  const pagamentos = [confirmado];
+  const { modulo, inscricao, parte, valores } = prepararConciliacao({ pagamentos, formaSolicitada: 'CREDIT_CARD' });
+  assert.equal((await modulo.reconciliarPagamentosProfetasMenores()).regularizados, 1);
+  assert.equal(inscricao.status, 'PAGO');
+  assert.equal(parte.status, 'AGUARDANDO_COMPENSACAO');
+  assert.equal(valores.matriculas.length, 1);
+  assert.equal(valores.contratos.length, 1);
+  assert.equal(valores.emails.length, 1);
+  assert.equal(valores.lancamentos[0].status, 'PAGO');
+  assert.equal(valores.caixa.length, 0);
+  assert.equal(valores.entradas.length, 0);
+  await modulo.processarAsaasProfetasMenores(parte, 'PAYMENT_CONFIRMED', confirmado.id);
+  assert.equal(valores.entradas.length, 0);
+  pagamentos[0] = { ...confirmado, status: 'RECEIVED' };
+  await modulo.reconciliarPagamentosProfetasMenores();
+  assert.equal(parte.status, 'PAGO');
+  assert.equal(valores.entradas[0].formaPagamento, 'CARTAO');
+  assert.equal(valores.caixa[1].status, 'FECHADO');
+  await modulo.processarAsaasProfetasMenores(parte, 'PAYMENT_RECEIVED', confirmado.id);
   for (const chave of ['entradas', 'lancamentos', 'matriculas', 'contratos', 'emails']) assert.equal(valores[chave].length, 1);
 });
 
