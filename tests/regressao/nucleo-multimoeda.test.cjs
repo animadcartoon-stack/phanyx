@@ -1,0 +1,17 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const ts=require('typescript');
+const path=require('node:path');
+const {runInNewContext}=require('node:vm');
+const exportsCore={};
+const src=fs.readFileSync(path.join(__dirname,'../../lib/financeiro/nucleo-multimoeda.ts'),'utf8');
+runInNewContext(ts.transpileModule(src,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,{exports:exportsCore,Intl,BigInt,Map,Set,Array,Number,Error});
+const m=exportsCore;
+test('moeda explícita e herança curso/polo/instituição',()=>{assert.equal(m.moedaContratada('USD','EUR','BRL'),'USD');assert.equal(m.moedaContratada(null,'EUR','BRL'),'EUR');assert.equal(m.moedaContratada(null,null,'GBP'),'GBP');assert.throws(()=>m.moedaContratada(null,null,null),/MOEDA_NAO_DEFINIDA/);});
+test('moeda inválida ou divergente não pode ser somada',()=>{assert.throws(()=>m.normalizarMoeda('ZZZ'),/MOEDA_INVALIDA/);assert.throws(()=>m.conferirMoeda('USD','BRL'),/MOEDAS_DIVERGENTES/);assert.equal(m.conferirMoeda('EUR','EUR'),'EUR');});
+test('cálculo exato de decimais sem ponto flutuante',()=>{assert.equal(m.unidadesMinimas('0.10','USD')+m.unidadesMinimas('0.20','USD'),30n);assert.equal(m.decimalMonetario(30n,'USD'),'0.30');});
+test('JPY sem centavos e KWD com três casas',()=>{assert.equal(m.decimalMonetario(m.unidadesMinimas('500','JPY'),'JPY'),'500');assert.equal(m.decimalMonetario(m.unidadesMinimas('1.234','KWD'),'KWD'),'1.234');assert.throws(()=>m.unidadesMinimas('1.01','JPY'),/PRECISAO_MONETARIA_INVALIDA/);});
+test('relatório separado por moeda, legado desconhecido não somado',()=>{const r=m.agruparValores([{moeda:'USD',valor:'1.10'},{moeda:'USD',valor:'2.20'},{moeda:'BRL',valor:'5.00'},{moeda:null,valor:'1000.00'}]);assert.equal(r.semMoeda,1);assert.equal(JSON.stringify(r.totais),JSON.stringify([{moeda:'BRL',total:'5.00'},{moeda:'USD',total:'3.30'}]));});
+test('parcelamento preserva total e centavos em qualquer moeda',()=>{assert.equal(JSON.stringify(m.dividirParcelas('100.00','USD',3)),JSON.stringify(['33.34','33.33','33.33']));assert.equal(JSON.stringify(m.dividirParcelas('100','JPY',3)),JSON.stringify(['34','33','33']));assert.throws(()=>m.dividirParcelas('10.00','USD',0),/QUANTIDADE_INVALIDA/);});
+test('rejeita notação ambígua e precisão incompatível',()=>{for(const v of ['1,25','1e3','Infinity','NaN',' 1.00'])assert.throws(()=>m.unidadesMinimas(v,'BRL'));assert.throws(()=>m.unidadesMinimas('1.001','BRL'));});
