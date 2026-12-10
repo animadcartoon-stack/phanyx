@@ -1,0 +1,8 @@
+# PIX institucional e videoaulas — etapa 1
+
+- Campos opcionais de chave PIX na configuração existente, apenas MANUAL/BRL. O cadastro não verifica titularidade, não cria QR Code e não confirma pagamentos. Nenhum dado bancário é inferido.
+- A migração é aditiva, não altera conta Asaas ou vínculos financeiros antigos.
+- Próxima etapa PIX: seleção explícita da conta institucional ativa e padrão, registro imutável da chave e do valor por pedido, confirmação administrativa de crédito efetivo com auditoria e idempotência; proibir redirecionamento para carteira comercial. A conta manual não autoriza processamento de cartão. Arquivamento preserva referências e credenciais históricas.
+- Vídeos: limite proposto 2 GiB; o núcleo calcula byte-segundos e rateia custo efetivo em centavos sem margem, excluindo consumo zero. O custo de entrada deve ser conciliado com a fatura Cloudflare atribuível a videoaulas, descontando franquia proporcional, sem repassar custos de outros serviços. Conversão cambial pelo custo efetivo na moeda de faturamento, sem inventar tarifa. Não existe medição, upload, reprodução, cobrança ou integração R2/Asaas nesta etapa.
+- Próximas etapas vídeo: autorização expressa e limite de gastos; bucket privado, upload multipart, validação de arquivos e tamanho real, controle de acesso por matrícula, player HTML5 e progresso; medição de objetos, reconciliação de faturas e ajuste de tarifa, faturamento comercial idempotente e demonstrativo; testes de segurança e regressão, revisão multilíngue.
+- Sem deploy automático, sem migração automática e sem cobrança. Validar branch, Prisma, TypeScript e testes antes de migrar produção.

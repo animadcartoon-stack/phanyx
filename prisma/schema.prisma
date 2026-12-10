@@ -2534,6 +2534,8 @@ model ContaFinanceiraInstituicao {
   contaDigito      String?
   titularNome      String?
   titularDocumento String?
+  pixTipo          String?
+  pixChave         String?
 
   moeda String @default("BRL")
 

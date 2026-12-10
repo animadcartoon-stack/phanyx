@@ -6,6 +6,7 @@ import {
 } from "@/lib/server-auth";
 import { planoTemRecurso } from "@/lib/plano-acesso";
 import { criptografarCredencial } from "@/lib/crypto-credenciais";
+import { normalizarPix } from "@/lib/financeiro/pix-institucional";
 
 import { podeAlterarMoedaConta, moedaValidaConta } from "@/lib/financeiro/extrato-conta";
 import { alteracaoInvalidaVerificacao } from "@/lib/financeiro/identidade-conta-asaas";
@@ -97,6 +98,8 @@ function serializarConta(conta: any) {
     contaDigito: conta.contaDigito,
     titularNome: conta.titularNome,
     titularDocumento: conta.titularDocumento,
+    pixTipo: conta.pixTipo,
+    pixChave: conta.pixChave,
 
     moeda: conta.moeda,
 
@@ -358,6 +361,9 @@ export async function POST(
           )
         : null;
 
+    const pix = normalizarPix(body?.pixTipo, body?.pixChave, provedor, moeda);
+    if (!pix) return NextResponse.json({error:"Chave PIX inválida. Use conta manual em BRL e informe tipo e chave válidos."},{status:400});
+
     const padraoRecebimentos =
       Boolean(body?.padraoRecebimentos);
 
@@ -420,6 +426,7 @@ export async function POST(
                 textoOuNull(
                   body?.titularDocumento
                 ),
+              ...pix,
 
               moeda,
 
@@ -642,6 +649,10 @@ export async function PATCH(
       dados.ambienteIntegracao =
         ambiente;
     }
+
+    const pix = normalizarPix(body?.pixTipo !== undefined ? body.pixTipo : existente.pixTipo, body?.pixChave !== undefined ? body.pixChave : existente.pixChave, dados.provedor ?? existente.provedor, dados.moeda ?? existente.moeda);
+    if (!pix) return NextResponse.json({error:"Chave PIX inválida. Use conta manual em BRL e informe tipo e chave válidos."},{status:400});
+    if (body?.pixTipo !== undefined || body?.pixChave !== undefined) Object.assign(dados,pix);
 
     const camposTexto = [
       "paisBanco",

@@ -102,6 +102,8 @@ type ContaFinanceira = {
   contaDigito: string | null;
   titularNome: string | null;
   titularDocumento: string | null;
+  pixTipo: string | null;
+  pixChave: string | null;
   integracaoAtiva: boolean;
   webhookAtivo: boolean;
   suportaBoleto: boolean;
@@ -131,6 +133,8 @@ type Formulario = {
   contaDigito: string;
   titularNome: string;
   titularDocumento: string;
+  pixTipo: string;
+  pixChave: string;
   credencial: string;
   webhookSecret: string;
   integracaoAtiva: boolean;
@@ -158,6 +162,8 @@ const inicial: Formulario = {
   contaDigito: "",
   titularNome: "",
   titularDocumento: "",
+  pixTipo: "",
+  pixChave: "",
   credencial: "",
   webhookSecret: "",
   integracaoAtiva: false,
@@ -174,6 +180,8 @@ export default function ContasFinanceirasPage() {
   const textos = exclusaoTextos[idioma] ?? exclusaoTextos.en;
   const tb = textosBanco[idioma] ?? textosBanco.en;
   const tc = textosContaInternacional[idioma] ?? textosContaInternacional.en;
+  const pixTextos: Record<string,string[]> = {pt:["Tipo de chave PIX","Chave PIX institucional","Não configurada","Telefone","Aleatória","Informe a chave registrada no banco. Apenas conta manual em BRL. O cadastro não confirma pagamentos automaticamente."],en:["PIX key type","Institutional PIX key","Not configured","Phone","Random","Enter the key registered with your bank. Manual BRL account only. This setting does not confirm payments automatically."],es:["Tipo de clave PIX","Clave PIX institucional","No configurada","Teléfono","Aleatoria","Ingrese la clave registrada en el banco. Solo cuenta manual en BRL. No confirma pagos automáticamente."],fr:["Type de clé PIX","Clé PIX institutionnelle","Non configurée","Téléphone","Aléatoire","Saisissez la clé enregistrée auprès de la banque. Compte manuel en BRL uniquement. Aucun paiement n’est confirmé automatiquement."],it:["Tipo di chiave PIX","Chiave PIX istituzionale","Non configurata","Telefono","Casuale","Inserisci la chiave registrata presso la banca. Solo conto manuale in BRL. Non conferma automaticamente i pagamenti."],de:["PIX-Schlüsseltyp","Institutioneller PIX-Schlüssel","Nicht konfiguriert","Telefon","Zufällig","Geben Sie den bei der Bank registrierten Schlüssel ein. Nur manuelles BRL-Konto. Keine automatische Zahlungsbestätigung."]};
+  const px = pixTextos[idioma] || pixTextos.en;
   const [fusoHorario, setFusoHorario] = useState("UTC");
   const [buscaMoeda, setBuscaMoeda] = useState("");
   const intlMoedas = Intl as typeof Intl & { supportedValuesOf?: (key: string) => string[] };
@@ -293,6 +301,8 @@ export default function ContasFinanceirasPage() {
       contaDigito: conta.contaDigito || "",
       titularNome: conta.titularNome || "",
       titularDocumento: conta.titularDocumento || "",
+      pixTipo: conta.pixTipo || "",
+      pixChave: conta.pixChave || "",
       credencial: "",
       webhookSecret: "",
       integracaoAtiva: conta.integracaoAtiva,
@@ -351,6 +361,8 @@ export default function ContasFinanceirasPage() {
       contaDigito: form.contaDigito.trim() || null,
       titularNome: form.titularNome.trim() || null,
       titularDocumento: form.titularDocumento.trim() || null,
+      pixTipo: form.pixTipo || null,
+      pixChave: form.pixChave.trim() || null,
       integracaoAtiva: form.integracaoAtiva,
       webhookAtivo: form.webhookAtivo,
       suportaBoleto: form.suportaBoleto,
@@ -915,6 +927,19 @@ export default function ContasFinanceirasPage() {
               </label>
             </div>
 
+            <div className="mt-4 grid gap-4 md:grid-cols-2">
+              <label className="space-y-1">
+                <span className="text-sm font-semibold text-slate-700 dark:text-slate-200">{px[0]}</span>
+                <select className={input} value={form.pixTipo} onChange={(e)=>alterar("pixTipo",e.target.value)}>
+                  <option value="">{px[2]}</option><option value="CPF">CPF</option><option value="CNPJ">CNPJ</option><option value="EMAIL">E-mail</option><option value="TELEFONE">{px[3]}</option><option value="ALEATORIA">{px[4]}</option>
+                </select>
+              </label>
+              <label className="space-y-1">
+                <span className="text-sm font-semibold text-slate-700 dark:text-slate-200">{px[1]}</span>
+                <input className={input} value={form.pixChave} maxLength={254} autoComplete="off" onChange={(e)=>alterar("pixChave",e.target.value)}/>
+              </label>
+              <p className="text-xs text-slate-500 dark:text-slate-400 md:col-span-2">{px[5]}</p>
+            </div>
             <h3 className="mt-7 text-sm font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
               {t("sections.security")}
             </h3>
