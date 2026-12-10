@@ -10,6 +10,7 @@ import { useRouter } from "next/navigation";
 import SugerirBanco from "./SugerirBanco";
 import VerificarConexao from "./VerificarConexao";
 import ExtratoConta from "./ExtratoConta";
+import RegistroConta from "./RegistroConta";
 import { AjudaCredenciaisAsaas, UrlWebhookAsaas } from "./AjudaIntegracaoAsaas";
 import { useLocale, useTranslations } from "next-intl";
 import { buscarInstituicoesBancarias, catalogoBancario, type InstituicaoCatalogo } from "@/lib/financeiro/catalogo-bancario";
@@ -82,6 +83,8 @@ const moedasFallback = 'AED AFN ALL AMD ANG AOA ARS AUD AWG AZN BAM BBD BDT BGN 
 
 type ContaFinanceira = {
   id: number;
+  createdAt?: string | null;
+  updatedAt?: string | null;
   nome: string;
   provedor: string;
   tipo: string;
@@ -171,6 +174,7 @@ export default function ContasFinanceirasPage() {
   const textos = exclusaoTextos[idioma] ?? exclusaoTextos.en;
   const tb = textosBanco[idioma] ?? textosBanco.en;
   const tc = textosContaInternacional[idioma] ?? textosContaInternacional.en;
+  const [fusoHorario, setFusoHorario] = useState("UTC");
   const [buscaMoeda, setBuscaMoeda] = useState("");
   const intlMoedas = Intl as typeof Intl & { supportedValuesOf?: (key: string) => string[] };
   const codigosMoeda = Array.from(new Set([...moedasFallback, ...(intlMoedas.supportedValuesOf?.("currency") ?? [])]));
@@ -228,6 +232,7 @@ export default function ContasFinanceirasPage() {
       );
 
       setPodeEditar(Boolean(data?.podeEditar));
+      setFusoHorario(data?.fusoHorario || "UTC");
     } catch (error) {
       setErro(
         error instanceof Error
@@ -583,6 +588,8 @@ export default function ContasFinanceirasPage() {
                       </div>
                     )}
                   </div>
+
+                  <RegistroConta id={conta.id} createdAt={conta.createdAt} updatedAt={conta.updatedAt} fusoHorario={fusoHorario} />
 
                   <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
                     <div className="rounded-xl bg-slate-50 p-3 dark:bg-slate-900">

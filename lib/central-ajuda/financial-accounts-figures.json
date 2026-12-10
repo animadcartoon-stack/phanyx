@@ -1,0 +1,724 @@
+{
+  "guide-admin-configuracoes-contas-financeiras": {
+    "0": {
+      "file": "financial-name-pt-br.jpg",
+      "width": 420,
+      "height": 72,
+      "sha256": "8e84e52e92401e8f3be0aa20cd7126324b4e64771ae9c6a9087937e93d4e891e",
+      "reviewed": true,
+      "procedure": true,
+      "step": 2,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 420,
+        "height": 72
+      },
+      "highlights": [
+        {
+          "x": 2,
+          "y": 2,
+          "width": 416,
+          "height": 68
+        }
+      ],
+      "labels": {
+        "pt-br": "Localize o campo ou controle: Nome da conta.",
+        "en": "Find the field or control: Account name.",
+        "es": "Localice el campo o control: Nombre de la cuenta.",
+        "fr": "Repérez le champ ou le contrôle : Nom du compte.",
+        "pt-pt": "Localize o campo ou controlo: Nome da conta."
+      }
+    },
+    "1": {
+      "file": "financial-provider-pt-br.jpg",
+      "width": 417,
+      "height": 357,
+      "sha256": "1cb1cae27bbd118f30a35ae75817152653076cd9e6dcb38cf09bc146ddad02cc",
+      "reviewed": true,
+      "procedure": true,
+      "step": 3,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 417,
+        "height": 357
+      },
+      "highlights": [
+        {
+          "x": 2,
+          "y": 2,
+          "width": 413,
+          "height": 353
+        }
+      ],
+      "labels": {
+        "pt-br": "Localize o campo ou controle: Provedor.",
+        "en": "Find the field or control: Provider.",
+        "es": "Localice el campo o control: Proveedor.",
+        "fr": "Repérez le champ ou le contrôle : Prestataire.",
+        "pt-pt": "Localize o campo ou controlo: Provedor."
+      }
+    },
+    "2": {
+      "file": "financial-type-pt-br.jpg",
+      "width": 420,
+      "height": 260,
+      "sha256": "5ca81daad2bef35217e567e4ef720d8c5c52c677e195f3dd6977895406bad0b9",
+      "reviewed": true,
+      "procedure": true,
+      "step": 4,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 420,
+        "height": 260
+      },
+      "highlights": [
+        {
+          "x": 2,
+          "y": 2,
+          "width": 416,
+          "height": 256
+        }
+      ],
+      "labels": {
+        "pt-br": "Localize o campo ou controle: Tipo.",
+        "en": "Find the field or control: Type.",
+        "es": "Localice el campo o control: Tipo.",
+        "fr": "Repérez le champ ou le contrôle : Type.",
+        "pt-pt": "Localize o campo ou controlo: Tipo."
+      }
+    },
+    "3": {
+      "file": "financial-currency-search-pt-br.jpg",
+      "width": 416,
+      "height": 115,
+      "sha256": "4369ba96a2630985fc23a50d777dbaa7a955afa9f062dc43f77dc5ac0b6653bb",
+      "reviewed": true,
+      "procedure": true,
+      "step": 5,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 416,
+        "height": 115
+      },
+      "highlights": [
+        {
+          "x": 2,
+          "y": 2,
+          "width": 412,
+          "height": 111
+        }
+      ],
+      "labels": {
+        "pt-br": "Localize o campo ou controle: Moeda.",
+        "en": "Find the field or control: Currency.",
+        "es": "Localice el campo o control: Moneda.",
+        "fr": "Repérez le champ ou le contrôle : Devise.",
+        "pt-pt": "Localize o campo ou controlo: Moeda."
+      }
+    },
+    "4": {
+      "file": "financial-currency-options-pt-br.jpg",
+      "width": 412,
+      "height": 425,
+      "sha256": "57b2e2f4e10a4d45bf3fbaeb769ca0e0acda19ad0d307053e973dfaefb618220",
+      "reviewed": true,
+      "procedure": true,
+      "step": 5,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 412,
+        "height": 425
+      },
+      "highlights": [
+        {
+          "x": 2,
+          "y": 2,
+          "width": 408,
+          "height": 421
+        }
+      ],
+      "labels": {
+        "pt-br": "Localize o campo ou controle: Moeda.",
+        "en": "Find the field or control: Currency.",
+        "es": "Localice el campo o control: Moneda.",
+        "fr": "Repérez le champ ou le contrôle : Devise.",
+        "pt-pt": "Localize o campo ou controlo: Moeda."
+      }
+    },
+    "5": {
+      "file": "financial-environment-pt-br.jpg",
+      "width": 416,
+      "height": 142,
+      "sha256": "c2fa03ec000262ee3f5c09bc4e0198f90a22dd1b130547b329cda500eb2090fd",
+      "reviewed": true,
+      "procedure": true,
+      "step": 6,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 416,
+        "height": 142
+      },
+      "highlights": [
+        {
+          "x": 2,
+          "y": 2,
+          "width": 412,
+          "height": 138
+        }
+      ],
+      "labels": {
+        "pt-br": "Localize o campo ou controle: Ambiente.",
+        "en": "Find the field or control: Environment → Production.",
+        "es": "Localice el campo o control: Entorno → Producción.",
+        "fr": "Repérez le champ ou le contrôle : Environnement → Production.",
+        "pt-pt": "Localize o campo ou controlo: Ambiente."
+      }
+    },
+    "6": {
+      "file": "financial-external-id-pt-br.jpg",
+      "width": 416,
+      "height": 70,
+      "sha256": "4afd35a5added5de58b0f86ae9440e7a486f152e830d4fa801bb342d41e0c64e",
+      "reviewed": true,
+      "procedure": true,
+      "step": 7,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 416,
+        "height": 70
+      },
+      "highlights": [
+        {
+          "x": 2,
+          "y": 2,
+          "width": 412,
+          "height": 66
+        }
+      ],
+      "labels": {
+        "pt-br": "Localize o campo ou controle: ID externo da conta.",
+        "en": "Find the field or control: External account ID.",
+        "es": "Localice el campo o control: ID externo de la cuenta.",
+        "fr": "Repérez le champ ou le contrôle : ID externe du compte.",
+        "pt-pt": "Localize o campo ou controlo: ID externo da conta."
+      }
+    },
+    "7": {
+      "file": "financial-country-pt-br.jpg",
+      "width": 419,
+      "height": 543,
+      "sha256": "d2c252758a19169408fb12763e9338a58922be36d3f7d4c7f944efd09a0e4f5e",
+      "reviewed": true,
+      "procedure": true,
+      "step": 8,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 419,
+        "height": 543
+      },
+      "highlights": [
+        {
+          "x": 2,
+          "y": 2,
+          "width": 415,
+          "height": 539
+        }
+      ],
+      "labels": {
+        "pt-br": "Localize o campo ou controle: País da conta.",
+        "en": "Find the field or control: Account country.",
+        "es": "Localice el campo o control: País de la cuenta.",
+        "fr": "Repérez le champ ou le contrôle : Pays du compte.",
+        "pt-pt": "Localize o campo ou controlo: País da conta."
+      }
+    },
+    "8": {
+      "file": "financial-bank-pt-br.jpg",
+      "width": 419,
+      "height": 68,
+      "sha256": "ab5867eb81766f4e054916e7a28185bb24ef167a46fdecf3ba2debb1b6f57d0a",
+      "reviewed": true,
+      "procedure": true,
+      "step": 9,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 419,
+        "height": 68
+      },
+      "highlights": [
+        {
+          "x": 2,
+          "y": 2,
+          "width": 415,
+          "height": 64
+        }
+      ],
+      "labels": {
+        "pt-br": "Localize o campo ou controle: Banco ou instituição financeira.",
+        "en": "Find the field or control: Bank or financial institution.",
+        "es": "Localice el campo o control: Banco o institución financiera.",
+        "fr": "Repérez le champ ou le contrôle : Banque ou établissement financier.",
+        "pt-pt": "Localize o campo ou controlo: Banco ou instituição financeira."
+      }
+    },
+    "9": {
+      "file": "financial-iban-pt-br.jpg",
+      "width": 417,
+      "height": 70,
+      "sha256": "67dc926e19992e513e938f843fe4bb007d2d5419e8d41d321efc7b9f29c1d4b8",
+      "reviewed": true,
+      "procedure": true,
+      "step": 10,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 417,
+        "height": 70
+      },
+      "highlights": [
+        {
+          "x": 2,
+          "y": 2,
+          "width": 413,
+          "height": 66
+        }
+      ],
+      "labels": {
+        "pt-br": "Localize o campo ou controle: IBAN.",
+        "en": "Find the field or control: IBAN.",
+        "es": "Localice el campo o control: IBAN.",
+        "fr": "Repérez le champ ou le contrôle : IBAN.",
+        "pt-pt": "Localize o campo ou controlo: IBAN."
+      }
+    },
+    "10": {
+      "file": "financial-swift-pt-br.jpg",
+      "width": 419,
+      "height": 70,
+      "sha256": "f3a62f79e95b1b67e95f5b8765385b50337a6cdf7a003ab7650006e13cf77d20",
+      "reviewed": true,
+      "procedure": true,
+      "step": 11,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 419,
+        "height": 70
+      },
+      "highlights": [
+        {
+          "x": 2,
+          "y": 2,
+          "width": 415,
+          "height": 66
+        }
+      ],
+      "labels": {
+        "pt-br": "Localize o campo ou controle: SWIFT/BIC.",
+        "en": "Find the field or control: SWIFT/BIC.",
+        "es": "Localice el campo o control: SWIFT/BIC.",
+        "fr": "Repérez le champ ou le contrôle : SWIFT/BIC.",
+        "pt-pt": "Localize o campo ou controlo: SWIFT/BIC."
+      }
+    },
+    "11": {
+      "file": "financial-routing-pt-br.jpg",
+      "width": 417,
+      "height": 71,
+      "sha256": "2b6c905f1ac3a9d52f08bd71f0e48aa2d5f70e0bb92959e69917c1e28243fa63",
+      "reviewed": true,
+      "procedure": true,
+      "step": 12,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 417,
+        "height": 71
+      },
+      "highlights": [
+        {
+          "x": 2,
+          "y": 2,
+          "width": 413,
+          "height": 67
+        }
+      ],
+      "labels": {
+        "pt-br": "Localize o campo ou controle: Número de roteamento local.",
+        "en": "Find the field or control: Local routing number.",
+        "es": "Localice el campo o control: Código de ruta local.",
+        "fr": "Repérez le champ ou le contrôle : Code de routage local.",
+        "pt-pt": "Localize o campo ou controlo: Número de roteamento local."
+      }
+    },
+    "12": {
+      "file": "financial-bank-code-branch-pt-br.jpg",
+      "width": 417,
+      "height": 72,
+      "sha256": "a8e2b4657c468d34401a555f45b990ed5b397b46ea451084ca55a5a01cd4d26d",
+      "reviewed": true,
+      "procedure": true,
+      "step": 13,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 417,
+        "height": 72
+      },
+      "highlights": [
+        {
+          "x": 2,
+          "y": 2,
+          "width": 413,
+          "height": 68
+        }
+      ],
+      "labels": {
+        "pt-br": "Localize o campo ou controle: Código do banco / Agência.",
+        "en": "Find the field or control: Bank code / Branch.",
+        "es": "Localice el campo o control: Código del banco / Sucursal.",
+        "fr": "Repérez le champ ou le contrôle : Code de la banque / Agence.",
+        "pt-pt": "Localize o campo ou controlo: Código do banco / Agência."
+      }
+    },
+    "13": {
+      "file": "financial-account-digit-pt-br.jpg",
+      "width": 419,
+      "height": 72,
+      "sha256": "177d7ba060a00e05f4fdf9952f725c10f3b0101a879172cb48ce2d8a21d0ba8d",
+      "reviewed": true,
+      "procedure": true,
+      "step": 14,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 419,
+        "height": 72
+      },
+      "highlights": [
+        {
+          "x": 2,
+          "y": 2,
+          "width": 415,
+          "height": 68
+        }
+      ],
+      "labels": {
+        "pt-br": "Localize o campo ou controle: Conta / Dígito.",
+        "en": "Find the field or control: Account / Check digit.",
+        "es": "Localice el campo o control: Cuenta / Dígito.",
+        "fr": "Repérez le champ ou le contrôle : Compte / Clé de contrôle.",
+        "pt-pt": "Localize o campo ou controlo: Conta / Dígito."
+      }
+    },
+    "14": {
+      "file": "financial-holder-name-pt-br.jpg",
+      "width": 417,
+      "height": 71,
+      "sha256": "6b149f7f13896e2f817b9b4d4da24844e2963b8ba71151b54ac6137f25f0eea8",
+      "reviewed": true,
+      "procedure": true,
+      "step": 15,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 417,
+        "height": 71
+      },
+      "highlights": [
+        {
+          "x": 2,
+          "y": 2,
+          "width": 413,
+          "height": 67
+        }
+      ],
+      "labels": {
+        "pt-br": "Localize o campo ou controle: Nome do titular.",
+        "en": "Find the field or control: Holder name.",
+        "es": "Localice el campo o control: Nombre del titular.",
+        "fr": "Repérez le champ ou le contrôle : Nom du titulaire.",
+        "pt-pt": "Localize o campo ou controlo: Nome do titular."
+      }
+    },
+    "15": {
+      "file": "financial-holder-document-pt-br.jpg",
+      "width": 419,
+      "height": 71,
+      "sha256": "7640394f53361589a505389d07acc03e9743edda18036b951ade4bc96b375bcf",
+      "reviewed": true,
+      "procedure": true,
+      "step": 15,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 419,
+        "height": 71
+      },
+      "highlights": [
+        {
+          "x": 2,
+          "y": 2,
+          "width": 415,
+          "height": 67
+        }
+      ],
+      "labels": {
+        "pt-br": "Localize o campo ou controle: Nome do titular.",
+        "en": "Find the field or control: Holder name.",
+        "es": "Localice el campo o control: Nombre del titular.",
+        "fr": "Repérez le champ ou le contrôle : Nom du titulaire.",
+        "pt-pt": "Localize o campo ou controlo: Nome do titular."
+      }
+    },
+    "16": {
+      "file": "financial-api-key-pt-br.jpg",
+      "width": 417,
+      "height": 70,
+      "sha256": "b10c9d669dc5d73076458d224bad19104fad1163340acea7cd711e626547b3a7",
+      "reviewed": true,
+      "procedure": true,
+      "step": 16,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 417,
+        "height": 70
+      },
+      "highlights": [
+        {
+          "x": 2,
+          "y": 2,
+          "width": 413,
+          "height": 66
+        }
+      ],
+      "labels": {
+        "pt-br": "Localize o campo ou controle: API Key / token.",
+        "en": "Find the field or control: API Key / token.",
+        "es": "Localice el campo o control: API Key / token.",
+        "fr": "Repérez le champ ou le contrôle : API Key / token.",
+        "pt-pt": "Localize o campo ou controlo: API Key / token."
+      }
+    },
+    "17": {
+      "file": "financial-webhook-secret-pt-br.jpg",
+      "width": 419,
+      "height": 70,
+      "sha256": "e03d9e742e99d955bdfde2cb23ca827fba999b3ebd174c214c98badcdd12038b",
+      "reviewed": true,
+      "procedure": true,
+      "step": 17,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 419,
+        "height": 70
+      },
+      "highlights": [
+        {
+          "x": 2,
+          "y": 2,
+          "width": 415,
+          "height": 66
+        }
+      ],
+      "labels": {
+        "pt-br": "Localize o campo ou controle: Token secreto do webhook.",
+        "en": "Find the field or control: Webhook secret token.",
+        "es": "Localice el campo o control: Token secreto del webhook.",
+        "fr": "Repérez le champ ou le contrôle : Jeton secret du webhook.",
+        "pt-pt": "Localize o campo ou controlo: Token secreto do webhook."
+      }
+    },
+    "18": {
+      "file": "financial-integration-pt-br.jpg",
+      "width": 414,
+      "height": 53,
+      "sha256": "4bdc88697b7cb701b25bc84a7e306134c4924d8ee4536c6739a8fccc8eeac491",
+      "reviewed": true,
+      "procedure": true,
+      "step": 18,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 414,
+        "height": 53
+      },
+      "highlights": [
+        {
+          "x": 2,
+          "y": 2,
+          "width": 410,
+          "height": 49
+        }
+      ],
+      "labels": {
+        "pt-br": "Localize o campo ou controle: Integração ativa.",
+        "en": "Find the field or control: Active integration.",
+        "es": "Localice el campo o control: Integración activa.",
+        "fr": "Repérez le champ ou le contrôle : Intégration active.",
+        "pt-pt": "Localize o campo ou controlo: Integração ativa."
+      }
+    },
+    "19": {
+      "file": "financial-webhook-pt-br.jpg",
+      "width": 416,
+      "height": 53,
+      "sha256": "f07f5553e974489e3c2e5e40075e37b45fe40bbdc5ace8def47cf2d9f13d6dba",
+      "reviewed": true,
+      "procedure": true,
+      "step": 19,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 416,
+        "height": 53
+      },
+      "highlights": [
+        {
+          "x": 2,
+          "y": 2,
+          "width": 412,
+          "height": 49
+        }
+      ],
+      "labels": {
+        "pt-br": "Localize o campo ou controle: Webhook ativo.",
+        "en": "Find the field or control: Active webhook.",
+        "es": "Localice el campo o control: Webhook activo.",
+        "fr": "Repérez le champ ou le contrôle : Webhook actif.",
+        "pt-pt": "Localize o campo ou controlo: Webhook ativo."
+      }
+    },
+    "20": {
+      "file": "financial-boleto-pt-br.jpg",
+      "width": 414,
+      "height": 54,
+      "sha256": "792cd3aeb535789eb235fd9677f4900b8cd9fc71a6f71afdc7947bf60b3a3d64",
+      "reviewed": true,
+      "procedure": true,
+      "step": 20,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 414,
+        "height": 54
+      },
+      "highlights": [
+        {
+          "x": 2,
+          "y": 2,
+          "width": 410,
+          "height": 50
+        }
+      ],
+      "labels": {
+        "pt-br": "Localize o campo ou controle: Suporta boleto.",
+        "en": "Find the field or control: Supports bank slip.",
+        "es": "Localice el campo o control: Admite boleto.",
+        "fr": "Repérez le champ ou le contrôle : Prend en charge le boleto.",
+        "pt-pt": "Localize o campo ou controlo: Suporta boleto."
+      }
+    },
+    "21": {
+      "file": "financial-default-pt-br.jpg",
+      "width": 416,
+      "height": 54,
+      "sha256": "060a04ec6d2cdb1f90f89d8c8e8b7591deb0e167cf52819806909040ad5e6f4e",
+      "reviewed": true,
+      "procedure": true,
+      "step": 21,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 416,
+        "height": 54
+      },
+      "highlights": [
+        {
+          "x": 2,
+          "y": 2,
+          "width": 412,
+          "height": 50
+        }
+      ],
+      "labels": {
+        "pt-br": "Localize o campo ou controle: Conta padrão para recebimentos.",
+        "en": "Find the field or control: Default account for receipts.",
+        "es": "Localice el campo o control: Cuenta predeterminada para cobros.",
+        "fr": "Repérez le champ ou le contrôle : Compte par défaut pour les encaissements.",
+        "pt-pt": "Localize o campo ou controlo: Conta padrão para recebimentos."
+      }
+    },
+    "22": {
+      "file": "financial-active-pt-br.jpg",
+      "width": 414,
+      "height": 52,
+      "sha256": "47b250ca00ac2c0f38cb5c28806bbb4fd4548960548dfc9f0a5651ba00605e2a",
+      "reviewed": true,
+      "procedure": true,
+      "step": 22,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 414,
+        "height": 52
+      },
+      "highlights": [
+        {
+          "x": 2,
+          "y": 2,
+          "width": 410,
+          "height": 48
+        }
+      ],
+      "labels": {
+        "pt-br": "Localize o campo ou controle: Conta ativa.",
+        "en": "Find the field or control: Active account.",
+        "es": "Localice el campo o control: Cuenta activa.",
+        "fr": "Repérez le champ ou le contrôle : Compte actif.",
+        "pt-pt": "Localize o campo ou controlo: Conta ativa."
+      }
+    },
+    "23": {
+      "file": "financial-save-pt-br.jpg",
+      "width": 200,
+      "height": 56,
+      "sha256": "28cf93bb335b414231893e7d17170bc43655275210e8d17ade89a559e3cb0e4a",
+      "reviewed": true,
+      "procedure": true,
+      "step": 23,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 200,
+        "height": 56
+      },
+      "highlights": [
+        {
+          "x": 2,
+          "y": 2,
+          "width": 196,
+          "height": 52
+        }
+      ],
+      "labels": {
+        "pt-br": "Localize o campo ou controle: Salvar.",
+        "en": "Find the field or control: Save.",
+        "es": "Localice el campo o control: Guardar.",
+        "fr": "Repérez le champ ou le contrôle : Enregistrer.",
+        "pt-pt": "Localize o campo ou controlo: Guardar."
+      }
+    }
+  }
+}

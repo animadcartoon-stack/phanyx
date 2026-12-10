@@ -1,0 +1,386 @@
+[
+  {
+    "file": "financial-name-pt-br.jpg",
+    "width": 420,
+    "height": 72,
+    "sha256": "8e84e52e92401e8f3be0aa20cd7126324b4e64771ae9c6a9087937e93d4e891e",
+    "reviewed": true,
+    "source": "image(7).webp",
+    "sourceSha256": "75a5676c0619e4264802e10eaae62aa0068075d016dae7559797459a5327982c",
+    "sourceCrop": {
+      "x": 15,
+      "y": 119,
+      "width": 420,
+      "height": 72
+    },
+    "content": "Blank controls only; no personal, payment or credential values."
+  },
+  {
+    "file": "financial-provider-pt-br.jpg",
+    "width": 417,
+    "height": 357,
+    "sha256": "1cb1cae27bbd118f30a35ae75817152653076cd9e6dcb38cf09bc146ddad02cc",
+    "reviewed": true,
+    "source": "image(6).webp",
+    "sourceSha256": "d16538cf2c9038eead8b09eec2f0666f70dabf7662188ac84edc7cd309c741ff",
+    "sourceCrop": {
+      "x": 440,
+      "y": 120,
+      "width": 417,
+      "height": 357
+    },
+    "content": "Blank controls only; no personal, payment or credential values."
+  },
+  {
+    "file": "financial-type-pt-br.jpg",
+    "width": 420,
+    "height": 260,
+    "sha256": "5ca81daad2bef35217e567e4ef720d8c5c52c677e195f3dd6977895406bad0b9",
+    "reviewed": true,
+    "source": "image(7).webp",
+    "sourceSha256": "75a5676c0619e4264802e10eaae62aa0068075d016dae7559797459a5327982c",
+    "sourceCrop": {
+      "x": 15,
+      "y": 202,
+      "width": 420,
+      "height": 260
+    },
+    "content": "Blank controls only; no personal, payment or credential values."
+  },
+  {
+    "file": "financial-currency-search-pt-br.jpg",
+    "width": 416,
+    "height": 115,
+    "sha256": "4369ba96a2630985fc23a50d777dbaa7a955afa9f062dc43f77dc5ac0b6653bb",
+    "reviewed": true,
+    "source": "image(7).webp",
+    "sourceSha256": "75a5676c0619e4264802e10eaae62aa0068075d016dae7559797459a5327982c",
+    "sourceCrop": {
+      "x": 440,
+      "y": 202,
+      "width": 416,
+      "height": 115
+    },
+    "content": "Blank controls only; no personal, payment or credential values."
+  },
+  {
+    "file": "financial-currency-options-pt-br.jpg",
+    "width": 412,
+    "height": 425,
+    "sha256": "57b2e2f4e10a4d45bf3fbaeb769ca0e0acda19ad0d307053e973dfaefb618220",
+    "reviewed": true,
+    "source": "image(9).webp",
+    "sourceSha256": "d1c85c1eaff294af2561e9e301e2a3553cb338b73382d3f069d207e3302f5c24",
+    "sourceCrop": {
+      "x": 441,
+      "y": 0,
+      "width": 412,
+      "height": 425
+    },
+    "content": "Blank controls only; no personal, payment or credential values."
+  },
+  {
+    "file": "financial-environment-pt-br.jpg",
+    "width": 416,
+    "height": 142,
+    "sha256": "c2fa03ec000262ee3f5c09bc4e0198f90a22dd1b130547b329cda500eb2090fd",
+    "reviewed": true,
+    "source": "image(10).webp",
+    "sourceSha256": "15162060066ce554b057c5cc430b69a4ef9ff5c7152a051672c6deb7600a1a68",
+    "sourceCrop": {
+      "x": 25,
+      "y": 236,
+      "width": 416,
+      "height": 142
+    },
+    "content": "Blank controls only; no personal, payment or credential values."
+  },
+  {
+    "file": "financial-external-id-pt-br.jpg",
+    "width": 416,
+    "height": 70,
+    "sha256": "4afd35a5added5de58b0f86ae9440e7a486f152e830d4fa801bb342d41e0c64e",
+    "reviewed": true,
+    "source": "image(10).webp",
+    "sourceSha256": "15162060066ce554b057c5cc430b69a4ef9ff5c7152a051672c6deb7600a1a68",
+    "sourceCrop": {
+      "x": 449,
+      "y": 236,
+      "width": 416,
+      "height": 70
+    },
+    "content": "Blank controls only; no personal, payment or credential values."
+  },
+  {
+    "file": "financial-country-pt-br.jpg",
+    "width": 419,
+    "height": 543,
+    "sha256": "d2c252758a19169408fb12763e9338a58922be36d3f7d4c7f944efd09a0e4f5e",
+    "reviewed": true,
+    "source": "image(20261209-182248).webp",
+    "sourceSha256": "0e0c7cdd3aec43b052bd90f6628258a3b32f3dfdcbc9df17a50d37be30449933",
+    "sourceCrop": {
+      "x": 25,
+      "y": 157,
+      "width": 419,
+      "height": 543
+    },
+    "content": "Blank controls only; no personal, payment or credential values."
+  },
+  {
+    "file": "financial-bank-pt-br.jpg",
+    "width": 419,
+    "height": 68,
+    "sha256": "ab5867eb81766f4e054916e7a28185bb24ef167a46fdecf3ba2debb1b6f57d0a",
+    "reviewed": true,
+    "source": "image(20261209-182310).webp",
+    "sourceSha256": "751ea1040799eb5a14603eab476df04292b0b8a7ad2b35206f17ebf3468d7901",
+    "sourceCrop": {
+      "x": 464,
+      "y": 61,
+      "width": 419,
+      "height": 68
+    },
+    "content": "Blank controls only; no personal, payment or credential values."
+  },
+  {
+    "file": "financial-iban-pt-br.jpg",
+    "width": 417,
+    "height": 70,
+    "sha256": "67dc926e19992e513e938f843fe4bb007d2d5419e8d41d321efc7b9f29c1d4b8",
+    "reviewed": true,
+    "source": "image(20261209-182310).webp",
+    "sourceSha256": "751ea1040799eb5a14603eab476df04292b0b8a7ad2b35206f17ebf3468d7901",
+    "sourceCrop": {
+      "x": 41,
+      "y": 143,
+      "width": 417,
+      "height": 70
+    },
+    "content": "Blank controls only; no personal, payment or credential values."
+  },
+  {
+    "file": "financial-swift-pt-br.jpg",
+    "width": 419,
+    "height": 70,
+    "sha256": "f3a62f79e95b1b67e95f5b8765385b50337a6cdf7a003ab7650006e13cf77d20",
+    "reviewed": true,
+    "source": "image(20261209-182310).webp",
+    "sourceSha256": "751ea1040799eb5a14603eab476df04292b0b8a7ad2b35206f17ebf3468d7901",
+    "sourceCrop": {
+      "x": 464,
+      "y": 143,
+      "width": 419,
+      "height": 70
+    },
+    "content": "Blank controls only; no personal, payment or credential values."
+  },
+  {
+    "file": "financial-routing-pt-br.jpg",
+    "width": 417,
+    "height": 71,
+    "sha256": "2b6c905f1ac3a9d52f08bd71f0e48aa2d5f70e0bb92959e69917c1e28243fa63",
+    "reviewed": true,
+    "source": "image(20261209-182310).webp",
+    "sourceSha256": "751ea1040799eb5a14603eab476df04292b0b8a7ad2b35206f17ebf3468d7901",
+    "sourceCrop": {
+      "x": 41,
+      "y": 225,
+      "width": 417,
+      "height": 71
+    },
+    "content": "Blank controls only; no personal, payment or credential values."
+  },
+  {
+    "file": "financial-bank-code-branch-pt-br.jpg",
+    "width": 417,
+    "height": 72,
+    "sha256": "a8e2b4657c468d34401a555f45b990ed5b397b46ea451084ca55a5a01cd4d26d",
+    "reviewed": true,
+    "source": "image(20261209-182310).webp",
+    "sourceSha256": "751ea1040799eb5a14603eab476df04292b0b8a7ad2b35206f17ebf3468d7901",
+    "sourceCrop": {
+      "x": 41,
+      "y": 303,
+      "width": 417,
+      "height": 72
+    },
+    "content": "Blank controls only; no personal, payment or credential values."
+  },
+  {
+    "file": "financial-account-digit-pt-br.jpg",
+    "width": 419,
+    "height": 72,
+    "sha256": "177d7ba060a00e05f4fdf9952f725c10f3b0101a879172cb48ce2d8a21d0ba8d",
+    "reviewed": true,
+    "source": "image(20261209-182310).webp",
+    "sourceSha256": "751ea1040799eb5a14603eab476df04292b0b8a7ad2b35206f17ebf3468d7901",
+    "sourceCrop": {
+      "x": 464,
+      "y": 303,
+      "width": 419,
+      "height": 72
+    },
+    "content": "Blank controls only; no personal, payment or credential values."
+  },
+  {
+    "file": "financial-holder-name-pt-br.jpg",
+    "width": 417,
+    "height": 71,
+    "sha256": "6b149f7f13896e2f817b9b4d4da24844e2963b8ba71151b54ac6137f25f0eea8",
+    "reviewed": true,
+    "source": "image(20261209-182310).webp",
+    "sourceSha256": "751ea1040799eb5a14603eab476df04292b0b8a7ad2b35206f17ebf3468d7901",
+    "sourceCrop": {
+      "x": 41,
+      "y": 386,
+      "width": 417,
+      "height": 71
+    },
+    "content": "Blank controls only; no personal, payment or credential values."
+  },
+  {
+    "file": "financial-holder-document-pt-br.jpg",
+    "width": 419,
+    "height": 71,
+    "sha256": "7640394f53361589a505389d07acc03e9743edda18036b951ade4bc96b375bcf",
+    "reviewed": true,
+    "source": "image(20261209-182310).webp",
+    "sourceSha256": "751ea1040799eb5a14603eab476df04292b0b8a7ad2b35206f17ebf3468d7901",
+    "sourceCrop": {
+      "x": 464,
+      "y": 386,
+      "width": 419,
+      "height": 71
+    },
+    "content": "Blank controls only; no personal, payment or credential values."
+  },
+  {
+    "file": "financial-api-key-pt-br.jpg",
+    "width": 417,
+    "height": 70,
+    "sha256": "b10c9d669dc5d73076458d224bad19104fad1163340acea7cd711e626547b3a7",
+    "reviewed": true,
+    "source": "image(20261209-182310).webp",
+    "sourceSha256": "751ea1040799eb5a14603eab476df04292b0b8a7ad2b35206f17ebf3468d7901",
+    "sourceCrop": {
+      "x": 41,
+      "y": 509,
+      "width": 417,
+      "height": 70
+    },
+    "content": "Blank controls only; no personal, payment or credential values."
+  },
+  {
+    "file": "financial-webhook-secret-pt-br.jpg",
+    "width": 419,
+    "height": 70,
+    "sha256": "e03d9e742e99d955bdfde2cb23ca827fba999b3ebd174c214c98badcdd12038b",
+    "reviewed": true,
+    "source": "image(20261209-182310).webp",
+    "sourceSha256": "751ea1040799eb5a14603eab476df04292b0b8a7ad2b35206f17ebf3468d7901",
+    "sourceCrop": {
+      "x": 464,
+      "y": 509,
+      "width": 419,
+      "height": 70
+    },
+    "content": "Blank controls only; no personal, payment or credential values."
+  },
+  {
+    "file": "financial-integration-pt-br.jpg",
+    "width": 414,
+    "height": 53,
+    "sha256": "4bdc88697b7cb701b25bc84a7e306134c4924d8ee4536c6739a8fccc8eeac491",
+    "reviewed": true,
+    "source": "image(20261209-182320).webp",
+    "sourceSha256": "8ab526d9e2e905ab24cce11f4937883b050c8d0debf4d987dc12f4e49417f3d8",
+    "sourceCrop": {
+      "x": 22,
+      "y": 420,
+      "width": 414,
+      "height": 53
+    },
+    "content": "Blank controls only; no personal, payment or credential values."
+  },
+  {
+    "file": "financial-webhook-pt-br.jpg",
+    "width": 416,
+    "height": 53,
+    "sha256": "f07f5553e974489e3c2e5e40075e37b45fe40bbdc5ace8def47cf2d9f13d6dba",
+    "reviewed": true,
+    "source": "image(20261209-182320).webp",
+    "sourceSha256": "8ab526d9e2e905ab24cce11f4937883b050c8d0debf4d987dc12f4e49417f3d8",
+    "sourceCrop": {
+      "x": 443,
+      "y": 420,
+      "width": 416,
+      "height": 53
+    },
+    "content": "Blank controls only; no personal, payment or credential values."
+  },
+  {
+    "file": "financial-boleto-pt-br.jpg",
+    "width": 414,
+    "height": 54,
+    "sha256": "792cd3aeb535789eb235fd9677f4900b8cd9fc71a6f71afdc7947bf60b3a3d64",
+    "reviewed": true,
+    "source": "image(20261209-182320).webp",
+    "sourceSha256": "8ab526d9e2e905ab24cce11f4937883b050c8d0debf4d987dc12f4e49417f3d8",
+    "sourceCrop": {
+      "x": 22,
+      "y": 478,
+      "width": 414,
+      "height": 54
+    },
+    "content": "Blank controls only; no personal, payment or credential values."
+  },
+  {
+    "file": "financial-default-pt-br.jpg",
+    "width": 416,
+    "height": 54,
+    "sha256": "060a04ec6d2cdb1f90f89d8c8e8b7591deb0e167cf52819806909040ad5e6f4e",
+    "reviewed": true,
+    "source": "image(20261209-182320).webp",
+    "sourceSha256": "8ab526d9e2e905ab24cce11f4937883b050c8d0debf4d987dc12f4e49417f3d8",
+    "sourceCrop": {
+      "x": 443,
+      "y": 478,
+      "width": 416,
+      "height": 54
+    },
+    "content": "Blank controls only; no personal, payment or credential values."
+  },
+  {
+    "file": "financial-active-pt-br.jpg",
+    "width": 414,
+    "height": 52,
+    "sha256": "47b250ca00ac2c0f38cb5c28806bbb4fd4548960548dfc9f0a5651ba00605e2a",
+    "reviewed": true,
+    "source": "image(20261209-182320).webp",
+    "sourceSha256": "8ab526d9e2e905ab24cce11f4937883b050c8d0debf4d987dc12f4e49417f3d8",
+    "sourceCrop": {
+      "x": 22,
+      "y": 536,
+      "width": 414,
+      "height": 52
+    },
+    "content": "Blank controls only; no personal, payment or credential values."
+  },
+  {
+    "file": "financial-save-pt-br.jpg",
+    "width": 200,
+    "height": 56,
+    "sha256": "28cf93bb335b414231893e7d17170bc43655275210e8d17ade89a559e3cb0e4a",
+    "reviewed": true,
+    "source": "image(20261209-182320).webp",
+    "sourceSha256": "8ab526d9e2e905ab24cce11f4937883b050c8d0debf4d987dc12f4e49417f3d8",
+    "sourceCrop": {
+      "x": 662,
+      "y": 601,
+      "width": 200,
+      "height": 56
+    },
+    "content": "Blank controls only; no personal, payment or credential values."
+  }
+]
