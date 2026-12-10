@@ -23,6 +23,57 @@ const regras = () => carregar('lib/ibe/profetas-menores-oferta.ts', {
   '@/lib/matriculas/preco-integral-curso': precoIntegral,
 });
 
+function prepararTurmaProfetasMenores(disciplinas) {
+  const prisma = {
+    turma: {
+      findMany: async () => [{ id: 7, instituicaoId: 1, cursoId: 8, poloId: 6, disciplinas }],
+    },
+  };
+  const { obterTurmaProfetasMenores } = carregar('lib/ibe/profetas-menores-inscricao.ts', {
+    '@/lib/matriculas/preco-integral-curso': precoIntegral,
+    '@/lib/prisma': { prisma },
+    './profetas-menores-oferta': regras(),
+  }, { process: { env: { IBE_INSTITUICAO_ID: '1' } } });
+  return (exigirAtiva) => obterTurmaProfetasMenores(prisma, exigirAtiva);
+}
+
+function vinculoDeDisciplina(codigo, id, dados = {}) {
+  return { instituicaoId: 1, disciplina: { codigo, id, instituicaoId: 1, cargaHoraria: 64, ativo: true, ...dados } };
+}
+
+test('disciplinas adicionais da turma não fecham o checkout nem entram no pacote de verão', async () => {
+  const obterTurma = prepararTurmaProfetasMenores([
+    vinculoDeDisciplina('PMC', 103),
+    vinculoDeDisciplina('OPTATIVA-A', 201),
+    vinculoDeDisciplina(' PMB', 102),
+    vinculoDeDisciplina('OPTATIVA-B', 202),
+    vinculoDeDisciplina('PMA', 101),
+    vinculoDeDisciplina('OPTATIVA-C', 203),
+  ]);
+
+  const turma = await obterTurma();
+  assert.ok(turma, 'A turma contém os três módulos válidos da oferta.');
+  assert.deepEqual(Array.from(turma.disciplinasIds), [101, 102, 103]);
+});
+
+test('a oferta exige um vínculo válido por módulo e permite consultar um módulo inativo na conciliação', async () => {
+  const base = [vinculoDeDisciplina('PMA', 101), vinculoDeDisciplina('PMB', 102)];
+  const casosInvalidos = [
+    [],
+    [vinculoDeDisciplina('PMC', 103, { cargaHoraria: 32 })],
+    [vinculoDeDisciplina('PMC', 103, { instituicaoId: 2 })],
+    [vinculoDeDisciplina('PMC', 103, { ativo: false })],
+    [vinculoDeDisciplina('PMC', 103), vinculoDeDisciplina(' PMC', 104)],
+  ];
+  for (const vinculos of casosInvalidos) {
+    assert.equal(await prepararTurmaProfetasMenores([...base, ...vinculos])(), null);
+  }
+
+  const obterTurma = prepararTurmaProfetasMenores([...base, vinculoDeDisciplina('PMC', 103, { ativo: false })]);
+  const turma = await obterTurma(false);
+  assert.deepEqual(Array.from(turma.disciplinasIds), [101, 102, 103]);
+});
+
 test('a oferta preserva o preço padrão e expira à meia-noite de Brasília', () => {
   const { OFERTA_PROFETAS_MENORES, ofertaProfetasMenoresAberta } = regras();
   assert.equal(OFERTA_PROFETAS_MENORES.precoCentavos, 4990);
