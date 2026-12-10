@@ -69,7 +69,7 @@ export function classificarPagamentoProfetasMenores(
 
   switch (cobranca.status) {
     case "RECEIVED": return "PAGO";
-    case "CONFIRMED": return "AGUARDANDO_COMPENSACAO";
+    case "CONFIRMED": return cobranca.billingType === "CREDIT_CARD" ? "PAGO" : "AGUARDANDO_COMPENSACAO";
     case "REFUNDED": return "ESTORNADO";
     case "PARTIALLY_REFUNDED": return "ESTORNADO_PARCIAL";
     case "REFUND_REQUESTED":

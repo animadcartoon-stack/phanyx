@@ -11,8 +11,8 @@ const formasProfetas = [
 
 const mensagens: Record<string, string> = {
   PREPARANDO_PAGAMENTO: "A sessão está sendo preparada. Você pode atualizar a situação nesta página.",
-  AGUARDANDO_PAGAMENTO: "Conclua o pagamento no Asaas. Esta página será atualizada após a compensação.",
-  AGUARDANDO_COMPENSACAO: "O Asaas confirmou o pagamento e está processando a compensação. Você receberá o acesso e o contrato por e-mail assim que ela for concluída.",
+  AGUARDANDO_PAGAMENTO: "Conclua o pagamento no Asaas. Esta página será atualizada após a confirmação do pagamento.",
+  AGUARDANDO_COMPENSACAO: "O Asaas confirmou o pagamento. Estamos verificando a inscrição para liberar seu acesso e contrato; não é necessário pagar novamente.",
   EXPIRADO: "A sessão de pagamento venceu.",
   CANCELADO: "O pagamento foi cancelado.",
   ESTORNADO: "O Asaas informou o estorno do pagamento.",
@@ -75,7 +75,7 @@ export function PagamentoProfetasMenores({
                     </label>
                   ))}
                 </fieldset>
-                <p>O acesso será liberado após a compensação. No cartão, o prazo depende da liquidação pelo Asaas.</p>
+                <p>O acesso será liberado após a confirmação do pagamento pelo Asaas, sem aguardar a disponibilização do dinheiro no cartão.</p>
                 <button className={styles.cta} type="button" onClick={preparar} disabled={aguardando}>Preparar pagamento <span aria-hidden="true">→</span></button>
               </>
             )}
@@ -84,7 +84,7 @@ export function PagamentoProfetasMenores({
                 <p>{estado === "PAGO"
                   ? acessoEnviado
                     ? "Enviamos por e-mail o link do Portal do Aluno e o contrato. Assine o contrato para acessar as aulas."
-                    : "O pagamento foi compensado. Estamos preparando o e-mail com o acesso e o contrato."
+                    : "O pagamento foi confirmado. Estamos preparando o e-mail com o acesso e o contrato."
                   : mensagens[estado] ?? "As inscrições da promoção especial de Natal foram encerradas."}</p>
               </div>
             )}
