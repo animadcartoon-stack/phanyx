@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import PreferenciaMoedaInstitucional from "@/components/admin/PreferenciaMoedaInstitucional";
 import { ErroPreparacaoLogo, prepararLogoParaUpload } from "@/lib/imagens/preparar-logo-upload";
 import {
   getCountries,
@@ -1623,6 +1624,8 @@ export default function ConfigInstituicaoPage() {
                   )}
                 </p>
               </div>
+
+              <PreferenciaMoedaInstitucional pais={form.paisCodigo} locale={locale} />
 
               <div>
                 <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
