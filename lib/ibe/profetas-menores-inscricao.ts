@@ -61,16 +61,19 @@ export async function obterTurmaProfetasMenores(db: Prisma.TransactionClient = p
   });
 
   const turma = turmas[0];
-  if (turmas.length !== 1 || !turma.cursoId || !turma.poloId || turma.disciplinas.length !== oferta.modulos.length) return null;
+  if (turmas.length !== 1 || !turma.cursoId || !turma.poloId) return null;
 
-  // A turma de verão usa disciplinas cadastradas no Bacharel e vinculadas também à turma de verão.
-  const disciplinas = oferta.modulos.map(({ codigo }) => turma.disciplinas.find(({ disciplina, instituicaoId: vinculoId }) => (
-    vinculoId === instituicaoId && disciplina.instituicaoId === instituicaoId &&
-    disciplina.codigo?.trim() === codigo && disciplina.cargaHoraria === 64 && (!exigirAtiva || disciplina.ativo)
-  ))?.disciplina.id);
-  if (disciplinas.some((id) => id === undefined)) return null;
+  const disciplinasIds: number[] = [];
+  for (const { codigo } of oferta.modulos) {
+    const [vinculo, duplicado] = turma.disciplinas.filter(({ disciplina, instituicaoId: vinculoId }) => (
+      vinculoId === instituicaoId && disciplina.instituicaoId === instituicaoId &&
+      disciplina.codigo?.trim() === codigo && disciplina.cargaHoraria === 64 && (!exigirAtiva || disciplina.ativo)
+    ));
+    if (!vinculo || duplicado) return null;
+    disciplinasIds.push(vinculo.disciplina.id);
+  }
 
-  return { ...turma, cursoId: turma.cursoId, poloId: turma.poloId, disciplinasIds: disciplinas as number[] };
+  return { ...turma, cursoId: turma.cursoId, poloId: turma.poloId, disciplinasIds };
 }
 
 export async function verificarCadastroProfetasMenores(
