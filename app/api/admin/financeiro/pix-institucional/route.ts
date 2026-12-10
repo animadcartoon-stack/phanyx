@@ -8,10 +8,13 @@ import { normalizarEndToEndPix, valorPixConfere, TIPO_PIX_INSTITUCIONAL } from "
 export const dynamic="force-dynamic";
 const responder=(dados:unknown,status=200)=>NextResponse.json(dados,{status,headers:{"Cache-Control":"private, no-store"}});
 async function autorizado(){const user=await getUserFromToken();return user?.instituicaoId && user.instituicaoId===Number(process.env.IBE_INSTITUICAO_ID) && ["ADMIN","FINANCEIRO"].includes(user.role) && planoTemRecurso(user.plano||"ESSENCIAL","FINANCEIRO")?user:null;}
-export async function GET(){
+export async function GET(req:Request){
  try{const u=await autorizado();if(!u)return responder({error:"Sem permissão."},403);
- const itens=await prisma.matriculaOnlineIbePagamento.findMany({where:{tipoIntegracao:TIPO_PIX_INSTITUCIONAL,instituicaoRecebimentoId:u.instituicaoId,matriculaOnlineIbe:{instituicaoId:u.instituicaoId,origem:oferta.origem},OR:[{status:{in:["AGUARDANDO_PAGAMENTO","EM_CONCILIACAO"]}},{status:"PAGO",matriculaOnlineIbe:{emailAcessoEnviadoEm:null}}]},orderBy:{createdAt:"desc"},take:100,select:{id:true,valor:true,status:true,contaRecebimentoId:true,pixTitularSnapshot:true,pixBancoSnapshot:true,pixEndToEndId:true,createdAt:true,expiraEm:true,matriculaOnlineIbe:{select:{nome:true,email:true,externalReference:true}}}});
- return responder({itens});}catch{return responder({error:"Não foi possível consultar os pedidos PIX."},500);}
+ const historico=new URL(req.url).searchParams.get("historico")==="1";
+ const base={tipoIntegracao:TIPO_PIX_INSTITUCIONAL,instituicaoRecebimentoId:u.instituicaoId,matriculaOnlineIbe:{instituicaoId:u.instituicaoId,origem:oferta.origem}};
+ const pendentes=await prisma.matriculaOnlineIbePagamento.count({where:{...base,status:{in:["AGUARDANDO_PAGAMENTO","EM_CONCILIACAO"]}}});
+ const itens=await prisma.matriculaOnlineIbePagamento.findMany({where:{...base,...(historico?{status:"PAGO"}:{OR:[{status:{in:["AGUARDANDO_PAGAMENTO","EM_CONCILIACAO"]}},{status:"PAGO",matriculaOnlineIbe:{emailAcessoEnviadoEm:null}}]})},orderBy:{createdAt:"desc"},take:100,select:{id:true,valor:true,status:true,contaRecebimentoId:true,pixTitularSnapshot:true,pixBancoSnapshot:true,pixEndToEndId:true,createdAt:true,expiraEm:true,matriculaOnlineIbe:{select:{nome:true,email:true,externalReference:true,emailAcessoEnviadoEm:true}}}});
+ return responder({itens,pendentes});}catch{return responder({error:"Não foi possível consultar os pedidos PIX."},500);}
 }
 export async function POST(req:Request){
  try{const u=await autorizado();if(!u)return responder({error:"Sem permissão."},403);

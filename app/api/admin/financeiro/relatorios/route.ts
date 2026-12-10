@@ -134,7 +134,7 @@ const alunosInadimplentes = Object.values(contador).filter(
         ? await prisma.movimentoCaixa.findMany({
             where: {
               instituicaoId: 1,
-              origem: "ONLINE_ASAAS_IBE",
+              origem: { in: ["ONLINE_ASAAS_IBE", "ONLINE_PIX_INSTITUCIONAL"] },
               tipo: "ENTRADA",
               ...(inicioStr || fimStr
                 ? {

@@ -1004,7 +1004,7 @@ export default function AdminFinanceiroCaixaPage() {
         </p>
       </div>
 
-      {podeReconciliarOnlineIbe && <a href="/admin/financeiro/pix-institucional" className="inline-block rounded-xl border border-blue-500 px-4 py-2 text-blue-600">Conferir recebimentos PIX institucionais</a>}
+      {podeReconciliarOnlineIbe && <a href="/admin/financeiro/recebimentos#pix-institucional" className="inline-block rounded-xl border border-blue-500 px-4 py-2 text-blue-600">Conferir recebimentos PIX institucionais</a>}
       {podeVerCaixaOnlineIbe && (
         <div
           data-tour="caixa-online"
