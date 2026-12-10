@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { useState } from "react";
 import { OFERTA_PROFETAS_MENORES as oferta, formatarPrecoProfetasMenores } from "@/lib/ibe/profetas-menores-oferta";
 import styles from "./matricula.module.css";
 
@@ -26,7 +27,8 @@ type Props = {
   status: string;
   ofertaAberta: boolean;
   acessoEnviado: boolean;
-  pagamento?: { urlPagamento?: string | null; expiraEm?: string | null };
+  pixDireto?: boolean;
+  pagamento?: { urlPagamento?: string | null; expiraEm?: string | null; tipoIntegracao?:string; pixInstitucional?:{tipo:string;chave:string;titular:string;banco:string}|null };
   forma: string;
   selecionarForma: (forma: typeof formasProfetas[number]["id"]) => void;
   preparar: () => void;
@@ -36,8 +38,11 @@ type Props = {
 };
 
 export function PagamentoProfetasMenores({
-  valorTotal, nome, status, ofertaAberta, acessoEnviado, pagamento, forma, selecionarForma, preparar, atualizar, aguardando, erro,
+  valorTotal, nome, status, ofertaAberta, acessoEnviado, pagamento, pixDireto, forma, selecionarForma, preparar, atualizar, aguardando, erro,
 }: Props) {
+  const [avisoCopia,setAvisoCopia]=useState("");
+  const manual=pixDireto||pagamento?.tipoIntegracao==="PIX_INSTITUCIONAL";
+  const pix=pagamento?.pixInstitucional;
   const expirada = status === "AGUARDANDO_PAGAMENTO" && pagamento?.expiraEm && Date.parse(pagamento.expiraEm) <= Date.now();
   const estado = expirada ? "EXPIRADO" : status;
   const novaCobranca = estado === "AGUARDANDO_ESCOLHA_PAGAMENTO" && ofertaAberta;
@@ -67,15 +72,15 @@ export function PagamentoProfetasMenores({
             {novaCobranca && (
               <>
                 <fieldset className={styles.paymentChoices} disabled={aguardando}>
-                  <legend>Escolha como pagar pelo Asaas</legend>
-                  {formasProfetas.map((opcao) => (
+                  <legend>{manual?"PIX direto para a instituição":"Escolha como pagar"}</legend>
+                  {formasProfetas.filter(opcao=>!manual||opcao.id==="PIX").map((opcao) => (
                     <label key={opcao.id}>
                       <input type="radio" name="forma-pagamento" value={opcao.id} checked={forma === opcao.id} onChange={() => selecionarForma(opcao.id)} />
                       <span><strong>{opcao.nome}</strong><small>{opcao.descricao}</small></span>
                     </label>
                   ))}
                 </fieldset>
-                <p>O acesso será liberado após a confirmação do pagamento pelo Asaas, sem aguardar a disponibilização do dinheiro no cartão.</p>
+                <p>{manual?"O pagamento será feito diretamente à instituição e o acesso será liberado após a conferência do crédito pelo financeiro.":"O acesso será liberado após a confirmação do pagamento pelo Asaas, sem aguardar a disponibilização do dinheiro no cartão."}</p>
                 <button className={styles.cta} type="button" onClick={preparar} disabled={aguardando}>Preparar pagamento <span aria-hidden="true">→</span></button>
               </>
             )}
@@ -85,9 +90,16 @@ export function PagamentoProfetasMenores({
                   ? acessoEnviado
                     ? "Enviamos por e-mail o link do Portal do Aluno e o contrato. Assine o contrato para acessar as aulas."
                     : "O pagamento foi confirmado. Estamos preparando o e-mail com o acesso e o contrato."
-                  : mensagens[estado] ?? "As inscrições da promoção especial de Natal foram encerradas."}</p>
+                  : manual && estado==="AGUARDANDO_PAGAMENTO" ? "Realize o PIX no seu aplicativo bancário e confira o titular antes de confirmar. O financeiro verificará o crédito." : manual && estado==="EXPIRADO" ? "O prazo desta instrução de pagamento terminou. Não pague novamente; se já pagou, procure a secretaria." : mensagens[estado] ?? "As inscrições da promoção especial de Natal foram encerradas."}</p>
               </div>
             )}
+            {manual && estado==="AGUARDANDO_PAGAMENTO" && pix?.chave && <section aria-label="Dados do PIX institucional">
+              <p><strong>Favorecido:</strong> {pix.titular}</p><p><strong>Banco:</strong> {pix.banco}</p>
+              <p><strong>Valor:</strong> {formatarPrecoProfetasMenores(Math.round(valorTotal*100))}</p>
+              <label>Chave PIX ({pix.tipo})<input readOnly value={pix.chave} style={{width:"100%",padding:12,border:"1px solid #ccc",borderRadius:8}} /></label>
+              <button type="button" className={styles.cta} onClick={async()=>{try{await navigator.clipboard.writeText(pix.chave);setAvisoCopia("Chave copiada.");}catch{setAvisoCopia("Selecione a chave acima para copiar.");}}}>Copiar chave PIX</button>
+              <p role="status">{avisoCopia}</p><p>Não pague se o nome do favorecido no banco estiver diferente. Guarde o comprovante e não pague duas vezes. A inscrição não é liberada pelo simples envio de comprovante.</p>
+            </section>}
             {sessao && <a className={styles.cta} href={sessao} rel="noreferrer">Abrir pagamento no Asaas <span aria-hidden="true">→</span></a>}
             {estado === "PAGO" && acessoEnviado && <a className={styles.cta} href="/login?portal=aluno">Acessar Portal do Aluno <span aria-hidden="true">→</span></a>}
             {!novaCobranca && <button className={styles.textButton} type="button" onClick={atualizar} disabled={aguardando}>Atualizar situação</button>}

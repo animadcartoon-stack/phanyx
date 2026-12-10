@@ -5,6 +5,8 @@ import { OFERTA_PROFETAS_MENORES as oferta, ofertaProfetasMenoresAberta } from "
 import { ErroInscricaoProfetasMenores, reservarVagaProfetasMenores } from "@/lib/ibe/profetas-menores-inscricao";
 
 import { origemHistoricaAutorizada, resolverCheckoutRecebimento } from "@/lib/financeiro/checkout-recebimento";
+import { destinoPix, TIPO_PIX_INSTITUCIONAL } from "@/lib/financeiro/pix-checkout-institucional";
+import { consultarHashCarteiraProducao } from "@/lib/financeiro/carteira-asaas-producao";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -663,6 +665,7 @@ export async function GET(
 
         select: {
           externalReference: true,
+          instituicaoId: true,
           origem: true,
           emailAcessoEnviadoEm: true,
           vencimentoEscolhido: true,
@@ -694,6 +697,7 @@ export async function GET(
               checkoutUrl: true,
               expiraEm: true,
               pagoEm: true,
+              pixTipoSnapshot: true, pixChaveSnapshot: true, pixTitularSnapshot: true, pixBancoSnapshot: true,
             },
           },
         },
@@ -709,6 +713,9 @@ export async function GET(
       );
     }
 
+    const padroes = preMatricula.origem === oferta.origem && preMatricula.instituicaoId && !preMatricula.pagamentos.length
+      ? await prisma.contaFinanceiraInstituicao.findMany({where:{instituicaoId:preMatricula.instituicaoId,padraoRecebimentos:true},take:2}) : [];
+    const pixDireto = padroes.length===1 && padroes[0].provedor==="MANUAL";
     const valorTotal = Number(
       preMatricula.valorTotal || 0
     );
@@ -737,6 +744,7 @@ export async function GET(
           curso: oferta.curso,
           ofertaAberta: ofertaProfetasMenoresAberta(),
           acessoEnviado: Boolean(preMatricula.emailAcessoEnviadoEm),
+          pixDireto,
         } : { email: preMatricula.email }),
 
         valorTotal,
@@ -788,9 +796,10 @@ export async function GET(
 
             pagoEm:
               pagamento.pagoEm,
+            ...(pagamento.tipoIntegracao===TIPO_PIX_INSTITUCIONAL && pagamento.status==="AGUARDANDO_PAGAMENTO" && pagamento.expiraEm && pagamento.expiraEm.getTime()>Date.now() ? {pixInstitucional:{tipo:pagamento.pixTipoSnapshot,chave:pagamento.pixChaveSnapshot,titular:pagamento.pixTitularSnapshot,banco:pagamento.pixBancoSnapshot}} : {}),
           })
         ),
-    });
+    },{headers:{"Cache-Control":"private, no-store"}});
   } catch (error: unknown) {
     console.error(
       "Erro ao consultar pagamentos da matrícula IBE:",
@@ -1043,9 +1052,33 @@ export async function POST(
       return NextResponse.json({ codigo: "MATRICULA_SEM_INSTITUICAO", error: "Solicite um novo link de matrícula à instituição." }, { status: 409 });
     }
     try {
-      const transicaoHistorica = origemHistoricaAutorizada(preMatricula.instituicaoId, preMatricula.origem, Number(process.env.IBE_INSTITUICAO_ID || 0));
+      let contaProfetasId: number | null = null;
+      if(pacoteProfetas){
+        if(process.env.VERCEL_ENV==="preview")return NextResponse.json({error:"Esta prévia não recebe pagamentos."},{status:403});
+        const padroes=await prisma.contaFinanceiraInstituicao.findMany({where:{instituicaoId:preMatricula.instituicaoId,padraoRecebimentos:true},take:2});
+        if(padroes.length!==1)return NextResponse.json({error:"A instituição precisa definir uma única conta padrão."},{status:409});
+        const conta=padroes[0];
+        contaProfetasId=conta.id;
+        if(conta.provedor==="MANUAL"){
+          if(parte1.forma!=="PIX")return NextResponse.json({error:"Esta instituição disponibiliza somente PIX direto no momento."},{status:400});
+          if(!destinoPix(conta,preMatricula.instituicaoId))return NextResponse.json({error:"A instituição ainda precisa configurar a chave PIX da conta padrão."},{status:409});
+          await reservarVagaProfetasMenores(preMatricula,{id:conta.id,updatedAt:conta.updatedAt});
+          return NextResponse.json({ok:true,modoPagamento:"UNICO",quantidadePartes:1});
+        }
+        // Novos pagamentos de Profetas Menores nunca podem usar a carteira comercial.
+        // Sem identidade confirmada e carteira independente, bloqueia a emissão.
+        if(conta.provedor!=="ASAAS" || !conta.identidadeCarteiraVerificada || !conta.conexaoVerificadaEm)throw Error("CONTA_INSTITUCIONAL_NAO_VERIFICADA");
+
+      }
+      const transicaoHistorica = !pacoteProfetas && origemHistoricaAutorizada(preMatricula.instituicaoId, preMatricula.origem, Number(process.env.IBE_INSTITUICAO_ID || 0));
       recebimento = await resolverCheckoutRecebimento(preMatricula.instituicaoId, ASAAS_API_KEY, ASAAS_API_URL, pacoteProfetas, transicaoHistorica);
-    } catch {
+      if(pacoteProfetas){
+        if(recebimento.id==null || recebimento.id!==contaProfetasId || recebimento.instituicaoId!==preMatricula.instituicaoId)throw Error("ROTA_INSTITUCIONAL_OBRIGATORIA");
+        const [carteiraComercial,carteiraEfetiva]=await Promise.all([consultarHashCarteiraProducao({base:ASAAS_API_URL,token:ASAAS_API_KEY}),consultarHashCarteiraProducao(recebimento)]);
+        if(carteiraComercial===carteiraEfetiva)throw Error("CARTEIRA_COMERCIAL_NAO_PERMITIDA");
+      }
+    } catch (erroRecebimento) {
+      if(erroRecebimento instanceof ErroInscricaoProfetasMenores)throw erroRecebimento;
       return NextResponse.json({ codigo: "CHECKOUT_REQUER_CONFIGURACAO", error: "A conta de recebimento da instituição precisa ser verificada ou migrada. Nenhuma cobrança foi criada." }, { status: 409 });
     }
     if (pacoteProfetas) {

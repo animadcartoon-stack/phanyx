@@ -32,6 +32,7 @@ function prepararTurmaProfetasMenores(disciplinas) {
   const { obterTurmaProfetasMenores } = carregar('lib/ibe/profetas-menores-inscricao.ts', {
     '@/lib/matriculas/preco-integral-curso': precoIntegral,
     '@/lib/prisma': { prisma },
+    '@/lib/financeiro/pix-checkout-institucional': carregar('lib/financeiro/pix-checkout-institucional.ts',{'./pix-institucional':carregar('lib/financeiro/pix-institucional.ts')}),
     './profetas-menores-oferta': regras(),
   }, { process: { env: { IBE_INSTITUICAO_ID: '1' } } });
   return (exigirAtiva) => obterTurmaProfetasMenores(prisma, exigirAtiva);
