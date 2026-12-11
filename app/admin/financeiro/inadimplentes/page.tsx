@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { textosRenegociacao } from "@/lib/financeiro/renegociacao-textos";
 
 
 type LancamentoAtrasado = {
@@ -720,6 +721,7 @@ useEffect(() => {
                   >
                     {abertoId === item.alunoId ? t("buttons.close") : t("buttons.openCharges")}
                   </button>
+                  <a className="block mt-2 underline text-blue-700 dark:text-blue-300" href={`/admin/financeiro/renegociacao?alunoId=${item.alunoId}`}>{textosRenegociacao(locale).title}</a>
                 </div>
               </div>
 
