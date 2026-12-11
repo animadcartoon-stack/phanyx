@@ -1,3 +1,4 @@
+import { conferirMoedaBoleto, conferirDividaBoleto, ErroMoedaCronograma } from "@/lib/financeiro/moeda-boletos";
 import { cotarDescontoPontualidade, diaFinanceiro, lerDescontoPontualidade, faixasDescontoPontualidade } from "@/lib/financeiro/desconto-pontualidade";
 import { randomUUID } from "crypto";
 import { NextRequest, NextResponse } from "next/server";
@@ -402,6 +403,7 @@ export async function POST(
       );
     }
 
+    const moedaContratada = conferirDividaBoleto(lancamento.moeda, lancamento.pagamentos);
     if (matriculaCancelada(lancamento.matricula)) {
       return NextResponse.json(
         { error: "Matrícula cancelada não pode gerar novos boletos.", codigo: "MATRICULA_CANCELADA" },
@@ -638,6 +640,7 @@ export async function POST(
           if (!atual) return null;
           return tx.cobrancaFinanceira.create({
             data: {
+              moeda: moedaContratada,
               instituicaoId,
 
               contaFinanceiraId:
@@ -743,6 +746,7 @@ export async function POST(
       );
     }
 
+    conferirMoedaBoleto(cobranca.moeda, moedaContratada);
     const identidadeAnterior = rotaRegistrada(cobranca.metadata);
     if (identidadeAnterior && identidadeAnterior !== conta.identidadeCarteiraVerificada) {
       return NextResponse.json({ codigo: "IDENTIDADE_FINANCEIRA_DIVERGENTE" }, { status: 409 });
@@ -853,6 +857,8 @@ export async function POST(
           !reservaPodeProsseguir(atual.statusBancario, reservaCriadaAgora, atual.updatedAt.getTime() === cobranca!.updatedAt.getTime()) || atual.statusOperacional === "CANCELADO" ||
           atual.lancamentoFinanceiro.updatedAt.getTime() !== lancamento.updatedAt.getTime() ||
           atual.lancamentoFinanceiro.status === "CANCELADO" || matriculaCancelada(atual.lancamentoFinanceiro.matricula)) return null;
+      conferirMoedaBoleto(atual.moeda, atual.lancamentoFinanceiro.moeda);
+      conferirMoedaBoleto(atual.moeda, moedaContratada);
       return tx.cobrancaFinanceira.update({ where: { id: atual.id }, data: {
         statusBancario: "EM_PROCESSAMENTO", erroIntegracao: null, valorCobrado: saldo, vencimento: lancamento.vencimento,
       } });
@@ -1318,6 +1324,7 @@ export async function POST(
       }
     );
   } catch (error) {
+    if (error instanceof ErroMoedaCronograma) return NextResponse.json({ codigo: error.codigo, error: error.message }, { status: 409 });
     console.error(
       "Erro ao gerar boleto financeiro:",
       error
