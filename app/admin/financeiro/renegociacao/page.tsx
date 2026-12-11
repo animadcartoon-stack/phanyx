@@ -4,6 +4,7 @@ import { useLocale } from 'next-intl';
 import { simularRenegociacao } from '@/lib/financeiro/renegociacao-previa';
 import { textosRenegociacao } from '@/lib/financeiro/renegociacao-textos';
 import { textosProposta } from '@/lib/financeiro/renegociacao-proposta-textos';
+import HistoricoRenegociacao from '@/components/admin/HistoricoRenegociacao';
 type Debito = {id:number;versao:string;descricao:string|null;vencimento:string|null;moeda:string|null;saldo:string|null;motivo:string|null};
 type Resultado = {aluno:{id:number;nome:string};debitos:Debito[]};
 export default function RenegociacaoPage(){
@@ -61,5 +62,6 @@ export default function RenegociacaoPage(){
     </section>}
     {registro&&<p role="status" className={painel}>{tp.saved} #{registro.id} · {t.student}: {registro.alunoId}</p>}
     {erroRegistro&&<p role="alert" className={painel}>{tp.errors[erroRegistro]||tp.errors.ERROR}</p>}
+    {dados&&<HistoricoRenegociacao key={dados.aluno.id} alunoId={dados.aluno.id} revisao={registro?.alunoId===dados.aluno.id?registro.id:''}/>}
   </main>;
 }
