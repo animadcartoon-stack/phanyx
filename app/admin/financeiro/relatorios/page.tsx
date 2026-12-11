@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import jsPDF from "jspdf";
+import { origemSubstituida, valorConsideradoRelatorio, textosRelatorioRenegociacao } from "@/lib/financeiro/renegociacao-relatorio";
 import {
   BarChart,
   Bar,
@@ -21,6 +22,7 @@ import {
 
 type Lancamento = {
   id: number;
+  renegociacaoVinculo?: { papel: string; acordo?: { estado: string } | null } | null;
   tipo: string;
   descricao?: string | null;
   valorOriginal: number;
@@ -462,6 +464,7 @@ useEffect(() => {
 
   function exportarCsv() {
     const query = new URLSearchParams();
+    query.set("locale", locale);
     if (inicio) query.set("inicio", inicio);
     if (fim) query.set("fim", fim);
 
@@ -473,6 +476,7 @@ useEffect(() => {
 
   function exportarExcel() {
     const query = new URLSearchParams();
+    query.set("locale", locale);
     if (inicio) query.set("inicio", inicio);
     if (fim) query.set("fim", fim);
 
@@ -683,9 +687,10 @@ doc.text(`${t("pdf.address")}: ${config?.endereco || "-"}`, 34, 42);
     for (const item of lancamentosParaPdf) {
       const aluno = item.aluno?.nome || "-";
       const tipo = tipoLabel(item.tipo, t);
-      const descricao = item.descricao || "-";
+      const rotulos = textosRelatorioRenegociacao(locale);
+      const descricao = origemSubstituida(item) ? `${item.descricao || "-"} — ${rotulos.origem}; ${rotulos.historico}: ${formatarMoeda(Number(item.valorFinal ?? item.valorOriginal ?? 0), locale)}` : item.descricao || "-";
       const valor = formatarMoeda(
-        Number(item.valorFinal ?? item.valorOriginal ?? 0),
+        valorConsideradoRelatorio(item),
         locale
       );
       const pago = formatarMoeda(Number(item.valorPago || 0), locale);
@@ -838,7 +843,7 @@ doc.save(nomeArquivo);
 
       const linha = mapa.get(chave)!;
       linha.pago += Number(item.valorPago || 0);
-      linha.lancado += Number(item.valorFinal ?? item.valorOriginal ?? 0);
+      linha.lancado += valorConsideradoRelatorio(item);
     }
 
     return Array.from(mapa.values())
@@ -1132,13 +1137,15 @@ doc.save(nomeArquivo);
                       <div>
                         <p className="text-gray-500">{t("table.description")}</p>
                         <p className="font-medium">{item.descricao || "-"}</p>
+                        {origemSubstituida(item) && <p className="mt-1 text-xs font-medium text-amber-800 dark:text-amber-300">{textosRelatorioRenegociacao(locale).origem}</p>}
                       </div>
 
                       <div>
                         <p className="text-gray-500">{t("table.finalAmount")}</p>
+                        {origemSubstituida(item) && <p className="text-xs text-slate-600 dark:text-slate-300">{textosRelatorioRenegociacao(locale).historico}: {formatarMoeda(Number(item.valorFinal ?? item.valorOriginal ?? 0), locale)}</p>}
                         <p className="font-medium">
                           {formatarMoeda(
-                            Number(item.valorFinal ?? item.valorOriginal ?? 0),
+                            valorConsideradoRelatorio(item),
                             locale
                           )}
                         </p>

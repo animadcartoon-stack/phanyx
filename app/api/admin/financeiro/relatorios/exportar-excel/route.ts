@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import { origemSubstituida, valorConsideradoRelatorio, textosRelatorioRenegociacao } from "@/lib/financeiro/renegociacao-relatorio";
 import { prisma } from "@/lib/prisma";
 import { getUserFromToken } from "@/lib/server-auth";
 import * as XLSX from "xlsx";
@@ -15,6 +16,7 @@ export async function GET(req: NextRequest) {
 
     const inicio = searchParams.get("inicio");
     const fim = searchParams.get("fim");
+    const rotulos = textosRelatorioRenegociacao(searchParams.get("locale") || "pt-BR");
 
     const where: any = {
       instituicaoId: user.instituicaoId,
@@ -36,6 +38,7 @@ export async function GET(req: NextRequest) {
       where,
       include: {
         aluno: true,
+        renegociacaoVinculo: { select: { papel: true, acordo: { select: { estado: true } } } },
       },
       orderBy: {
         createdAt: "desc",
@@ -47,12 +50,14 @@ export async function GET(req: NextRequest) {
       Matrícula: l.aluno?.matricula || "",
       Tipo: l.tipo,
       Descrição: l.descricao || "",
-      Valor: Number(l.valorFinal ?? l.valorOriginal ?? 0),
+      Valor: valorConsideradoRelatorio(l),
       Pago: Number(l.valorPago ?? 0),
       Status: l.status,
       Vencimento: l.vencimento
         ? new Date(l.vencimento).toLocaleDateString("pt-BR")
         : "",
+      [rotulos.historico]: Number(l.valorFinal ?? l.valorOriginal ?? 0),
+      Renegociação: origemSubstituida(l) ? rotulos.origem : "",
     }));
 
     const worksheet = XLSX.utils.json_to_sheet(dados);
