@@ -112,6 +112,7 @@ A captura automática do navegador retornou imagens incorretas e não foi usada.
 - [ ] Repetir eventos e simular falha no envio. Conferir três itens na turma de verão, um aluno, uma matrícula, um lançamento, um caixa online fechado com uma entrada e contrato disponível na página de assinatura.
 - [ ] Validar o contrato institucional, o acesso do aluno às três disciplinas e a política do IBE para estornos e disputas. A reversão de caixa, o cancelamento contratual e a revogação de acesso seguem a conciliação da secretaria.
 - [ ] Publicar o link do curso no domínio do PHANYX após revisão e homologação. Conferir no celular os acessos pelo site do IBE.
+- [ ] Em ambiente isolado, preparar um Pix fictício, fechar a aba e usar “Recuperar link do Pix” em outra sessão. Conferir a URL no e-mail de teste, ausência de nova cobrança, resposta genérica para dados divergentes e bloqueio de reenvios simultâneos.
 
 Teste local com PostgreSQL descartável, Asaas simulado e caixa de e-mail de teste. Confirmados Pix, cartão sem parcelamento, rejeição de valor divergente, disputa pela última vaga, reentrega do webhook, recuperação de falha de e-mail, troca de senha, assinatura e acesso aos três módulos. A página e a confirmação foram verificadas em Chromium a 1.440 e 390 px. A turma de produção já tem as três disciplinas de 64 h/a, mas as datas acadêmicas de início e fim ainda precisam ser conferidas antes da divulgação.
 

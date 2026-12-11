@@ -293,3 +293,86 @@ test('a tarefa agendada exige autenticação antes de executar conciliação', a
   assert.equal(executadas, 1);
   assert.ok(JSON.parse(readFileSync('vercel.json')).crons.some((job) => job.path === '/api/internal/financeiro/profetas-menores/reconciliar'));
 });
+
+function prepararRecuperacaoPix({ candidatos = 1, preview = false, falharEnvio = false } = {}) {
+  const envios = [];
+  const consultas = [];
+  let reservado = false;
+  const referencia = 'IBE_MATRICULA_PROFETAS_MENORES_00000000-0000-4000-8000-000000000001';
+  const pagamento = { id: 'pix-teste', matriculaOnlineIbe: { email: 'aluno@example.invalid', externalReference: referencia } };
+  const { POST } = carregar('app/api/ibe/profetas-menores/recuperar-pix/route.ts', {
+    'next/server': { NextResponse: Response },
+    '@/lib/prisma': { prisma: {
+      matriculaOnlineIbePagamento: {
+        findMany: async (consulta) => {
+          consultas.push(consulta);
+          return Array.from({ length: candidatos }, () => pagamento);
+        },
+      },
+      $executeRaw: async () => {
+        if (reservado) return 0;
+        reservado = true;
+        return 1;
+      },
+    } },
+    '@/lib/email': { enviarEmailRecuperacaoPixProfetasMenores: async (dados) => {
+      envios.push(dados);
+      if (falharEnvio) throw new Error('Falha simulada');
+    } },
+    '@/lib/financeiro/pix-checkout-institucional': { TIPO_PIX_INSTITUCIONAL: 'PIX_INSTITUCIONAL' },
+    '@/lib/ibe/profetas-menores-oferta': regras(),
+    '@/lib/ibe/profetas-menores-inscricao': { validarCpfProfetasMenores: (cpf) => cpf === '12345678909' },
+  }, { process: { env: { IBE_INSTITUICAO_ID: '1', VERCEL_ENV: preview ? 'preview' : 'production' } }, console: { error() {} } });
+  const chamada = (dados = { email: ' Aluno@Example.Invalid ', cpf: '123.456.789-09' }) => POST(new Request(
+    'https://example.invalid/api/ibe/profetas-menores/recuperar-pix',
+    { method: 'POST', body: JSON.stringify(dados) },
+  ));
+  return { chamada, envios, consultas, referencia };
+}
+
+test('Pix perdido recupera o pedido vigente por e-mail com CPF e e-mail da mesma inscrição', async () => {
+  const { chamada, envios, consultas, referencia } = prepararRecuperacaoPix();
+  const resposta = await chamada();
+  assert.equal(resposta.status, 200);
+  assert.deepEqual(await resposta.json(), { ok: true });
+  const filtro = consultas[0].where;
+  assert.equal(filtro.matriculaOnlineIbe.cpf, '12345678909');
+  assert.equal(filtro.matriculaOnlineIbe.email, 'aluno@example.invalid');
+  assert.equal(filtro.matriculaOnlineIbe.instituicaoId, 1);
+  assert.equal(filtro.instituicaoRecebimentoId, 1);
+  assert.equal(filtro.tipoIntegracao, 'PIX_INSTITUCIONAL');
+  assert.equal(filtro.status, 'AGUARDANDO_PAGAMENTO');
+  assert.equal(filtro.matriculaOnlineIbe.status, 'AGUARDANDO_PAGAMENTO');
+  assert.ok(filtro.expiraEm.gt instanceof Date);
+  assert.equal(filtro.pixEndToEndId, null);
+  assert.equal(envios.length, 1);
+  assert.equal(envios[0].email, 'aluno@example.invalid');
+  assert.equal(envios[0].linkPagamento, 'https://www.phanyx.com.br/ibe/matricula/pagamento/' + referencia);
+});
+
+test('Pix sem pedido elegível ou com pedidos ambíguos tem a mesma resposta pública', async () => {
+  for (const candidatos of [0, 2]) {
+    const { chamada, envios } = prepararRecuperacaoPix({ candidatos });
+    const resposta = await chamada();
+    assert.equal(resposta.status, 200);
+    assert.deepEqual(await resposta.json(), { ok: true });
+    assert.equal(envios.length, 0);
+  }
+});
+
+test('Pix limita envios simultâneos do mesmo pedido e preserva a trava em falhas de SMTP', async () => {
+  const { chamada, envios } = prepararRecuperacaoPix({ falharEnvio: true });
+  const respostas = await Promise.all([chamada(), chamada(), chamada()]);
+  assert.ok(respostas.every((r) => r.status === 200));
+  assert.equal(envios.length, 1);
+});
+
+test('Pix recusa dados inválidos e não dispara e-mail no Preview', async () => {
+  const preview = prepararRecuperacaoPix({ preview: true });
+  assert.deepEqual(await (await preview.chamada()).json(), { ok: true });
+  assert.equal(preview.envios.length, 0);
+  assert.equal(preview.consultas.length, 0);
+  const producao = prepararRecuperacaoPix();
+  assert.equal((await producao.chamada({ email: 'aluno@example.invalid', cpf: '000.000.000-00' })).status, 400);
+  assert.equal(producao.consultas.length, 0);
+});

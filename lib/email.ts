@@ -1319,3 +1319,20 @@ export async function enviarEmailMatriculaProfetasMenores(dados: {
     ].join("\n\n"),
   });
 }
+
+export async function enviarEmailRecuperacaoPixProfetasMenores(dados: {
+  instituicaoId: number;
+  email: string;
+  linkPagamento: string;
+}) {
+  await enviarEmailInstitucionalComFallback(dados.instituicaoId, {
+    to: dados.email,
+    subject: "IBE | Retome o Pix de Profetas Menores",
+    text: [
+      "Você solicitou o link do Pix já preparado para sua inscrição no Curso de Verão Online — Profetas Menores.",
+      `Abra a página do pedido para consultar a validade e os dados do Pix: ${dados.linkPagamento}`,
+      "Se você já pagou, aguarde a conferência do IBE. Se o prazo terminou, consulte a secretaria antes de pagar.",
+      "Instituto Batista de Educação",
+    ].join("\n\n"),
+  });
+}

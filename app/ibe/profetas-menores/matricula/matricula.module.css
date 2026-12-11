@@ -164,3 +164,10 @@
 .paymentChoices input { accent-color: var(--wine); }
 .paymentChoices small { color: #535363; }
 .textButton { display: inline-block; margin: 14px 16px 0 0; color: var(--wine); font-size: 0.85rem; font-weight: 750; text-decoration: underline; text-underline-offset: 3px; }
+
+.recuperarPix {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid #e8e0d7;
+  scroll-margin-top: 24px;
+}

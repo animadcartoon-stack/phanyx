@@ -5,7 +5,7 @@ import {
 } from "@/lib/ibe/profetas-menores-oferta";
 import { obterTurmaProfetasMenores } from "@/lib/ibe/profetas-menores-inscricao";
 import { chaveCotacaoPrecoIntegral } from "@/lib/matriculas/preco-integral-curso";
-import { FormularioMatricula } from "./formulario";
+import { FormularioMatricula, FormularioRecuperacaoPix } from "./formulario";
 import styles from "./matricula.module.css";
 
 export const dynamic = "force-dynamic";
@@ -63,6 +63,7 @@ export default async function MatriculaProfetasMenores() {
             {aberta ? turma
               ? <FormularioMatricula precoCotacao={chaveCotacaoPrecoIntegral(cotacao)} />
               : <p>As inscrições estão temporariamente indisponíveis.</p> : <><h3>Inscrições encerradas</h3><p>A promoção de Natal terminou em {oferta.inscricoesAte}.</p></>}
+            {aberta && <FormularioRecuperacaoPix />}
           </div>
         </aside>
 
