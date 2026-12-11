@@ -1,4 +1,5 @@
 "use client";
+import PreferenciaMoedaOferta from "@/components/admin/PreferenciaMoedaOferta";
 
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import withAuth from "@/components/auth/withAuth";
@@ -1835,6 +1836,8 @@ function AdminPolosPage() {
       <div className="phanyx-polos-aviso rounded-2xl border p-4 text-sm font-semibold">
         {t("header.notice")}
       </div>
+
+      <PreferenciaMoedaOferta tipo="polo" locale={locale} />
 
       <form
         onSubmit={criarPolo}
