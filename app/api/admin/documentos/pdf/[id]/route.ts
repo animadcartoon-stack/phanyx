@@ -1,3 +1,5 @@
+import { idiomaTemplateDocumento, fusoTemplateDocumento } from "@/lib/documentos/idioma-template";
+import camposInterativos from "@/messages/document-interactive-fields.json";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getUserFromToken } from "@/lib/server-auth";
@@ -633,6 +635,8 @@ export async function GET(
      * Assim, corrigir o template corrige também o PDF de um
      * documento já existente (ex.: /pdf/252), sem criar outro.
      */
+    const localeEmissao = idiomaTemplateDocumento(dadosPreenchimentoDocumento.__phanyxIdiomaEmissao);
+    const fusoEmissao = fusoTemplateDocumento(dadosPreenchimentoDocumento.__phanyxFusoEmissao);
     const snapshotValores =
       obterSnapshotValoresDocumento(
         dadosPreenchimentoDocumento
@@ -827,6 +831,14 @@ export async function GET(
 
     const renderizacao =
       montarRenderizacaoDocumento({
+        locale: localeEmissao,
+        rotulosCampos: {
+          assinaturas: camposInterativos[localeEmissao].signatures,
+          titular: camposInterativos[localeEmissao].holder,
+          diretor: camposInterativos[localeEmissao].director,
+          secretaria: camposInterativos[localeEmissao].secretariat,
+          testemunhas: camposInterativos[localeEmissao].witnesses,
+        },
         conteudo:
           conteudoDocumento,
 
@@ -905,16 +917,14 @@ export async function GET(
           emitidoEm:
             new Date(
               doc.criadoEm
-            ).toLocaleString(
-              "pt-BR"
-            ),
+            ).toLocaleString(localeEmissao, { timeZone: fusoEmissao }),
 
           qrCodeDataUri,
         },
       });
 
     if (local) {
-      return NextResponse.json({html:montarHtmlNavegador(renderizacao,new URL(req.url).searchParams.get("locale") || "pt-BR")},{headers:{"Cache-Control":"private, no-store"}});
+      return NextResponse.json({html:montarHtmlNavegador(renderizacao, localeEmissao)},{headers:{"Cache-Control":"private, no-store"}});
     }
 
     browser =

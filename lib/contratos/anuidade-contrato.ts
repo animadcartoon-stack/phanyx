@@ -1,3 +1,5 @@
+import { getLegacyDocumentTagKey } from "@/lib/documentos/tags-documentos";
+import { moedaTemplateDocumento } from "@/lib/documentos/idioma-template";
 import { lerCotacaoPrecoIntegral } from "@/lib/matriculas/preco-integral-curso";
 import { descontoPontualidadeAposCredito, faixasDescontoPontualidade } from "@/lib/financeiro/desconto-pontualidade";
 import { vencimentoMensal } from "@/lib/matriculas/combos";
@@ -29,6 +31,7 @@ const tagsAntecipacaoLegadas = /{{\s*(?:antecipacaoAnuidade|vencimentoAntecipaca
 const tagsPontualidadeLegadas = /{{\s*(?:percentualPontualidade|descontoPontualidadeAnuidade|totalAnuidadePontual)\s*}}/;
 
 type MatriculaAnuidade = {
+  moeda?: unknown;
   dataInicioCurso?: Date | string | null;
   turmaPrincipal?: { dataFim?: Date | string | null } | null;
   primeiroVencimento?: Date | string | null;
@@ -66,7 +69,8 @@ export function montarDadosAnuidadeContrato(
   matricula: MatriculaAnuidade,
   locale = "pt-BR",
 ): { valores: Record<string, string>; pendencia: string | null } {
-  if (!tagsAnuidade.test(template)) return { valores: {}, pendencia: null };
+  const templateCanonico = template.replace(/{{\s*([A-Za-z0-9_]+)\s*}}/g, (_, tag: string) => `{{${getLegacyDocumentTagKey(tag)}}}`);
+  if (!tagsAnuidade.test(templateCanonico)) return { valores: {}, pendencia: null };
 
   const plano = registro(matricula.planoPagamentoContratado);
   const modalidades = registro(matricula.contratacaoModalidades);
@@ -80,13 +84,13 @@ export function montarDadosAnuidadeContrato(
       !Number.isSafeInteger(taxaSeparada) || taxaSeparada < 0 || taxaSeparada > taxa) {
     return erroAnuidade("Confira o valor da taxa de matrícula registrado.");
   }
-  if (taxaSeparada > 0 && tagsAntecipacaoLegadas.test(template)) {
+  if (taxaSeparada > 0 && tagsAntecipacaoLegadas.test(templateCanonico)) {
     return erroAnuidade("A matrícula tem taxa separada. No modelo do contrato, substitua a cláusula de antecipação pela variável {{textoMatriculaAnuidade}}.");
   }
 
   const inicio = dataCivil(matricula.dataInicioCurso);
   const fim = dataCivil(matricula.turmaPrincipal?.dataFim);
-  if (!inicio && tagInicioAnuidade.test(template)) {
+  if (!inicio && tagInicioAnuidade.test(templateCanonico)) {
     return erroAnuidade("Preencha a Data de início do curso. O modelo de contrato usa essa data como início do atendimento.");
   }
   if (inicio && fim && fim < inicio) {
@@ -164,7 +168,7 @@ export function montarDadosAnuidadeContrato(
   }
 
   const faixas = faixasDescontoPontualidade(matricula.descontoPontualidade);
-  if (faixas.antecipado && tagsPontualidadeLegadas.test(template)) {
+  if (faixas.antecipado && tagsPontualidadeLegadas.test(templateCanonico)) {
     return erroAnuidade("A matrícula tem desconto por antecedência. No modelo do contrato, use {{textoPontualidadeAnuidade}} para descrever as condições de pontualidade registradas.");
   }
   const percentualPontualidade = faixas.vencimento?.percentual ?? 0;
@@ -173,7 +177,7 @@ export function montarDadosAnuidadeContrato(
       antecipacaoCombo && indice === 0 ? antecipacao / 100 : 0) * 100), 0);
   const descontoPontualidade = descontoPara(percentualPontualidade);
   const total = parcelas.reduce((soma, parcela) => soma + parcela, taxa);
-  const moeda = new Intl.NumberFormat(locale, { style: "currency", currency: "BRL" });
+  const moeda = new Intl.NumberFormat(locale, { style: "currency", currency: moedaTemplateDocumento(matricula.moeda) });
   const percentual = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 2 });
   const data = new Intl.DateTimeFormat(locale, { dateStyle: "short", timeZone: "UTC" });
   const formatarData = (civil: string) => data.format(new Date(civil + "T12:00:00.000Z"));

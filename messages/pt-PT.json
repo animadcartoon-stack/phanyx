@@ -14101,6 +14101,8 @@
       },
       "entitySuffixes": {},
       "titleOverrides": {
+        "{{tipoDocumentoIdentidadeAluno}}": "Tipo de documento de identificação do aluno",
+        "{{numeroDocumentoIdentidadeAluno}}": "Número do documento de identificação do aluno",
         "{{nomeAluno}}": "Nome do aluno",
         "{{numeroMatricula}}": "Número de matrícula",
         "{{matriculaAluno}}": "Matrícula do aluno",

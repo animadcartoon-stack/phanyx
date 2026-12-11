@@ -14314,6 +14314,8 @@
         "aso": "del ASO"
       },
       "titleOverrides": {
+        "{{tipoDocumentoIdentidadeAluno}}": "Tipo de documento de identidad del estudiante",
+        "{{numeroDocumentoIdentidadeAluno}}": "Número del documento de identidad del estudiante",
         "{{nomeAluno}}": "Nombre del alumno",
         "{{numeroMatricula}}": "Número de matrícula",
         "{{matriculaAluno}}": "Matrícula del alumno",

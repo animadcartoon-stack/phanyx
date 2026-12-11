@@ -8,6 +8,10 @@
  */
 
 export const DOCUMENT_TAG_ALIASES = {
+  "numeroDocumentoIdentidadeAluno": "studentIdentityDocumentNumber",
+  "tipoDocumentoIdentidadeAluno": "studentIdentityDocumentType",
+  "textoMatriculaAnuidade": "annualEnrollmentTerms",
+  "textoPontualidadeAnuidade": "annualOnTimePaymentTerms",
   "etapaAtual": "currentCurriculumStage",
   "organizacaoCurricular": "curriculumOrganization",
   "anoCurricular": "curriculumYear",

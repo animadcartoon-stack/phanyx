@@ -46,6 +46,12 @@ const TAGS_AUTOMATICAS_DOCUMENTO = new Set([
 
   "nomeAluno",
   "cpfAluno",
+  "tipoDocumentoIdentidadeAluno",
+  "numeroDocumentoIdentidadeAluno",
+  "dataNascimentoAluno",
+  "nacionalidadeAluno",
+  "disciplinasPorSemestre",
+  "haTotalAprovada",
   "matriculaAluno",
   "numeroMatricula",
   "statusAluno",
@@ -90,7 +96,6 @@ const TAGS_AUTOMATICAS_DOCUMENTO = new Set([
   "codigoValidacao",
   "urlValidacao",
   "tituloDocumento",
-  "valorPorExtenso",
 
   // RH - dados cadastrais jÃ¡ resolvidos automaticamente
   "nomeFuncionario",
@@ -447,7 +452,7 @@ function montarCamposManuais(
     )
     .map((tag) => {
       const definicao =
-        DEFINICOES_CAMPOS_MANUAIS[tag];
+        DEFINICOES_CAMPOS_MANUAIS[getLegacyDocumentTagKey(tag)];
 
       return {
         tag,

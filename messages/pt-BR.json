@@ -14100,6 +14100,8 @@
       },
       "entitySuffixes": {},
       "titleOverrides": {
+        "{{tipoDocumentoIdentidadeAluno}}": "Tipo do documento de identidade do aluno",
+        "{{numeroDocumentoIdentidadeAluno}}": "Número do documento de identidade do aluno",
         "{{numeroAutorizacaoCurso}}": "Número de autorização do curso",
         "{{dataPublicacaoAutorizacao}}": "Data de publicação da autorização",
         "{{diarioOficialAutorizacao}}": "Diário Oficial da autorização",

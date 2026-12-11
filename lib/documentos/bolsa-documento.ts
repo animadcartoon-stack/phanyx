@@ -1,6 +1,8 @@
+import { moedaTemplateDocumento } from "@/lib/documentos/idioma-template";
 import { descontoPontualidadeEmReais, faixasDescontoPontualidade } from "@/lib/financeiro/desconto-pontualidade";
 
 type MatriculaBolsaDocumentoInput = {
+  moeda?: unknown;
   valorMensalidade?: unknown;
   bolsaPercentual?: unknown;
   descontoPontualidade?: unknown;
@@ -53,7 +55,8 @@ function arredondarMoeda(
 
 function formatarMoedaDocumento(
   valor: number,
-  locale: LocaleDocumento
+  locale: LocaleDocumento,
+  moeda: string
 ) {
   return Number(
     valor || 0
@@ -61,7 +64,7 @@ function formatarMoedaDocumento(
     locale,
     {
       style: "currency",
-      currency: "BRL",
+      currency: moeda,
     }
   );
 }
@@ -391,6 +394,8 @@ export function montarDadosBolsaDocumento(
       localeRecebido
     );
 
+  const moeda = moedaTemplateDocumento(matricula?.moeda);
+
   const percentual =
     Math.min(
       100,
@@ -490,7 +495,7 @@ export function montarDadosBolsaDocumento(
     possuiValorMensalidade
       ? formatarMoedaDocumento(
           valorMensalidadeOriginal,
-          locale
+          locale, moeda
         )
       : "";
 
@@ -498,7 +503,7 @@ export function montarDadosBolsaDocumento(
     possuiValorMensalidade
       ? formatarMoedaDocumento(
           valorDescontoBolsa,
-          locale
+          locale, moeda
         )
       : "";
 
@@ -506,7 +511,7 @@ export function montarDadosBolsaDocumento(
     possuiValorMensalidade
       ? formatarMoedaDocumento(
           valorMensalidadeComBolsa,
-          locale
+          locale, moeda
         )
       : "";
 
@@ -514,7 +519,7 @@ export function montarDadosBolsaDocumento(
     possuiPlanoFinanceiroCompleto
       ? formatarMoedaDocumento(
           valorTotalMensalidadesOriginal,
-          locale
+          locale, moeda
         )
       : "";
 
@@ -522,7 +527,7 @@ export function montarDadosBolsaDocumento(
     possuiPlanoFinanceiroCompleto
       ? formatarMoedaDocumento(
           valorTotalBeneficioBolsa,
-          locale
+          locale, moeda
         )
       : "";
 
@@ -530,7 +535,7 @@ export function montarDadosBolsaDocumento(
     possuiPlanoFinanceiroCompleto
       ? formatarMoedaDocumento(
           valorTotalMensalidadesComBolsa,
-          locale
+          locale, moeda
         )
       : "";
 
@@ -557,7 +562,7 @@ export function montarDadosBolsaDocumento(
   const regraPrincipal = antecipado ?? ateVencimento;
   const valorComDesconto = (percentual: number) => {
     const desconto = descontoPontualidadeEmReais(valorMensalidadeComBolsa, percentual);
-    return desconto > 0 ? formatarMoedaDocumento(valorMensalidadeComBolsa - desconto, locale) : "";
+    return desconto > 0 ? formatarMoedaDocumento(valorMensalidadeComBolsa - desconto, locale, moeda) : "";
   };
   const percentualPontualidade = regraPrincipal ? formatarPercentualDocumento(regraPrincipal.percentual, locale) : "";
   const valorPontualidade = regraPrincipal ? valorComDesconto(regraPrincipal.percentual) : "";

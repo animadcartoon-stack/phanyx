@@ -1,3 +1,4 @@
+import { idiomaTemplateDocumento, textosTemplateDocumento } from "@/lib/documentos/idioma-template";
 import { renderizarPreviaCamposDocumento } from "@/lib/documentos/campos-interativos";
 import { CSS_LISTAS_PHANYX } from "@/lib/documentos/estilos-listas-editor";
 import { normalizarModeloPapelTimbrado, visualPapelTimbrado } from "@/lib/documentos/modelos-papel-timbrado";
@@ -61,6 +62,7 @@ export type DadosValidacaoDocumento = {
 
 export type OpcoesRenderizacaoDocumento = {
   conteudo: string;
+  locale?: string;
   rotulosCampos?: Parameters<typeof renderizarPreviaCamposDocumento>[1];
 
   formatoImpressao:
@@ -1220,11 +1222,13 @@ function montarValidacao({
   validacao,
   mostrarValidacao,
   compacta,
+  rotulos,
 }: {
   validacao?:
   DadosValidacaoDocumento | null;
   mostrarValidacao: boolean;
   compacta: boolean;
+  rotulos: ReturnType<typeof textosTemplateDocumento>;
 }) {
   if (
     !mostrarValidacao ||
@@ -1244,25 +1248,25 @@ function montarValidacao({
         class="phanyx-validacao-texto"
       >
         <strong>
-          VALIDAÇÃO DO DOCUMENTO
+          ${rotulos.validacao}
         </strong>
 
         <span>
-          Código:
+          ${rotulos.codigo}
           ${escaparHtml(
       validacao.codigo
     )}
         </span>
 
         <span>
-          Emitido em:
+          ${rotulos.emitido}
           ${escaparHtml(
       validacao.emitidoEm
     )}
         </span>
 
         <span>
-          Documento gerado pelo PHANYX
+          ${rotulos.gerado}
         </span>
       </div>
 
@@ -1274,7 +1278,7 @@ function montarValidacao({
         validacao
           .qrCodeDataUri
       )}"
-              alt="QR Code de validação"
+              alt="${rotulos.qr}"
             />
           `
       : ""
@@ -1361,6 +1365,7 @@ function montarViaCompacta({
   validacao,
   mostrarValidacao,
   rotuloVia,
+  rotulos,
 }: {
   conteudo: string;
   instituicao:
@@ -1369,6 +1374,7 @@ function montarViaCompacta({
   DadosValidacaoDocumento | null;
   mostrarValidacao: boolean;
   rotuloVia: string;
+  rotulos: ReturnType<typeof textosTemplateDocumento>;
 }) {
   return `
     <section
@@ -1398,6 +1404,7 @@ function montarViaCompacta({
     validacao,
     mostrarValidacao,
     compacta: true,
+    rotulos,
   })}
     </section>
   `;
@@ -1418,7 +1425,7 @@ function montarHeaderTemplate(instituicao: DadosInstituicaoDocumento) {
     </div>`;
 }
 
-function montarFooterTemplate(instituicao: DadosInstituicaoDocumento) {
+function montarFooterTemplate(instituicao: DadosInstituicaoDocumento, rotulos: ReturnType<typeof textosTemplateDocumento>) {
   const visual = visualPapelTimbrado(instituicao.estiloPapelTimbrado);
   if (instituicao.usarPapelTimbrado && visual.modelo === "PAPEL_PROPRIO") return "<div></div>";
   const identidade = [instituicao.nome, instituicao.cnpj ? "CNPJ: " + instituicao.cnpj : ""].filter(Boolean).join(" \u2022 ");
@@ -1429,11 +1436,11 @@ function montarFooterTemplate(instituicao: DadosInstituicaoDocumento) {
       <div style="min-width:0;overflow-wrap:anywhere;${visual.academico ? "text-align:center;flex:1;" : ""}">
         <div>${escaparHtml(identidade)}</div>${contato ? `<div>${escaparHtml(contato)}</div>` : ""}${local ? `<div>${escaparHtml(local)}</div>` : ""}
       </div>
-      <span style="white-space:nowrap">P&aacute;gina <span class="pageNumber"></span> de <span class="totalPages"></span></span>
+      <span style="white-space:nowrap">${rotulos.pagina} <span class="pageNumber"></span> ${rotulos.de} <span class="totalPages"></span></span>
     </div>`;
 }
 
-function montarFooterPaginacaoSimples() {
+function montarFooterPaginacaoSimples(rotulos: ReturnType<typeof textosTemplateDocumento>) {
   return `
     <div
       style="
@@ -1453,9 +1460,9 @@ function montarFooterPaginacaoSimples() {
       "
     >
       <span>
-        Página
+        ${rotulos.pagina}
         <span class="pageNumber"></span>
-        de
+        ${rotulos.de}
         <span class="totalPages"></span>
       </span>
     </div>
@@ -2671,6 +2678,8 @@ export function montarRenderizacaoDocumento(
   opcoes:
     OpcoesRenderizacaoDocumento
 ): ResultadoRenderizacaoDocumento {
+  const locale = idiomaTemplateDocumento(opcoes.locale);
+  const rotulos = textosTemplateDocumento(locale);
   const formatoImpressao =
     opcoes.formatoImpressao ===
       "DUAS_VIAS_A4"
@@ -2768,9 +2777,9 @@ export function montarRenderizacaoDocumento(
 
   const footerTemplate =
     layoutConteudoIntegral
-      ? montarFooterPaginacaoSimples()
+      ? montarFooterPaginacaoSimples(rotulos)
       : montarFooterTemplate(
-          opcoes.instituicao
+          opcoes.instituicao, rotulos
         );
 
   const papelA4 =
@@ -2794,8 +2803,8 @@ export function montarRenderizacaoDocumento(
         validacao:
           opcoes.validacao,
         mostrarValidacao,
-        rotuloVia:
-          "VIA DO INTERESSADO",
+        rotuloVia: rotulos.primeira,
+        rotulos,
       })}
 
           ${montarViaCompacta({
@@ -2805,8 +2814,8 @@ export function montarRenderizacaoDocumento(
         validacao:
           opcoes.validacao,
         mostrarValidacao,
-        rotuloVia:
-          "VIA DA INSTITUIÇÃO",
+        rotuloVia: rotulos.segunda,
+        rotulos,
       })}
 
           <div
@@ -2844,7 +2853,7 @@ export function montarRenderizacaoDocumento(
             </svg>
 
             <span>
-              LINHA DE CORTE
+              ${rotulos.corte}
             </span>
           </div>
         </main>
@@ -2867,6 +2876,7 @@ export function montarRenderizacaoDocumento(
           opcoes.validacao,
         mostrarValidacao,
         compacta: false,
+        rotulos,
       })}
         </main>
       `;
@@ -2906,7 +2916,7 @@ export function montarRenderizacaoDocumento(
   const html = `
     <!doctype html>
 
-    <html lang="pt-BR">
+    <html lang="${locale}">
       <head>
         <meta charset="utf-8" />
 

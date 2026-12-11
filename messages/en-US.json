@@ -14315,6 +14315,8 @@
         "aso": "ASO"
       },
       "titleOverrides": {
+        "{{tipoDocumentoIdentidadeAluno}}": "Student identity document type",
+        "{{numeroDocumentoIdentidadeAluno}}": "Student identity document number",
         "{{nomeAluno}}": "Student name",
         "{{numeroMatricula}}": "Enrollment number",
         "{{matriculaAluno}}": "Student enrollment",
