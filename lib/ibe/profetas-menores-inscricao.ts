@@ -135,7 +135,9 @@ export async function reservarVagaProfetasMenores(preMatricula: MatriculaOnlineI
       where: { ...reservas, AND: [{ OR: [{ cpf: preMatricula.cpf }, { email: preMatricula.email }] }] },
     });
     if (reservaExistente) {
-      throw new ErroInscricaoProfetasMenores("Já existe um pagamento em andamento para este cadastro. Retome pela página de pagamento que você abriu.");
+      throw new ErroInscricaoProfetasMenores(contaPix
+        ? "Já existe um pagamento em andamento para este cadastro. Se você perdeu o link do Pix, escolha Recuperar link do Pix."
+        : "Já existe um pagamento em andamento para este cadastro. Retome pela página de pagamento que você abriu.");
     }
 
     const ocupadas = await db.matricula.count({ where: {

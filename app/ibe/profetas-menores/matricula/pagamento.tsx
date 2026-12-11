@@ -82,6 +82,7 @@ export function PagamentoProfetasMenores({
                 </fieldset>
                 <p>{manual?"O pagamento será feito diretamente à instituição e o acesso será liberado após a conferência do crédito pelo financeiro.":"O acesso será liberado após a confirmação do pagamento pelo Asaas, sem aguardar a disponibilização do dinheiro no cartão."}</p>
                 <button className={styles.cta} type="button" onClick={preparar} disabled={aguardando}>Preparar pagamento <span aria-hidden="true">→</span></button>
+                <a className={styles.textButton} href={`${oferta.caminho}#recuperar-pix`}>Recuperar link do Pix</a>
               </>
             )}
             {!novaCobranca && (

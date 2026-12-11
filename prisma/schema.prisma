@@ -3665,9 +3665,16 @@ model MatriculaOnlineIbePagamento {
   pixEndToEndId String? @unique
   pixConfirmadoPorId Int?
   pixConfirmadoEm DateTime?
+  pixReenvio MatriculaOnlineIbePixReenvio?
   contaRecebimento ContaFinanceiraInstituicao? @relation("ContaRecebimentoOnline", fields: [contaRecebimentoId, instituicaoRecebimentoId], references: [id, instituicaoId], onDelete: Restrict, onUpdate: Restrict, map: "OnlinePagamento_conta_instituicao_fkey")
   origemRecebimento MatriculaOnlineIbe? @relation("OrigemRecebimentoOnline", fields: [matriculaOnlineIbeId, instituicaoRecebimentoId], references: [id, instituicaoId], onDelete: Cascade, onUpdate: Restrict, map: "OnlinePagamento_origem_instituicao_fkey")
   @@index([contaRecebimentoId, instituicaoRecebimentoId], map: "OnlinePagamento_conta_instituicao_idx")
+}
+
+model MatriculaOnlineIbePixReenvio {
+  pagamentoId String @id
+  solicitadoEm DateTime
+  pagamento MatriculaOnlineIbePagamento @relation(fields: [pagamentoId], references: [id], onDelete: Cascade)
 }
 
 model CreditoIA {
