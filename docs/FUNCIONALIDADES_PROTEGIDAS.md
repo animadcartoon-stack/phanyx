@@ -74,3 +74,6 @@ A transição dos checkouts existentes só usa a carteira histórica quando o fl
 ## Contas financeiras — identificação e ajuda (10/12/2026)
 
 Preservar ID e datas originais do cadastro, com hora até segundos e fuso institucional visível (UTC como alternativa); createdAt não é data de abertura bancária e updatedAt inclui alterações técnicas. A ajuda mantém a URL, cinco idiomas e zoom, com 30 passos e 24 recortes de campos vazios. Cadastro novo não aceita ativação sem o respectivo segredo. Não exibir credenciais nem alterar roteamento, ambiente ou conta padrão para produzir imagens. Evidências e limites em `contas-financeiras-ajuda-20261210.md`.
+
+## Removedor de Fundo público
+A página e o fluxo básico continuam públicos, sem login obrigatório, nas cinco rotas localizadas e com tema escuro fixo. Preservar a seleção por teclado, a rejeição de arquivos acima de 10 MB sem apagar uma edição válida, a tradução da varinha e a moldura de corte limitada à foto. PNG e WebP preservam transparência; JPG usa fundo branco. Esta validação não altera serviço de IA, créditos ou pagamentos.

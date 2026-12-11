@@ -148,3 +148,9 @@ Teste local com PostgreSQL descartável, Asaas simulado e caixa de e-mail de tes
 - [ ] Preview visual desktop/celular/temas; navegador remoto não acessou a prévia local.
 - [ ] Validação autenticada de conexão/webhook e recebimento real autorizado; não foi criada cobrança nem usado banco de produção nos testes.
 - [ ] Push/PR, CI, Preview e aprovação de merge. Conector GitHub recusou escrita com HTTP 403.
+
+## Removedor de Fundo público
+- [ ] Abrir sem login em pt-BR, pt-PT, en-US, es-ES e fr-FR. A página mantém tema escuro próprio, independente da preferência do portal interno.
+- [ ] Navegar até o envio com Tab, testar arquivo de imagem até 10 MB e recusar arquivo maior sem apagar a edição anterior.
+- [ ] Testar varinha mágica e modal de corte, com imagens pequenas e em tela estreita. Conferir que a moldura e o arquivo gerado não excedem os limites da imagem.
+- [ ] Com imagem fictícia, verificar PNG/WebP transparentes e JPG com fundo branco. Não consumir créditos nem testar checkout no ambiente público.
