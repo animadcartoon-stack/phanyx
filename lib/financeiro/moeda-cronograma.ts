@@ -5,7 +5,8 @@ export class ErroMoedaCronograma extends Error {
 }
 // O legado sem classificação permanece nulo. A operação internacional ainda não foi homologada.
 export function moedaCronograma(moeda: unknown): string | null {
-  if (moeda === null || moeda === 'BRL') return moeda;
+  if (moeda === null) return null;
+  if (moeda === 'BRL') return 'BRL';
   throw new ErroMoedaCronograma('MOEDA_NAO_HOMOLOGADA', 'Moeda do cronograma não homologada. Revise a contratação.');
 }
 export function conferirMoedaCronograma(moeda: unknown, outras: readonly unknown[]): string | null {
