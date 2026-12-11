@@ -1,3 +1,4 @@
+import { ErroMoedaContratacao, resolverMoedaMatriculaConvencional } from "@/lib/financeiro/moeda-contratacao";
 import { condicoesPontualidadeMatricula } from "@/lib/financeiro/desconto-pontualidade-servidor";
 import { criarContratoPendenteMatricula } from "@/lib/contratos/contrato-matricula";
 import { ErroContratoMatricula } from "@/lib/contratos/validacao-contrato";
@@ -245,8 +246,10 @@ export async function POST(req: Request) {
         inicio: inicioCurso.data,
       });
       const temMensalidades = Number(valorMensalidade) > 0 && Number(quantidadeParcelas) > 0 && Boolean(dataPrimeiroVencimento);
+      const moedaContratada = await resolverMoedaMatriculaConvencional(tx, user.instituicaoId, Number(cursoId), poloId);
       const matricula = await tx.matricula.create({
         data: {
+          moeda: moedaContratada,
           ...await condicoesPontualidadeMatricula(tx, user.instituicaoId),
           alunoId: Number(alunoId),
           cursoId: Number(cursoId),
@@ -298,6 +301,7 @@ export async function POST(req: Request) {
       if (Number(valorPagoMatricula) > 0) {
         await tx.lancamentoFinanceiro.create({
           data: {
+            moeda: moedaContratada,
             alunoId: Number(alunoId),
             matriculaId: matricula.id,
             instituicaoId: user.instituicaoId,
@@ -322,6 +326,7 @@ export async function POST(req: Request) {
           vencimento.setMonth(vencimento.getMonth() + i);
 
           lancamentos.push({
+            moeda: moedaContratada,
             alunoId: Number(alunoId),
             matriculaId: matricula.id,
             instituicaoId: user.instituicaoId,
@@ -350,6 +355,7 @@ export async function POST(req: Request) {
       matricula: resultado,
     });
   } catch (error: any) {
+    if (error instanceof ErroMoedaContratacao) return NextResponse.json({codigo:error.codigo,error:error.message},{status:409});
     const respostaSelecao = await respostaErroSelecao(error);
     if (respostaSelecao) return respostaSelecao;
     if (error instanceof ErroModalidades || error instanceof ErroContratoMatricula) return erroCombos(error);

@@ -1,0 +1,27 @@
+'use client';
+import { useEffect, useMemo, useState } from 'react';
+import { moedasConfiguraveis } from '@/lib/financeiro/preferencia-multimoeda';
+const textos = {
+ pt:['Preferência monetária','Selecionar registro','Herdar moeda','Moeda institucional','Salvar','Atualizar lista','Preferência salva.','Não foi possível carregar ou salvar.','Preparação: não converte valores nem autoriza cobranças internacionais. Não realize contratações em moeda estrangeira até a homologação.','Polo','Curso','Não definida','O curso herda do polo da matrícula ou da instituição.'],
+ en:['Currency preference','Select record','Inherit currency','Institution currency','Save','Refresh list','Preference saved.','Could not load or save.','Preparation: does not convert amounts or authorize international payments. Do not enroll in foreign currencies until approval.','Campus','Course','Not set','Course inherits from enrollment campus or institution.'],
+ es:['Preferencia monetaria','Seleccionar registro','Heredar moneda','Moneda institucional','Guardar','Actualizar lista','Preferencia guardada.','No se pudo cargar o guardar.','Preparación: no convierte importes ni autoriza cobros internacionales. No matricule en moneda extranjera hasta la homologación.','Sede','Curso','Sin definir','El curso hereda de la sede de matrícula o institución.'],
+ fr:['Préférence monétaire','Sélectionner','Hériter de la devise','Devise institutionnelle','Enregistrer','Actualiser','Préférence enregistrée.','Impossible de charger ou enregistrer.','Préparation : ne convertit pas les montants et n’autorise pas les paiements internationaux. Pas d’inscription en devise étrangère avant validation.','Campus','Cours','Non définie','Le cours hérite de la devise du campus ou de l’établissement.'],
+ de:['Währungseinstellung','Eintrag wählen','Währung übernehmen','Institutionswährung','Speichern','Liste aktualisieren','Einstellung gespeichert.','Laden oder Speichern fehlgeschlagen.','Vorbereitung: keine Umrechnung oder Freigabe internationaler Zahlungen. Keine Einschreibung in Fremdwährung vor Freigabe.','Standort','Kurs','Nicht festgelegt','Der Kurs übernimmt die Währung des Standorts oder der Institution.'],
+};
+type Item={id:number;nome:string;moeda:string|null};
+const url='/api/admin/configuracoes/moeda-oferta';
+export default function PreferenciaMoedaOferta({tipo,locale}:{tipo:'polo'|'curso';locale:string}) {
+ const t=textos[locale.split('-')[0] as keyof typeof textos]||textos.en;
+ const [itens,setItens]=useState<Item[]>([]),[id,setId]=useState(''),[escolha,setEscolha]=useState(''),[padrao,setPadrao]=useState<string|null>(null),[ocupado,setOcupado]=useState(false),[pronto,setPronto]=useState(false),[msg,setMsg]=useState<'ok'|'erro'|null>(null);
+ const nomes=useMemo(()=>new Intl.DisplayNames([locale],{type:'currency'}),[locale]);
+ async function carregar(){setOcupado(true);setPronto(false);setMsg(null);setId('');setEscolha('');try{const r=await fetch(url+'?tipo='+tipo,{cache:'no-store'});if(!r.ok)throw Error();const j=await r.json();setItens(j.itens);setPadrao(j.moedaInstitucional);setPronto(true);}catch{setMsg('erro');}finally{setOcupado(false);}}
+ useEffect(()=>{void carregar();},[tipo]);
+ const item=itens.find(i=>String(i.id)===id);
+ async function salvar(){if(!item)return;setOcupado(true);setMsg(null);try{const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tipo,id:item.id,moeda:escolha||null})});if(!r.ok)throw Error();const j=await r.json();setItens(prev=>prev.map(i=>i.id===item.id?{...i,moeda:j.moeda}:i));setEscolha(j.moeda||'');setMsg('ok');}catch{setMsg('erro');}finally{setOcupado(false);}}
+ const cls='w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-white';
+ return <details className="rounded-xl border border-slate-200 p-4 dark:border-slate-700"><summary className="cursor-pointer font-semibold">{t[0]} — {tipo==='polo'?t[9]:t[10]}</summary><div className="mt-3 space-y-3">
+ <p className="text-xs text-slate-500 dark:text-slate-400">{t[8]}</p><p className="text-sm">{t[3]}: <strong>{padrao||t[11]}</strong>{tipo==='curso'?' · '+t[12]:''}</p>
+ <label className="block text-sm">{t[1]}<select className={cls} value={id} disabled={!pronto||ocupado} onChange={e=>{setId(e.target.value);setEscolha(itens.find(i=>String(i.id)===e.target.value)?.moeda||'');setMsg(null);}}><option value="">{t[1]}</option>{itens.map(i=><option key={i.id} value={i.id}>{i.nome} · #{i.id} · {i.moeda||t[2]}</option>)}</select></label>
+ <label className="block text-sm">{t[0]}<select className={cls} disabled={!item||ocupado} value={escolha} onChange={e=>{setEscolha(e.target.value);setMsg(null);}}><option value="">{t[2]}</option>{escolha&&!moedasConfiguraveis.includes(escolha)&&<option value={escolha}>{escolha}</option>}{moedasConfiguraveis.map(c=><option key={c} value={c}>{c} — {nomes.of(c)||c}</option>)}</select></label>
+ <div className="flex flex-wrap gap-2"><button type="button" className="rounded-lg bg-blue-700 px-3 py-2 text-sm text-white disabled:opacity-50" disabled={!item||ocupado||escolha===(item.moeda||'')} onClick={salvar}>{t[4]}</button><button type="button" className="rounded-lg border px-3 py-2 text-sm disabled:opacity-50" disabled={ocupado} onClick={carregar}>{t[5]}</button></div>{msg&&<p role="status" className={'text-sm '+(msg==='erro'?'text-red-600':'text-emerald-600')}>{msg==='erro'?t[7]:t[6]}</p>}</div></details>;
+}

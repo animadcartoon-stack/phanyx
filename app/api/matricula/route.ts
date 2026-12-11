@@ -1,3 +1,4 @@
+import { ErroMoedaContratacao, resolverMoedaMatriculaConvencional } from "@/lib/financeiro/moeda-contratacao";
 import { dadosEdicaoMatricula, diferencasEdicao, registrarEdicaoMatricula } from "@/lib/matriculas/auditoria-edicao";
 import { possuiOptativasContratadas, verificarVagasOptativasParaRetorno, vinculoOptativaOcupante } from "@/lib/matriculas/optativas-avulsas-servidor";
 import { mensagensOptativas } from "@/lib/matriculas/optativas-avulsas";
@@ -2829,9 +2830,11 @@ export async function POST(request: Request) {
             });
           }
 
+          const moedaContratada = await resolverMoedaMatriculaConvencional(tx, user.instituicaoId, cursoIdFinal!, poloIdFinal);
           const matriculaCriada =
             await tx.matricula.create({
               data: {
+                moeda: moedaContratada,
                 ...(!body.realizadaPeloAluno ? await condicoesPontualidadeMatricula(tx, user.instituicaoId) : {}),
                 ...(snapshotPlano ? { planoPagamentoContratado: snapshotPlano as unknown as Prisma.InputJsonValue } : {}),
                 ...(snapshotPlano?.precoIncluiPontualidade ? { descontoPontualidade: Prisma.DbNull } : {}),
@@ -3054,6 +3057,7 @@ export async function POST(request: Request) {
           if (valorMatricula > 0) {
             await tx.lancamentoFinanceiro.create({
               data: {
+                moeda: moedaContratada,
                 tipo: "MATRICULA",
 
                 descricao:
@@ -3116,6 +3120,7 @@ export async function POST(request: Request) {
 
               await tx.lancamentoFinanceiro.create({
                 data: {
+                  moeda: moedaContratada,
                   tipo:
                     "MENSALIDADE",
 
@@ -3408,6 +3413,7 @@ return NextResponse.json({
       },
     });
   } catch (error: any) {
+    if (error instanceof ErroMoedaContratacao) return NextResponse.json({codigo:error.codigo,error:error.message},{status:409});
     if (error instanceof ErroContratoMatricula) {
       return NextResponse.json({ codigo: error.codigo, error: error.message }, { status: error.status });
     }
