@@ -1,3 +1,5 @@
+import { MOEDA_CHECKOUT_IBE } from "@/lib/financeiro/moeda-checkout-ibe";
+import { resolverMoedaMatriculaConvencional, ErroMoedaContratacao } from "@/lib/financeiro/moeda-contratacao";
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
@@ -46,9 +48,13 @@ export async function POST(req: Request) {
       throw new ErroInscricaoProfetasMenores("O valor da inscrição mudou. Recarregue a página e confira o preço atualizado.");
     }
 
+    // Antes de criar uma inscrição nova; não interfere em cobranças antigas.
+    try { await resolverMoedaMatriculaConvencional(prisma, turma.instituicaoId, turma.cursoId, turma.poloId); }
+    catch (erro) { if (erro instanceof ErroMoedaContratacao) return NextResponse.json({ error: erro.message, codigo: erro.codigo }, { status: 409 }); throw erro; }
     const externalReference = `${oferta.prefixoReferencia}${randomUUID()}`;
     await prisma.matriculaOnlineIbe.create({
       data: {
+        moeda: MOEDA_CHECKOUT_IBE,
         nome, email, whatsapp, cpf, externalReference,
         instituicaoId: turma.instituicaoId, origem: oferta.origem, descricao: oferta.curso,
         valorTotal: cotacao.totalCentavos / 100,

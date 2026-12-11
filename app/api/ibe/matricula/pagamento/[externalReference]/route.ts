@@ -1,3 +1,4 @@
+import { moedaCheckoutIbeCompativel } from "@/lib/financeiro/moeda-checkout-ibe";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { lerPrecoIntegralOnline } from "@/lib/matriculas/preco-integral-curso";
@@ -898,6 +899,7 @@ export async function POST(
       );
     }
 
+    if (!moedaCheckoutIbeCompativel(preMatricula.moeda)) return NextResponse.json({ error: "Moeda não homologada para este checkout.", codigo: "MOEDA_CHECKOUT_NAO_HOMOLOGADA" }, { status: 409 });
     pacoteProfetas = preMatricula.origem === oferta.origem;
     if (!pacoteProfetas) preMatriculaId = preMatricula.id;
 

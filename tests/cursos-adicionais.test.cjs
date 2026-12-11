@@ -21,6 +21,10 @@ function fixture(){
   disciplinas:[{disciplinaId:o.cursoId,dataInicio:null,dataFim:null,disciplina:{nome:o.nome,cargaHoraria:20,semestre:null},horarios:[{diaSemana:o.dia,horaInicio:'09:00',horaFim:'10:00'}]}]
  }));
  const db={
+ // Fixture multimoeda: consultas com escopo institucional.
+  curso:{findFirst:async({where,select})=>{assert.equal(where.instituicaoId,7);assert.equal(select.moeda,true);return turmas.some(t=>t.cursoId===where.id)?{moeda:null}:null;}},
+  polo:{findFirst:async({where,select})=>{assert.equal(where.instituicaoId,7);assert.equal(select.moedaPadrao,true);return where.id===1?{moedaPadrao:null}:null;}},
+  configuracaoInstituicao:{findUnique:async({where,select})=>{assert.equal(where.instituicaoId,7);assert.equal(select.moedaPadrao,true);return {moedaPadrao:"BRL"};}},
    configuracaoFinanceiraInstituicao: {
      findUnique: async ({ where }) => {
        assert.equal(where.instituicaoId, 7);
@@ -68,6 +72,9 @@ test('confirmação mantém o principal, mesmo se a turma adicional vier primeir
  await f.server.confirmarContratacaoModalidades(f.db,{id:1,nome:'Admin',instituicaoId:7},{...f.body,versao:p.versao,primeiroVencimento:'2027-03-05',status:'A_INICIAR',chave:'teste',pedidoHash:'teste'},new Request('http://localhost'));
  const data=f.writes.find(w=>w[0]==='matricula')[1];assert.equal(data.cursoId,25);assert.equal(data.turmaPrincipalId,50);assert.equal(data.organizacaoCurricular,'ANUAL');assert.equal(data.valorMensalidade,385.18);assert.equal(data.itens.create.length,2);assert.equal(data.contratacaoModalidades.cursoPrincipalId,25);
  assert.deepEqual(plain(data.descontoPontualidade), { percentual: 5, diasAntecedencia: 3 });
+ assert.equal(data.moeda,"BRL");
+ assert.equal(f.writes.find(w=>w[0]==="taxa")[1].moeda,"BRL");
+ assert.ok(f.writes.find(w=>w[0]==="mensalidades")[1].every(p=>p.moeda==="BRL"));
 });
 test('principal ausente, sem permissão ou adicional não marcado são recusados antes de gravar',async()=>{
  for(const alterar of [f=>{f.body.cursoPrincipalId=999},f=>{f.turmas[0].curso.permiteCursosAdicionais=false},f=>{f.turmas[1].curso.disponivelComoAdicional=false},f=>{f.body.turmaIds=[10]}]){
@@ -139,4 +146,11 @@ test('ofertas sem polo continuam elegiveis, mantem combo e nao liberam polos ina
   const previa = await f.server.prepararContratacaoModalidades(f.db,7,f.body);
   assert.equal(previa.calculo.mensalidadeCentavos,38518);
   assert.equal(previa.calculo.quantidadeModalidades,2);
+});
+
+test('moeda estrangeira na oferta impede confirmação e qualquer gravação',async()=>{
+ const f=fixture(),p=await f.server.prepararContratacaoModalidades(f.db,7,f.body);
+ f.db.configuracaoInstituicao.findUnique=async({where})=>{assert.equal(where.instituicaoId,7);return {moedaPadrao:'USD'};};
+ await assert.rejects(f.server.confirmarContratacaoModalidades(f.db,{id:1,nome:'Admin',instituicaoId:7},{...f.body,versao:p.versao,primeiroVencimento:'2027-03-05',status:'A_INICIAR',chave:'teste',pedidoHash:'teste'},new Request('http://localhost')),e=>e.codigo==='MOEDA_NAO_HOMOLOGADA');
+ assert.equal(f.writes.length,0);
 });

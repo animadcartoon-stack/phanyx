@@ -1,3 +1,4 @@
+import { MOEDA_CHECKOUT_IBE } from "@/lib/financeiro/moeda-checkout-ibe";
 import { randomUUID } from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
@@ -491,6 +492,7 @@ export async function POST(
     const preMatricula =
       await prisma.matriculaOnlineIbe.create({
         data: {
+          moeda: MOEDA_CHECKOUT_IBE,
           nome,
           email,
           whatsapp,

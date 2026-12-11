@@ -1,0 +1,11 @@
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),ts=require('typescript'),path=require('node:path');
+const root=path.resolve(__dirname,'../..'),mod={exports:{}};
+const out=ts.transpileModule(fs.readFileSync(path.join(root,'lib/financeiro/moeda-checkout-ibe.ts'),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022},reportDiagnostics:true});
+assert.equal((out.diagnostics||[]).filter(d=>d.category===ts.DiagnosticCategory.Error).length,0);
+new Function('exports','require','module',out.outputText)(mod.exports,require,mod);
+const m=mod.exports;
+test('checkout IBE explicitamente em BRL',()=>assert.equal(m.MOEDA_CHECKOUT_IBE,'BRL'));
+test('snapshot preservado em BRL',()=>assert.equal(m.moedaCheckoutIbeSnapshot('BRL'),'BRL'));
+test('pré-matrícula histórica sem classificação permanece null',()=>assert.equal(m.moedaCheckoutIbeSnapshot(null),null));
+test('moeda estrangeira ou desconhecida recusada',()=>{for(const c of ['USD','EUR','JPY','ZZZ','brl','',undefined,123])assert.throws(()=>m.moedaCheckoutIbeSnapshot(c),/MOEDA_CHECKOUT_NAO_HOMOLOGADA/);});
+test('guard aceita somente snapshot BRL ou null',()=>{assert.equal(m.moedaCheckoutIbeCompativel('BRL'),true);assert.equal(m.moedaCheckoutIbeCompativel(null),true);assert.equal(m.moedaCheckoutIbeCompativel('USD'),false);});

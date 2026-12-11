@@ -1,3 +1,4 @@
+import { moedaCheckoutIbeSnapshot } from "@/lib/financeiro/moeda-checkout-ibe";
 import { createHmac } from "node:crypto";
 import bcrypt from "bcryptjs";
 import type { MatriculaOnlineIbePagamento, Prisma } from "@prisma/client";
@@ -265,7 +266,9 @@ async function aplicarCobrancaProfetasMenores(
       throw new Error("Curso da matrícula diverge do preço registrado na inscrição.");
     }
     const plano = congelarPlanoContratado(planoPrecoIntegralAVista(cotacao), turma.cursoId, agora);
+    const moedaContratada = moedaCheckoutIbeSnapshot(inscricao.moeda);
     const matricula = await db.matricula.create({ data: {
+      moeda: moedaContratada,
       alunoId: aluno.id, instituicaoId, poloId, cursoId: turma.cursoId, turmaPrincipalId: turma.id,
       modalidade: turma.modalidade, periodoLetivo: turma.periodoLetivo, organizacaoCurricular: turma.organizacaoCurricular,
       etapaNumero: turma.etapaNumero ?? 1, semestre: turma.etapaNumero ?? 1,
@@ -283,6 +286,7 @@ async function aplicarCobrancaProfetasMenores(
 
     const valor = cotacao.totalCentavos / 100;
     const lancamento = await db.lancamentoFinanceiro.create({ data: {
+      moeda: moedaContratada,
       tipo: "MATRICULA", descricao: `Matrícula online IBE - ${oferta.curso}`,
       valorOriginal: (cotacao.valorIntegralCentavos + cotacao.taxaSeparadaCentavos) / 100, descontoValor: cotacao.descontoCentavos / 100,
       valorFinal: valor, valorPago: valor, vencimento: agora, pagoEm: agora, status: "PAGO",

@@ -1,3 +1,4 @@
+import { moedaCheckoutIbeSnapshot } from "@/lib/financeiro/moeda-checkout-ibe";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs";
@@ -1574,8 +1575,10 @@ if (resultadoBiblioteca.reconhecido) {
           });
         }
 
+        const moedaContratada = moedaCheckoutIbeSnapshot(preMatricula.moeda);
         const matriculaIbe = await prisma.matricula.create({
           data: {
+            moeda: moedaContratada,
             alunoId: alunoIbe.id,
             instituicaoId: instituicaoIdIbe,
             status: "ATIVA",
@@ -1638,6 +1641,7 @@ if (resultadoBiblioteca.reconhecido) {
 
         const lancamento = await prisma.lancamentoFinanceiro.create({
           data: {
+            moeda: moedaContratada,
             tipo: "MATRICULA",
             descricao: "Matrícula online IBE - Bacharel Livre em Teologia",
             valorOriginal: cotacaoIbe ? (cotacaoIbe.valorIntegralCentavos + cotacaoIbe.taxaSeparadaCentavos) / 100 : Number(preMatricula.valorTotal || 0),

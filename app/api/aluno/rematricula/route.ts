@@ -295,6 +295,7 @@ export async function GET() {
         select: {
           id: true,
           numeroMatricula: true,
+          moeda: true,
           status: true,
           semestre: true, etapaNumero: true, organizacaoCurricular: true,
           periodoLetivo: true,
@@ -1636,6 +1637,7 @@ export async function POST(
           ],
           select: {
             id: true,
+            moeda: true,
             cursoId: true,
             semestre: true, etapaNumero: true, organizacaoCurricular: true,
             poloId: true,
@@ -2883,6 +2885,8 @@ export async function POST(
             ? "Rematrícula enviada para análise da instituição."
             : "Rematrícula enviada com sucesso."
           : "Rascunho salvo com sucesso.",
+      // Solicitação acadêmica; a moeda vem do vínculo de origem, não do navegador.
+      moedaMatriculaOrigem: matriculaAtual.moeda,
       rematricula:
         rematriculaSalva,
     });
