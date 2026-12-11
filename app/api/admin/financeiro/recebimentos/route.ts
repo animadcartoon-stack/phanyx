@@ -2,6 +2,7 @@ import { decimalBRL, encargoBRL, moedaBaixaManual, totaisBaixaBRL, ErroMoedaCron
 import { cotarDescontoPontualidade, diaFinanceiro, lerDescontoPontualidade } from "@/lib/financeiro/desconto-pontualidade";
 import { calcularSaldoParcela, centavos } from "@/lib/financeiro/divergencias";
 import { NextRequest, NextResponse } from "next/server";
+import { conferirParcelaAcordo, papelFinanceiroAcordo } from "@/lib/financeiro/renegociacao-recebimentos";
 import { matriculaCancelada } from "@/lib/financeiro/matricula-cancelada";
 import { prisma } from "@/lib/prisma";
 import { getUserFromToken } from "@/lib/server-auth";
@@ -63,6 +64,7 @@ async function atualizarAtrasosEInadimplencia(instituicaoId: number) {
   await prisma.lancamentoFinanceiro.updateMany({
   where: {
     instituicaoId,
+    renegociacaoVinculo: { is: null },
 
     status: {
       in: ["PENDENTE", "PARCIAL"] as any,
@@ -102,6 +104,7 @@ async function atualizarAtrasosEInadimplencia(instituicaoId: number) {
   where: {
     instituicaoId,
     status: "ATRASADO",
+    renegociacaoVinculo: { is: null },
 
     /*
      * Não bloquear o aluno por um lançamento online que
@@ -219,6 +222,7 @@ if (!podeUsarFinanceiroCompleto(user.plano || "ESSENCIAL")) {
 },
       include: {
   polo: true,
+  renegociacaoVinculo: { select: { papel: true, acordo: { select: { estado: true } } } },
   matricula: { select: { descontoPontualidade: true } },
   aluno: {
           include: {
@@ -240,7 +244,7 @@ if (!podeUsarFinanceiroCompleto(user.plano || "ESSENCIAL")) {
     const normalizados = lancamentos.map((item) => {
       const { matricula, ...dados } = item;
       const temPontualidade = item.tipo === "MENSALIDADE" && lerDescontoPontualidade(matricula?.descontoPontualidade);
-      const valorFinal = temPontualidade ? calcularSaldoParcela(item).valorFinal : calcularValorFinal(
+      const valorFinal = item.renegociacaoVinculo ? item.valorFinal ?? item.valorOriginal : temPontualidade ? calcularSaldoParcela(item).valorFinal : calcularValorFinal(
         Number(item.valorOriginal || 0),
         item.descontoValor,
         item.jurosValor,
@@ -415,6 +419,7 @@ if (!podeUsarFinanceiroCompleto(user.plano || "ESSENCIAL")) {
       },
       include: {
   pagamentos: true,
+  renegociacaoVinculo: { select: { papel: true, acordo: { select: { estado: true } } } },
 
   aluno: true,
 
@@ -466,6 +471,19 @@ if (!podeUsarFinanceiroCompleto(user.plano || "ESSENCIAL")) {
       );
     }
 
+    const papelAcordo = papelFinanceiroAcordo(lancamento.renegociacaoVinculo);
+    const parcelaAcordo = papelAcordo === 'COBRANCA';
+    if (papelAcordo === 'ORIGEM' || papelAcordo === 'INVALIDO') {
+      return NextResponse.json({ error: "Lançamento vinculado a renegociação exige conferência.", codigo: "RENEGOCIACAO_VINCULO" }, { status: 409 });
+    }
+    if (parcelaAcordo) {
+      try {
+        conferirParcelaAcordo(lancamento);
+        if (!lancamento.matriculaId || !lancamento.matricula || matriculaCancelada(lancamento.matricula) || lancamento.matricula.status !== 'ATIVA' || lancamento.matricula.realizadaPeloAluno || [descontoInformado, jurosInformado, multaInformada].some(v => v !== null && v !== 0) || body.aplicarPontualidade === true) throw Error('RENEGOCIACAO_AJUSTE');
+      } catch {
+        return NextResponse.json({ error: "Confira o acordo: valores negociados não admitem novos ajustes automáticos ou manuais.", codigo: "RENEGOCIACAO_AJUSTE" }, { status: 409 });
+      }
+    }
     const moedaOperacao = moedaBaixaManual(lancamento.moeda, lancamento.pagamentos);
     if (moedaOperacao === "BRL") {
       decimalBRL(valorPago);
@@ -497,7 +515,7 @@ if (!podeUsarFinanceiroCompleto(user.plano || "ESSENCIAL")) {
       return NextResponse.json({ error: "O desconto por pontualidade mudou. Atualize os recebimentos antes de registrar a baixa." }, { status: 409 });
     }
 
-    const descontoValor = temPontualidade
+    const descontoValor = parcelaAcordo ? 0 : temPontualidade
       ? (centavos(lancamento.valorOriginal) + centavos(lancamento.jurosValor ?? 0) +
         centavos(lancamento.multaValor ?? 0) - centavos(valorBase)) / 100 +
         (descontoInformado ?? 0) + (pontualidade?.desconto ?? 0)
@@ -505,7 +523,7 @@ if (!podeUsarFinanceiroCompleto(user.plano || "ESSENCIAL")) {
         ? Math.max(lancamento.valorAntecipacaoAbatida, descontoInformado ?? Number(lancamento.descontoValor || 0))
         : descontoInformado ?? Number(lancamento.descontoValor || 0);
 
-    const jurosValor =
+    const jurosValor = parcelaAcordo ? 0 :
       jurosInformado !== null
         ? jurosInformado + (temPontualidade ? Number(lancamento.jurosValor || 0) : 0)
         : estaAtrasadoParaCalculo
@@ -517,7 +535,7 @@ if (!podeUsarFinanceiroCompleto(user.plano || "ESSENCIAL")) {
           ))
         : Number(lancamento.jurosValor || 0);
 
-    const multaValor =
+    const multaValor = parcelaAcordo ? 0 :
       multaInformada !== null
         ? multaInformada + (temPontualidade ? Number(lancamento.multaValor || 0) : 0)
         : estaAtrasadoParaCalculo
@@ -605,6 +623,7 @@ if (novoTotalPago >= valorFinal) {
   },
   select: {
     id: true,
+    moeda: true,
   },
 });
 
@@ -619,10 +638,19 @@ if (!caixaAberto) {
   );
 }
 
+    if (parcelaAcordo && caixaAberto.moeda !== 'BRL') {
+      return NextResponse.json({ error: "Recebimento de acordo exige caixa em BRL identificado.", codigo: "RENEGOCIACAO_CAIXA_MOEDA" }, { status: 409 });
+    }
     await prisma.$transaction(async (tx) => {
+      if (parcelaAcordo) {
+        await tx.$queryRaw`SELECT "id" FROM "Caixa" WHERE "id"=${caixaAberto.id} AND "instituicaoId"=${user.instituicaoId} FOR UPDATE`;
+        const caixaConfirmado = await tx.caixa.findFirst({where:{id:caixaAberto.id,instituicaoId:user.instituicaoId,status:'ABERTO',abertoPorId:user.id,origem:'MANUAL',moeda:'BRL'},select:{id:true}});
+        if (!caixaConfirmado) throw new Error('RENEGOCIACAO_CAIXA_MOEDA');
+      }
       const pagamentoCriado = await tx.pagamento.create({
   data: {
     valorPago,
+    ...(parcelaAcordo ? { moeda: "BRL" } : {}),
     formaPagamento: formaPagamento as any,
     observacao,
     instituicaoId: user.instituicaoId,
@@ -706,6 +734,7 @@ if (!caixaAberto) {
       `Recebimento ${lancamento.tipo} — ` +
       `${lancamento.aluno?.nome || "Aluno não identificado"}`,
     valor: valorPago,
+    ...(parcelaAcordo ? { moeda: "BRL" } : {}),
     formaPagamento: formaPagamento as any,
     alunoId: lancamento.alunoId,
     lancamentoId: lancamento.id,
@@ -791,6 +820,7 @@ await tx.caixa.update({
     return NextResponse.json(atualizado);
   } catch (e: any) {
     if (e instanceof ErroMoedaCronograma) return NextResponse.json({ error: e.message, codigo: e.codigo }, { status: 409 });
+    if (e?.message === "RENEGOCIACAO_CAIXA_MOEDA") return NextResponse.json({ error: "Caixa do acordo mudou. Confira a moeda e o estado do caixa.", codigo: "RENEGOCIACAO_CAIXA_MOEDA" }, { status: 409 });
     if (e?.message === "LANCAMENTO_ALTERADO") {
       return NextResponse.json({ error: "Este lançamento mudou. Atualize os recebimentos antes de registrar a baixa." }, { status: 409 });
     }

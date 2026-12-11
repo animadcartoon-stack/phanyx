@@ -1,5 +1,6 @@
 import { lerDescontoPontualidade } from "@/lib/financeiro/desconto-pontualidade";
 import { NextResponse } from "next/server";
+import { papelFinanceiroAcordo, statusParcelaAcordo } from "@/lib/financeiro/renegociacao-recebimentos";
 import { matriculaCancelada, filtroMatriculaNaoCancelada } from "@/lib/financeiro/matricula-cancelada";
 import { prisma } from "@/lib/prisma";
 import { getUserFromToken } from "@/lib/server-auth";
@@ -76,6 +77,7 @@ export async function POST() {
       },
       include: {
         pagamentos: true,
+        renegociacaoVinculo: { select: { papel: true, acordo: { select: { estado: true } } } },
         matricula: {
           select: { realizadaPeloAluno: true, status: true, canceladaEm: true, descontoPontualidade: true },
         },
@@ -90,6 +92,7 @@ export async function POST() {
     let totalParciais = 0;
     let totalAtrasados = 0;
     let totalPagos = 0;
+    let acordosParaConferencia = 0;
 
     const contadorMensalidadesAtrasadas: Record<number, number> = {};
 
@@ -105,6 +108,24 @@ export async function POST() {
         continue;
       }
 
+      const papelAcordo = papelFinanceiroAcordo(lancamento.renegociacaoVinculo);
+      if (papelAcordo !== 'NORMAL') {
+        if (papelAcordo !== 'COBRANCA' || !lancamento.vencimento) { acordosParaConferencia++; continue; }
+        let status: ReturnType<typeof statusParcelaAcordo>;
+        try { status = statusParcelaAcordo(lancamento, hoje > addDias(lancamento.vencimento, diasTolerancia)); }
+        catch { acordosParaConferencia++; continue; }
+        const atualizado = await prisma.lancamentoFinanceiro.updateMany({
+          where: { id: lancamento.id, instituicaoId: user.instituicaoId, updatedAt: lancamento.updatedAt, status: { not: 'CANCELADO' }, ...filtroMatriculaNaoCancelada() },
+          data: { status },
+        });
+        if (atualizado.count !== 1) { acordosParaConferencia++; continue; }
+        totalAtualizados++;
+        if (status === 'PENDENTE') totalPendentes++;
+        if (status === 'PARCIAL') totalParciais++;
+        if (status === 'ATRASADO') totalAtrasados++;
+        if (status === 'PAGO') totalPagos++;
+        continue;
+      }
       const valorOriginal = Number(lancamento.valorOriginal || 0);
 
       const totalPago = arredondar2(
@@ -266,6 +287,7 @@ export async function POST() {
         totalAtrasados,
         totalPagos,
         totalAlunosInadimplentes: idsInadimplentes.length,
+        acordosParaConferencia,
       },
     });
   } catch (e: any) {
