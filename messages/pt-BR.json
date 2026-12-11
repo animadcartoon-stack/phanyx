@@ -1054,13 +1054,18 @@
     }
   },
   "StudentGradebook": {
+    "indicator": {
+      "title": "Desempenho nas notas liberadas",
+      "description": "Cada avaliação liberada vale o mesmo no indicador, sem pesos. Não é a média oficial.",
+      "subject": "Desempenho: {value}"
+    },
     "common": {
       "notProvided": "Não informado"
     },
     "hero": {
       "eyebrow": "Boletim acadêmico",
-      "title": "Acompanhe suas notas, médias e desempenho por disciplina",
-      "description": "Visualize suas provas concluídas, sua média por disciplina e seu panorama acadêmico em um ambiente claro, organizado e profissional."
+      "title": "Acompanhe suas notas por disciplina",
+      "description": "Veja suas notas de provas e atividades e quais ainda não foram liberadas."
     },
     "actions": {
       "backToDashboard": "Voltar ao painel",
@@ -1073,8 +1078,8 @@
         "cardDescription": "Quantidade de disciplinas com notas registradas."
       },
       "exams": {
-        "title": "Provas registradas",
-        "cardDescription": "Total de provas vinculadas ao seu histórico atual."
+        "title": "Avaliações registradas",
+        "cardDescription": "Total de provas e atividades no boletim."
       },
       "overallAverage": {
         "title": "Média geral",
@@ -1091,7 +1096,7 @@
       "description": "Assim que você concluir provas, elas aparecerão aqui no seu boletim."
     },
     "subject": {
-      "examCount": "{count, plural, =0 {Nenhuma prova registrada} one {# prova registrada} other {# provas registradas}}",
+      "examCount": "{count, plural, =0 {Nenhuma avaliação registrada} one {# avaliação registrada} other {# avaliações registradas}}",
       "average": "Média: {value}"
     },
     "exam": {
@@ -17395,6 +17400,22 @@
       "photoUpdated": "Foto do perfil atualizada com sucesso.",
       "profileUpdated": "Perfil atualizado com sucesso."
     }
+  },
+  "AdminGradeReview": {
+    "title": "Conferência de notas",
+    "description": "Consulte as notas salvas por turma. O lançamento e as correções são feitos pelo professor autorizado, nas provas e atividades do Portal do Professor.",
+    "classLabel": "Turma",
+    "selectClass": "Selecione uma turma",
+    "loading": "Carregando notas…",
+    "forbidden": "Seu perfil não tem acesso a esta consulta.",
+    "error": "Não foi possível carregar as notas. Tente de novo.",
+    "empty": "Ainda não há avaliações para conferir nesta turma.",
+    "exam": "Prova",
+    "activity": "Atividade",
+    "released": "Liberada para o aluno",
+    "held": "Ainda não liberada",
+    "ungraded": "Sem nota registrada",
+    "score": "{score} de {max}"
   },
   "AdminGrades": {
     "header": {

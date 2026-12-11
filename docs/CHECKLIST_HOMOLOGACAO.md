@@ -159,3 +159,9 @@ Teste local com PostgreSQL descartável, Asaas simulado e caixa de e-mail de tes
 - [ ] Em ambiente isolado, secretaria e professor veem a turma fictícia da própria instituição; verifique data civil no Portal do Professor com o navegador num fuso a oeste de UTC.
 - [ ] Como aluno de teste, /aluno/dashboard abre Disciplinas da matrícula e /aluno/notas abre o Boletim autenticado. Valor de demonstração do navegador não pode aparecer. Confira também a chamada e o horário registrados.
 - [ ] Repita a leitura nos cinco idiomas, nos três temas e em tela estreita. Não tratar esta conferência como validação de todas as telas ou de escalas e regras de aprovação por país.
+
+## Notas nos três portais
+- [ ] Conferir a lista administrativa por turma, inclusive a distinção entre nota liberada e retida. A tela não grava; professor autorizado corrige na entrega real.
+- [ ] Em banco fictício, o professor salva 16/20 e o aluno vê 16/20. Uma tentativa acima de 20 deve falhar sem persistência; não exibir sucesso sem a resposta de gravação.
+- [ ] Com 8/10, 16/20 e uma prova retida, o boletim exibe indicador de 80%, sem revelar a nota retida. Zero registrado e ausência são distintos. Não tomar o indicador como média oficial.
+- [ ] Conferir traduções, temas e celular. Não recalcular histórico, aprovação ou emissão de certificados nesta revisão.

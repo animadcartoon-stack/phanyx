@@ -1054,13 +1054,18 @@
     }
   },
   "StudentGradebook": {
+    "indicator": {
+      "title": "Desempenho nas classificações publicadas",
+      "description": "Cada avaliação publicada tem o mesmo peso neste indicador. Não corresponde à média oficial.",
+      "subject": "Desempenho: {value}"
+    },
     "common": {
       "notProvided": "Não informado"
     },
     "hero": {
       "eyebrow": "Pauta académica",
-      "title": "Acompanhe as suas notas, médias e desempenho por disciplina",
-      "description": "Consulte as provas concluídas, a média por disciplina e o seu panorama académico num ambiente claro, organizado e profissional."
+      "title": "Acompanhe as classificações por disciplina",
+      "description": "Veja as classificações de provas e atividades e quais ainda não foram publicadas."
     },
     "actions": {
       "backToDashboard": "Voltar ao painel",
@@ -1073,8 +1078,8 @@
         "cardDescription": "Quantidade de disciplinas com notas registadas."
       },
       "exams": {
-        "title": "Provas registadas",
-        "cardDescription": "Total de provas associadas ao seu histórico atual."
+        "title": "Avaliações registadas",
+        "cardDescription": "Total de provas e atividades no boletim."
       },
       "overallAverage": {
         "title": "Média geral",
@@ -1091,7 +1096,7 @@
       "description": "Assim que concluir provas, estas aparecerão aqui na sua pauta."
     },
     "subject": {
-      "examCount": "{count, plural, =0 {Nenhuma prova registada} one {# prova registada} other {# provas registadas}}",
+      "examCount": "{count, plural, =0 {Nenhuma avaliação registada} one {# avaliação registada} other {# avaliações registadas}}",
       "average": "Média: {value}"
     },
     "exam": {
@@ -17411,6 +17416,22 @@
       "photoUpdated": "Fotografia do perfil atualizada com sucesso.",
       "profileUpdated": "Perfil atualizado com sucesso."
     }
+  },
+  "AdminGradeReview": {
+    "title": "Consulta de classificações",
+    "description": "Consulte as classificações registadas por turma. O professor autorizado regista e corrige as classificações nas provas e atividades do Portal do Professor.",
+    "classLabel": "Turma",
+    "selectClass": "Selecione uma turma",
+    "loading": "A carregar classificações…",
+    "forbidden": "O seu perfil não tem acesso a esta consulta.",
+    "error": "Não foi possível carregar as classificações. Volte a tentar.",
+    "empty": "Ainda não há avaliações para consultar nesta turma.",
+    "exam": "Prova",
+    "activity": "Atividade",
+    "released": "Disponível para o aluno",
+    "held": "Ainda indisponível",
+    "ungraded": "Sem classificação registada",
+    "score": "{score} em {max}"
   },
   "AdminGrades": {
     "header": {

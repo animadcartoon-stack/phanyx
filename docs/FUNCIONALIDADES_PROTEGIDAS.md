@@ -80,3 +80,7 @@ A página e o fluxo básico continuam públicos, sem login obrigatório, nas cin
 
 ## Navegação e datas acadêmicas nos portais
 Preservar os endereços antigos do Portal do Aluno como atalhos para Disciplinas e Boletim reais, dentro do portal autenticado. Não ler notas de demonstração ou fixar a identidade de um estudante no navegador. Datas de início e fim nas turmas docentes são dias do calendário e não devem recuar um dia ao mudar o fuso do navegador. Os rótulos mantêm o formato do idioma ativo; horários e instantes reais não são convertidos por essa regra.
+
+## Conferência administrativa e boletim
+A consulta de Notas no Administrativo é somente leitura por turma, com registros reais de provas/atividades na própria instituição. A correção da entrega é feita pelo professor autorizado, respeita a nota máxima e só confirma após resposta de persistência. O atalho legado não é via de lançamento.
+O boletim preserva os valores e máximos originais e o calendário de liberação. Seu indicador é descritivo e não representa média oficial, pesos, aprovação ou certificado. Notas retidas ou vazias não entram no cálculo; zero registrado entra. Não alterar resultados nem históricos para exibir o indicador.

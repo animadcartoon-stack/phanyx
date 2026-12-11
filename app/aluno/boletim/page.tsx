@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { percentualDaNota } from "@/lib/academico/boletim-indicador";
 
 type ProvaBoletim = {
   tentativaId: number;
@@ -20,7 +21,7 @@ type ProvaBoletim = {
 type DisciplinaBoletim = {
   disciplinaId: number;
   disciplinaNome: string;
-  media: number;
+  mediaPercentual: number | null;
   provas: ProvaBoletim[];
 };
 
@@ -30,32 +31,9 @@ type BoletimResponse = {
     userId: number;
   };
   totalDisciplinas: number;
+  indicadorGeral: { mediaPercentual: number | null };
   boletim: DisciplinaBoletim[];
 };
-
-function getMediaClass(media: number) {
-  if (media >= 7) {
-    return "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-200";
-  }
-
-  if (media >= 5) {
-    return "bg-amber-100 text-amber-700 dark:bg-amber-950/50 dark:text-amber-200";
-  }
-
-  return "bg-red-100 text-red-700 dark:bg-red-950/50 dark:text-red-200";
-}
-
-function getDesempenhoClass(nota: number) {
-  if (nota >= 7) {
-    return "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-200";
-  }
-
-  if (nota >= 5) {
-    return "bg-amber-100 text-amber-700 dark:bg-amber-950/50 dark:text-amber-200";
-  }
-
-  return "bg-red-100 text-red-700 dark:bg-red-950/50 dark:text-red-200";
-}
 
 export default function AlunoBoletimPage() {
   const locale = useLocale();
@@ -78,7 +56,7 @@ export default function AlunoBoletimPage() {
       const json = await res.json();
 
       if (!res.ok) {
-        throw new Error(json.error || t("errors.load"));
+        throw new Error(t("errors.load"));
       }
 
       setData(json);
@@ -95,22 +73,7 @@ export default function AlunoBoletimPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const mediaGeral = useMemo(() => {
-    if (!data || data.boletim.length === 0) return 0;
-
-    const disciplinasComNota = data.boletim.filter((item) =>
-      item.provas.some((prova) => prova.notaLiberada && prova.nota !== null)
-    );
-
-    if (disciplinasComNota.length === 0) return 0;
-
-    const soma = disciplinasComNota.reduce(
-      (acc, item) => acc + Number(item.media || 0),
-      0
-    );
-
-    return Number((soma / disciplinasComNota.length).toFixed(1));
-  }, [data]);
+  const mediaGeral = data?.indicadorGeral?.mediaPercentual ?? null;
 
   const totalProvas = useMemo(() => {
     if (!data) return 0;
@@ -134,15 +97,13 @@ export default function AlunoBoletimPage() {
   }
 
   function formatarNumero(valor: number | null | undefined) {
-    return new Intl.NumberFormat(locale, {
-      maximumFractionDigits: 2,
-    }).format(Number(valor ?? 0));
+    if (valor == null) return t("common.notProvided");
+    return new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(valor);
   }
 
-  function getDesempenhoLabel(nota: number) {
-    if (nota >= 7) return t("performance.good");
-    if (nota >= 5) return t("performance.attention");
-    return t("performance.low");
+  function formatarPercentual(valor: number | null) {
+    return valor == null ? t("common.notProvided") :
+      new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 2 }).format(valor / 100);
   }
 
   return (
@@ -195,13 +156,13 @@ export default function AlunoBoletimPage() {
 
               <div className="rounded-2xl border border-white/10 bg-white/10 p-5 backdrop-blur">
                 <p className="text-xs uppercase tracking-[0.18em] text-blue-200">
-                  {t("metrics.overallAverage.title")}
+                  {t("indicator.title")}
                 </p>
                 <p className="mt-2 text-2xl font-bold text-white">
-                  {loading ? "..." : formatarNumero(mediaGeral)}
+                  {loading ? "..." : formatarPercentual(mediaGeral)}
                 </p>
                 <p className="mt-2 text-sm text-blue-100">
-                  {t("metrics.overallAverage.heroDescription")}
+                  {t("indicator.description")}
                 </p>
               </div>
             </div>
@@ -249,13 +210,13 @@ export default function AlunoBoletimPage() {
 
               <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-900">
                 <p className="text-xs uppercase tracking-[0.18em] text-slate-500 dark:text-slate-300">
-                  {t("metrics.overallAverage.title")}
+                  {t("indicator.title")}
                 </p>
                 <p className="mt-2 text-2xl font-bold text-slate-900 dark:text-white">
-                  {formatarNumero(mediaGeral)}
+                  {formatarPercentual(mediaGeral)}
                 </p>
                 <p className="mt-2 text-sm text-slate-500 dark:text-slate-300">
-                  {t("metrics.overallAverage.cardDescription")}
+                  {t("indicator.description")}
                 </p>
               </div>
             </section>
@@ -290,13 +251,9 @@ export default function AlunoBoletimPage() {
                     </div>
 
                     <span
-                      className={`inline-flex rounded-full px-3 py-1 text-sm font-semibold ${getMediaClass(
-                        disciplina.media
-                      )}`}
+                      className="inline-flex rounded-full bg-slate-100 px-3 py-1 text-sm font-semibold text-slate-800 dark:bg-slate-800 dark:text-slate-100"
                     >
-                      {t("subject.average", {
-                        value: formatarNumero(disciplina.media),
-                      })}
+                      {t("indicator.subject", { value: formatarPercentual(disciplina.mediaPercentual) })}
                     </span>
                   </div>
 
@@ -350,11 +307,9 @@ export default function AlunoBoletimPage() {
                         <div>
                           {prova.notaLiberada ? (
                             <span
-                              className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${getDesempenhoClass(
-                                Number(prova.nota)
-                              )}`}
+                              className="inline-flex rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-800 dark:bg-slate-800 dark:text-slate-100"
                             >
-                              {getDesempenhoLabel(Number(prova.nota))}
+                              {formatarPercentual(percentualDaNota(prova.nota, prova.notaMaxima))}
                             </span>
                           ) : (
                             <span className="inline-flex rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-700 dark:bg-amber-950/50 dark:text-amber-200">

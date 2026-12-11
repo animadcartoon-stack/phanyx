@@ -1054,13 +1054,18 @@
     }
   },
   "StudentGradebook": {
+    "indicator": {
+      "title": "Rendimiento en las notas publicadas",
+      "description": "Cada evaluación publicada cuenta por igual en este indicador. No es la media oficial.",
+      "subject": "Rendimiento: {value}"
+    },
     "common": {
       "notProvided": "No informado"
     },
     "hero": {
       "eyebrow": "Boletín académico",
-      "title": "Consulta tus notas, promedios y rendimiento por asignatura",
-      "description": "Consulta las evaluaciones completadas, tu promedio por asignatura y tu panorama académico en un entorno claro, organizado y profesional."
+      "title": "Consulta tus calificaciones por asignatura",
+      "description": "Consulta tus notas de exámenes y actividades y cuáles aún no se han publicado."
     },
     "actions": {
       "backToDashboard": "Volver al panel",
@@ -1074,7 +1079,7 @@
       },
       "exams": {
         "title": "Evaluaciones registradas",
-        "cardDescription": "Total de evaluaciones vinculadas a tu historial actual."
+        "cardDescription": "Total de exámenes y actividades del boletín."
       },
       "overallAverage": {
         "title": "Promedio general",
@@ -17624,6 +17629,22 @@
       "photoUpdated": "Foto de perfil actualizada correctamente.",
       "profileUpdated": "Perfil actualizado correctamente."
     }
+  },
+  "AdminGradeReview": {
+    "title": "Consulta de calificaciones",
+    "description": "Consulta las calificaciones guardadas por clase. El profesor autorizado registra y corrige las notas de exámenes y actividades en el Portal del Profesor.",
+    "classLabel": "Clase",
+    "selectClass": "Selecciona una clase",
+    "loading": "Cargando calificaciones…",
+    "forbidden": "Tu perfil no tiene acceso a esta consulta.",
+    "error": "No se han podido cargar las calificaciones. Inténtalo de nuevo.",
+    "empty": "Todavía no hay evaluaciones que consultar en esta clase.",
+    "exam": "Examen",
+    "activity": "Actividad",
+    "released": "Disponible para el alumno",
+    "held": "Aún no publicada",
+    "ungraded": "Sin calificación registrada",
+    "score": "{score} de {max}"
   },
   "AdminGrades": {
     "header": {
