@@ -32,6 +32,7 @@ async function atualizarAtrasosEInadimplencia(instituicaoId: number) {
     where: {
       instituicaoId,
       ...filtroMatriculaNaoCancelada(),
+      renegociacaoVinculo: { is: null },
       status: {
         in: ["PENDENTE", "PARCIAL"] as any,
       },
