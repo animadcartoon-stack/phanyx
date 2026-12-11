@@ -1,3 +1,4 @@
+import { conferirMoedaBoleto, conferirDividaBoleto, ErroMoedaCronograma } from "@/lib/financeiro/moeda-boletos";
 import { NextRequest, NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
 import { cancelamentoBancarioPendente } from "@/lib/financeiro/cancelamento-bancario-estado";
@@ -33,7 +34,7 @@ function inteiro(valor: unknown) {
 }
 
 const incluirParcela = {
-  pagamentos: { select: { valorPago: true } },
+  pagamentos: { select: { valorPago: true, moeda: true } },
   matricula: { select: { realizadaPeloAluno: true, status: true, numeroMatricula: true } },
 } satisfies Prisma.LancamentoFinanceiroInclude;
 
@@ -54,6 +55,9 @@ async function conferir(tx: Prisma.TransactionClient, cobrancaId: number, instit
       include: incluirParcela,
     }) : cobranca.lancamentoFinanceiro;
   if (!destino) throw new ErroConferencia("PARCELA_NAO_ENCONTRADA", 404);
+  conferirDividaBoleto(cobranca.lancamentoFinanceiro.moeda, cobranca.lancamentoFinanceiro.pagamentos);
+  conferirDividaBoleto(destino.moeda, destino.pagamentos);
+  conferirMoedaBoleto(cobranca.moeda, cobranca.lancamentoFinanceiro.moeda, destino.moeda);
   const configuracao = await tx.configuracaoFinanceiraInstituicao.findUnique({
     where: { instituicaoId }, select: { permitirPagamentoParcial: true },
   });
@@ -74,6 +78,7 @@ async function conferir(tx: Prisma.TransactionClient, cobrancaId: number, instit
 }
 
 function tratarErro(erro: unknown) {
+  if (erro instanceof ErroMoedaCronograma) return NextResponse.json({ codigo: erro.codigo, error: erro.message }, { status: 409 });
   if (erro instanceof ErroConferencia) {
     return NextResponse.json({ error: erro.codigo, codigo: erro.codigo }, { status: erro.status });
   }
@@ -96,7 +101,7 @@ export async function GET(req: NextRequest, context: Contexto) {
       const { cobranca, destino, analise } = await conferir(tx, id, instituicaoId, destinoId);
       const candidatas = await tx.lancamentoFinanceiro.findMany({
         where: {
-          instituicaoId, alunoId: cobranca.alunoId, tipo: "MENSALIDADE",
+          instituicaoId, alunoId: cobranca.alunoId, tipo: "MENSALIDADE", moeda: destino.moeda,
           status: { in: ["PENDENTE", "PARCIAL", "ATRASADO"] },
           AND: [{ OR: [{ matriculaId: null }, { matricula: { is: { realizadaPeloAluno: false, status: { not: "CANCELADA" } } } }] }],
           ...(busca ? { descricao: { contains: busca, mode: "insensitive" as const } } : {}),
@@ -116,7 +121,9 @@ export async function GET(req: NextRequest, context: Contexto) {
           ...(Array.isArray(motivosRegistrados) ? motivosRegistrados.filter((item): item is string => typeof item === "string") : []),
           ...analisarDivergencia(cobranca, cobranca.lancamentoFinanceiro).motivos,
         ])),
-        parcelas: candidatas.map((item) => ({
+        parcelas: candidatas.filter(item => {
+          try { conferirDividaBoleto(item.moeda, item.pagamentos); conferirMoedaBoleto(cobranca.moeda, item.moeda); return true; } catch { return false; }
+        }).map((item) => ({
           id: item.id, descricao: item.descricao, vencimento: item.vencimento,
           matricula: item.matricula?.numeroMatricula, saldoAtual: calcularSaldoParcela(item).saldoAtual,
         })).filter((item) => item.saldoAtual > 0),

@@ -1,3 +1,4 @@
+import { conferirMoedaBoleto, conferirDividaBoleto, ErroMoedaCronograma } from "@/lib/financeiro/moeda-boletos";
 import { NextRequest, NextResponse } from "next/server";
 import { GatilhoComissaoRH, Prisma } from "@prisma/client";
 import { analisarDivergencia, resolucaoAindaValida, objetoJson, centavos } from "@/lib/financeiro/divergencias";
@@ -163,6 +164,7 @@ export async function POST(
       );
     }
 
+    conferirDividaBoleto(cobranca.moeda, []);
     const caixaAberto =
       await prisma.caixa.findFirst({
         where: {
@@ -310,6 +312,8 @@ export async function POST(
 
           const lancamento =
             atual.lancamentoFinanceiro;
+          conferirDividaBoleto(lancamento.moeda, lancamento.pagamentos);
+          conferirMoedaBoleto(atual.moeda, lancamento.moeda);
 
           if (cancelamentoBancarioPendente(atual.metadata) && atual.statusBancario !== "COMPENSADO") throw new Error("CANCELAMENTO_BANCARIO_PENDENTE");
           const configuracao = await tx.configuracaoFinanceiraInstituicao.findUnique({
@@ -591,6 +595,7 @@ export async function POST(
             where: {
               id: caixaAberto.id, instituicaoId, status: "ABERTO",
               origem: "MANUAL", abertoPorId: usuario.id,
+              OR: [{ moeda: null }, { moeda: "BRL" }],
             },
 
             data: {
@@ -781,6 +786,7 @@ export async function POST(
         resultado.cobranca,
     });
   } catch (error) {
+    if (error instanceof ErroMoedaCronograma) return NextResponse.json({ codigo: error.codigo, error: error.message }, { status: 409 });
     if ((error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2034")
       || (error instanceof Error && ["CAIXA_MANUAL_NAO_ABERTO", "COBRANCA_ESTADO_ALTERADO"].includes(error.message))) {
       return NextResponse.json({
