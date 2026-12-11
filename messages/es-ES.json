@@ -1054,6 +1054,16 @@
     }
   },
   "StudentGradebook": {
+    "importedHistory": {
+      "title": "Calificaciones históricas importadas",
+      "description": "Calificaciones del centro anterior, en su escala original. No se incluyen en el indicador de las evaluaciones actuales.",
+      "score": "{score} de {max}",
+      "cutoff": "Datos a {date}",
+      "error": "No se han podido cargar las calificaciones históricas.",
+      "loading": "Cargando…",
+      "retry": "Volver a intentar",
+      "more": "Ver más calificaciones"
+    },
     "indicator": {
       "title": "Rendimiento en las notas publicadas",
       "description": "Cada evaluación publicada cuenta por igual en este indicador. No es la media oficial.",

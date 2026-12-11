@@ -1059,6 +1059,7 @@ model VinculoRenegociacao {
 
 model LancamentoFinanceiro {
   renegociacaoVinculo VinculoRenegociacao?
+  saldoAberturaImportado SaldoAberturaImportado?
   moeda String? @db.VarChar(3)
   valorAntecipacaoAbatida Float               @default(0)
   periodoCursoLivre PeriodoCursoLivre?
@@ -1682,6 +1683,9 @@ model ItemMatricula {
   turma       Turma       @relation(fields: [turmaId], references: [id], onDelete: Cascade)
   disciplina  Disciplina  @relation(fields: [disciplinaId], references: [id], onDelete: Cascade)
 
+  notasOrigem NotaHistoricaImportada[]
+
+  @@unique([id, instituicaoId])
   @@unique([matriculaId, turmaId, disciplinaId])
   @@index([instituicaoId])
   @@index([matriculaId])
@@ -12490,4 +12494,43 @@ model BancoCatalogoSugestao {
  avaliadorId String?
  @@unique([instituicaoId, chave])
  @@index([status, criadoEm])
+}
+
+
+// A nota histórica preserva a escala original e nunca cria Prova ou TentativaProva.
+model NotaHistoricaImportada {
+  id                 Int       @id @default(autoincrement())
+  instituicaoId      Int
+  itemMatriculaId    Int
+  sistemaOrigem      String    @db.VarChar(100)
+  instituicaoOrigem  String    @db.VarChar(100)
+  idOrigem           String    @db.VarChar(100)
+  valor              Decimal   @db.Decimal(18, 6)
+  escalaMaxima       Decimal   @db.Decimal(18, 6)
+  dataCorte          DateTime  @db.Date
+  visivelAlunoEm     DateTime?
+  criadoEm           DateTime  @default(now())
+  itemMatricula      ItemMatricula @relation(fields: [itemMatriculaId, instituicaoId], references: [id, instituicaoId], onDelete: Restrict)
+
+  @@unique([instituicaoId, sistemaOrigem, instituicaoOrigem, idOrigem], map: "nota_historica_origem_key")
+  @@index([instituicaoId, itemMatriculaId, visivelAlunoEm], map: "nota_historica_item_visibilidade_idx")
+}
+
+// Guarda a data civil e os valores da origem para conciliação sem alterar o fluxo de cobrança.
+model SaldoAberturaImportado {
+  id                 Int       @id @default(autoincrement())
+  instituicaoId      Int
+  lancamentoId       Int
+  sistemaOrigem      String    @db.VarChar(100)
+  instituicaoOrigem  String    @db.VarChar(100)
+  idOrigem           String    @db.VarChar(100)
+  moeda              String    @db.VarChar(3)
+  valorAberto        Decimal   @db.Decimal(19, 3)
+  vencimentoOriginal DateTime  @db.Date
+  dataCorte          DateTime  @db.Date
+  criadoEm           DateTime  @default(now())
+  lancamento         LancamentoFinanceiro @relation(fields: [lancamentoId, instituicaoId], references: [id, instituicaoId], onDelete: Restrict)
+
+  @@unique([lancamentoId, instituicaoId], map: "saldo_abertura_lancamento_key")
+  @@unique([instituicaoId, sistemaOrigem, instituicaoOrigem, idOrigem], map: "saldo_abertura_origem_key")
 }
