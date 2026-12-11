@@ -15,6 +15,9 @@ import { textosTermos } from "@/lib/termos-matricula/textos-admin";
 import { traduzirDocumentoDocente } from "@/lib/documentos-docentes/i18n";
 import { diagnosticoSolicitado } from "@/lib/diagnostico-desempenho";
 import FotoPerfilAtual from "@/components/perfil/FotoPerfilAtual";
+import { ControleSomNotificacoes } from "@/components/notificacoes/ControleSomNotificacoes";
+import { useSomNotificacoes } from "@/components/notificacoes/useSomNotificacoes";
+import { TIPO_AVISO_PIX_MATRICULA } from "@/lib/notificacoes/aviso-pix-matricula";
 
 const InstallPromptPHANYX = dynamic(
   () => import("@/components/pwa/InstallPromptPHANYX"),
@@ -291,6 +294,7 @@ export default function AdminShell({
 
   const [notificacoesAdmin, setNotificacoesAdmin] = useState<any[]>([]);
   const [totalNaoLidas, setTotalNaoLidas] = useState(0);
+  const { receberNotificacoes, ...controleSom } = useSomNotificacoes();
   const [menuAberto, setMenuAberto] = useState<string | null>(
     descobrirMenuInicial(),
   );
@@ -598,22 +602,17 @@ export default function AdminShell({
 
   async function carregarNotificacoes(gerar = false) {
     try {
-      const res = await fetch(
-        gerar ? "/api/admin/notificacoes?gerar=1" : "/api/admin/notificacoes",
-        {
-          cache: "no-store",
-          credentials: "include",
-        },
-      );
+      const opcoes = { cache: "no-store", credentials: "include" } as const;
+      let res = await fetch(gerar ? "/api/admin/notificacoes?gerar=1" : "/api/notificacoes", opcoes);
+      if (gerar && res.status === 403) res = await fetch("/api/notificacoes", opcoes);
 
       if (!res.ok) return;
 
       const data = await res.json();
-
-      setNotificacoesAdmin(
-        Array.isArray(data.notificacoes) ? data.notificacoes : [],
-      );
+      const lista = Array.isArray(data.notificacoes) ? data.notificacoes : [];
+      setNotificacoesAdmin(lista);
       setTotalNaoLidas(Number(data.totalNaoLidas || 0));
+      receberNotificacoes(data.escopoSom, lista);
     } catch {
       setNotificacoesAdmin([]);
       setTotalNaoLidas(0);
@@ -2403,6 +2402,7 @@ export default function AdminShell({
                       <p className="text-xs text-slate-400">
                         {tNav("notificationsDescription")}
                       </p>
+                      <ControleSomNotificacoes {...controleSom} />
                     </div>
 
                     <div className="max-h-[min(24rem,55dvh)] overflow-y-auto">
@@ -2410,6 +2410,16 @@ export default function AdminShell({
                         <a
                           key={item.id ?? `${item.titulo}-${item.criadoEm}`}
                           href={item.link}
+                          onClick={() => {
+                            if (item.lida || item.tipo !== TIPO_AVISO_PIX_MATRICULA) return;
+                            void fetch("/api/notificacoes", {
+                              method: "PATCH",
+                              headers: { "Content-Type": "application/json" },
+                              credentials: "include",
+                              body: JSON.stringify({ id: item.id, lida: true }),
+                              keepalive: true,
+                            }).catch(() => {});
+                          }}
                           className="flex gap-3 border-b border-white/5 px-4 py-3 transition hover:bg-white/10"
                         >
                           <span className="text-xl">{item.emoji}</span>
@@ -2426,17 +2436,19 @@ export default function AdminShell({
                         </a>
                       ))}
                     </div>
-                    <div className="mt-3 border-t border-slate-800 pt-3">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          window.location.href = "/admin/notificacoes";
-                        }}
-                        className="w-full rounded-xl border border-blue-500 bg-blue-600 px-3 py-2 text-sm font-semibold text-white hover:bg-blue-700"
-                      >
-                        {tNav("viewAllNotifications")} →
-                      </button>
-                    </div>
+                    {roleUsuario !== "FINANCEIRO" && (
+                      <div className="mt-3 border-t border-slate-800 pt-3">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            window.location.href = "/admin/notificacoes";
+                          }}
+                          className="w-full rounded-xl border border-blue-500 bg-blue-600 px-3 py-2 text-sm font-semibold text-white hover:bg-blue-700"
+                        >
+                          {tNav("viewAllNotifications")} →
+                        </button>
+                      </div>
+                    )}
                   </div>
                 )}
               </div>

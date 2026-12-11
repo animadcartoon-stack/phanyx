@@ -1,7 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
+import { ControleSomNotificacoes } from "./ControleSomNotificacoes";
+import { useSomNotificacoes } from "./useSomNotificacoes";
 
 type Notificacao = {
   id: number;
@@ -19,27 +21,25 @@ export default function PhanyxNotificationBell({ modoSuporte = false, mostrarLin
   const [aberto, setAberto] = useState(false);
   const [notificacoes, setNotificacoes] = useState<Notificacao[]>([]);
   const [totalNaoLidas, setTotalNaoLidas] = useState(0);
+  const { receberNotificacoes, ...controleSom } = useSomNotificacoes();
 
-  async function carregar() {
+  const carregar = useCallback(async () => {
     try {
       const res = await fetch("/api/notificacoes", {
-  credentials: "include",
-});
-
-      const data = await res.json();
-
+        credentials: "include",
+        cache: "no-store",
+      });
       if (!res.ok) return;
 
-      setNotificacoes(
-  (data.notificacoes || []).filter(
-    (n: any) => !n.lida
-  )
-);
+      const data = await res.json();
+      const lista: Notificacao[] = Array.isArray(data.notificacoes) ? data.notificacoes : [];
+      setNotificacoes(lista.filter((item) => !item.lida));
       setTotalNaoLidas(data.totalNaoLidas || 0);
+      receberNotificacoes(data.escopoSom, lista);
     } catch (error) {
       console.error(error);
     }
-  }
+  }, [receberNotificacoes]);
 
   useEffect(() => {
     carregar();
@@ -47,7 +47,7 @@ export default function PhanyxNotificationBell({ modoSuporte = false, mostrarLin
     const intervalo = setInterval(carregar, 10000);
 
     return () => clearInterval(intervalo);
-  }, []);
+  }, [carregar]);
 
   return (
     <div className={`relative z-60 max-lg:top-auto! lg:fixed lg:right-6 lg:z-[9998] ${modoSuporte ? "top-48 md:top-32" : "top-6"}`}>
@@ -69,9 +69,10 @@ export default function PhanyxNotificationBell({ modoSuporte = false, mostrarLin
 
       {aberto && (
         <div className="absolute right-0 top-full mt-3 max-h-[min(420px,55dvh)] w-[min(20rem,calc(100vw-4.75rem))] overflow-y-auto rounded-2xl border border-slate-700 bg-slate-950 p-3 shadow-2xl lg:w-80">
-          <p className="mb-3 text-sm font-bold text-white">
-            {t("notifications")}
-          </p>
+          <div className="mb-3">
+            <p className="text-sm font-bold text-white">{t("notifications")}</p>
+            <ControleSomNotificacoes {...controleSom} />
+          </div>
 
           {notificacoes.length === 0 && (
             <p className="text-sm text-slate-400">

@@ -134,7 +134,7 @@ function prepararConciliacao({ pagamentos, formaSolicitada = 'PIX', modo = 'prod
   };
   const alu = { id: 15, nome: 'Pessoa fictícia', user: { email: inscricao.email, precisaTrocarSenha: false } };
   const turma = { id: 7, cursoId: 8, instituicaoId: 1, poloId: 6, capacidadeMaxima: 50, disciplinasIds: [101, 102, 103] };
-  const valores = { consultas: [], entradas: [], caixa: [], lancamentos: [], matriculas: [], contratos: [], itens: [], emails: [] };
+  const valores = { consultas: [], entradas: [], caixa: [], lancamentos: [], matriculas: [], contratos: [], itens: [], emails: [], avisos: [] };
   const db = {
     $queryRaw: async () => [],
     $transaction: async (fn) => fn(db),
@@ -174,6 +174,23 @@ function prepararConciliacao({ pagamentos, formaSolicitada = 'PIX', modo = 'prod
       update: async ({ data }) => { valores.caixa.push(data); },
     },
     movimentoCaixa: { create: async ({ data }) => valores.entradas.push(data) },
+    pagamento: { create: async () => {} },
+    historicoCobranca: { create: async () => {} },
+    user: {
+      findMany: async ({ where }) => {
+        assert.equal(where.instituicaoId, inscricao.instituicaoId);
+        assert.equal(where.ativo, true);
+        assert.deepEqual(Array.from(where.role.in), ['ADMIN', 'FINANCEIRO']);
+        return [{ id: 51 }, { id: 52 }];
+      },
+    },
+    notificacao: {
+      createMany: async ({ data }) => {
+        assert.equal(valores.caixa.at(-1).status, 'FECHADO');
+        assert.equal(valores.matriculas.length, 1);
+        valores.avisos.push(...data);
+      },
+    },
   };
   const modulo = carregar('lib/ibe/profetas-menores-compensacao.ts', {
     '@/lib/financeiro/moeda-checkout-ibe': carregar('lib/financeiro/moeda-checkout-ibe.ts'),
@@ -188,6 +205,7 @@ function prepararConciliacao({ pagamentos, formaSolicitada = 'PIX', modo = 'prod
     '@/lib/matriculas/plano-contratado': { congelarPlanoContratado: () => ({}) },
     '@/lib/matriculas/preco-integral-curso': precoIntegral,
     '@/lib/contratos/contrato-matricula': { criarContratoPendenteMatricula: async (dados) => valores.contratos.push(dados.matriculaId) },
+    '@/lib/notificacoes/aviso-pix-matricula': carregar('lib/notificacoes/aviso-pix-matricula.ts'),
     './profetas-menores-oferta': regras(),
     './profetas-menores-inscricao': {
       obterTurmaProfetasMenores: async () => turma,
@@ -226,6 +244,27 @@ test('Pix recebido sem webhook efetiva matrícula, caixa, contrato e e-mail uma 
   assert.equal(seguinte.regularizados, 0);
   await modulo.processarAsaasProfetasMenores(parte, 'PAYMENT_RECEIVED', pixRecebido.id);
   for (const chave of ['entradas', 'lancamentos', 'matriculas', 'contratos', 'emails']) assert.equal(valores[chave].length, 1);
+  assert.deepEqual(valores.avisos.map((aviso) => aviso.usuarioId), [51, 52]);
+  assert.ok(valores.avisos.every((aviso) => aviso.instituicaoId === 1 && aviso.tipo === 'PIX_MATRICULA_CONFIRMADO'));
+});
+
+test('Pix direto conferido gera o aviso só uma vez e somente após fechar o caixa', async () => {
+  const { modulo, inscricao, parte, valores } = prepararConciliacao({ pagamentos: [] });
+  Object.assign(parte, {
+    tipoIntegracao: 'PIX_INSTITUCIONAL', asaasCheckoutId: null, contaRecebimentoId: 17,
+    instituicaoRecebimentoId: 1, moedaRecebimento: 'BRL', pixChaveSnapshot: 'chave-de-teste',
+  });
+  const credito = {
+    valor: 49.90, contaId: 17, instituicaoId: 1, responsavelId: 51,
+    referencia: 'E1234567812345678TESTE1234567890',
+  };
+  await assert.rejects(() => modulo.confirmarPixInstitucionalProfetasMenores(parte, { ...credito, valor: 1 }));
+  assert.equal(valores.avisos.length, 0);
+  assert.equal((await modulo.confirmarPixInstitucionalProfetasMenores(parte, credito)).status, 'PAGO');
+  await modulo.confirmarPixInstitucionalProfetasMenores(parte, credito);
+  assert.equal(inscricao.matriculaGeradaId, 22);
+  assert.equal(valores.entradas.length, 1);
+  assert.deepEqual(valores.avisos.map((aviso) => aviso.usuarioId), [51, 52]);
 });
 
 test('cartão confirmado libera acesso antes do caixa e liquidação posterior não duplica matrícula, contrato, e-mail ou recebimento', async () => {
@@ -250,6 +289,7 @@ test('cartão confirmado libera acesso antes do caixa e liquidação posterior n
   assert.equal(valores.caixa[1].status, 'FECHADO');
   await modulo.processarAsaasProfetasMenores(parte, 'PAYMENT_RECEIVED', confirmado.id);
   for (const chave of ['entradas', 'lancamentos', 'matriculas', 'contratos', 'emails']) assert.equal(valores[chave].length, 1);
+  assert.equal(valores.avisos.length, 0);
 });
 
 test('conciliação só registra recebimentos identificados e no valor contratado', async () => {
@@ -268,6 +308,7 @@ test('conciliação só registra recebimentos identificados e no valor contratad
     assert.equal(valores.entradas.length, 0);
     assert.equal(valores.matriculas.length, 0);
     assert.equal(valores.emails.length, 0);
+    assert.equal(valores.avisos.length, 0);
   }
 });
 

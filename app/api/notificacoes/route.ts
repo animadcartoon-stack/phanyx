@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getUserFromToken } from "@/lib/server-auth";
 import { filtroNotificacoesDoUsuario } from "@/lib/notificacoes/filtro-notificacoes-reunioes";
+import { filtroAvisoPixMatricula } from "@/lib/notificacoes/aviso-pix-matricula";
 
 export const dynamic = "force-dynamic";
 
@@ -31,9 +32,10 @@ export async function GET() {
       return NextResponse.json({ error: "Usuário não encontrado" }, { status: 404 });
     }
 
-    const whereBase = await filtroNotificacoesDoUsuario(
-      usuarioBanco.id, usuarioBanco.instituicaoId
-    );
+    const whereBase = { AND: [
+      await filtroNotificacoesDoUsuario(usuarioBanco.id, usuarioBanco.instituicaoId),
+      filtroAvisoPixMatricula(usuarioBanco.id, usuarioBanco.instituicaoId),
+    ] };
     const notificacoes = await prisma.notificacao.findMany({
       where: whereBase,
       orderBy: [{ lida: "asc" }, { criadoEm: "desc" }],
@@ -47,6 +49,7 @@ export async function GET() {
     return NextResponse.json({
       notificacoes,
       totalNaoLidas,
+      escopoSom: `${usuarioBanco.instituicaoId}:${usuarioBanco.id}`,
     });
   } catch (error: any) {
     console.error("Erro ao listar notificações:", error);
@@ -79,6 +82,7 @@ export async function PATCH(req: NextRequest) {
           { usuarioId: user.id },
           { usuarioId: null, instituicaoId: user.instituicaoId },
         ],
+        AND: filtroAvisoPixMatricula(user.id, user.instituicaoId),
       },
     });
 

@@ -8,6 +8,7 @@ import { enviarEmailMatriculaProfetasMenores } from "@/lib/email";
 import { congelarPlanoContratado } from "@/lib/matriculas/plano-contratado";
 import { lerPrecoIntegralOnline, planoPrecoIntegralAVista } from "@/lib/matriculas/preco-integral-curso";
 import { criarContratoPendenteMatricula } from "@/lib/contratos/contrato-matricula";
+import { registrarAvisoPixMatricula } from "@/lib/notificacoes/aviso-pix-matricula";
 import { obterTurmaProfetasMenores, verificarCadastroProfetasMenores } from "./profetas-menores-inscricao";
 import {
   OFERTA_PROFETAS_MENORES as oferta, classificarPagamentoProfetasMenores, cotarOfertaProfetasMenores, formatarPrecoProfetasMenores, type CobrancaProfetasMenores,
@@ -222,6 +223,13 @@ async function aplicarCobrancaProfetasMenores(
           observacao: `Pagamento compensado pelo Asaas. Referência: ${inscricao.externalReference}`,
         } });
         await db.matriculaOnlineIbePagamento.update({ where: { id: parte.id }, data: { status: "PAGO" } });
+        if (parte.formaSolicitada === "PIX") {
+          await registrarAvisoPixMatricula(db, {
+            instituicaoId: inscricao.instituicaoId,
+            nome: inscricao.nome,
+            valorFormatado: formatarPrecoProfetasMenores(cotacao.totalCentavos),
+          });
+        }
       }
       return { status: inscricao.status };
     }
@@ -307,6 +315,11 @@ async function aplicarCobrancaProfetasMenores(
       status: "PAGO", valorPago: valor, ...dadosAsaasInscricao, alunoGeradoId: aluno.id,
       matriculaGeradaId: matricula.id, acessoLiberadoEm: agora,
     } });
+    if (liquidado && parte.formaSolicitada === "PIX") {
+      await registrarAvisoPixMatricula(db, {
+        instituicaoId, nome: inscricao.nome, valorFormatado: formatarPrecoProfetasMenores(cotacao.totalCentavos),
+      });
+    }
     return { status: "PAGO", matriculaCriada: true };
   }, { timeout: 20_000 });
 
