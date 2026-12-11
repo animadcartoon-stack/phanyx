@@ -5,6 +5,7 @@ import {
   backgroundRemoverLocales,
   backgroundRemoverPageCopy,
   backgroundRemoverPath,
+  backgroundRemoverT,
 } from "@/lib/background-remover-i18n";
 import RemovedorDeFundoClient from "@/app/removedor-de-fundo/RemovedorDeFundoClient";
 
@@ -20,7 +21,7 @@ export default function BackgroundRemoverPage({
     <main className="min-h-screen bg-slate-950 text-white">
       <section className="mx-auto max-w-6xl px-6 pt-8">
         <nav
-          aria-label="Language"
+          aria-label={backgroundRemoverT(locale, "Idioma")}
           className="flex flex-wrap justify-end gap-2"
         >
           {backgroundRemoverLocales.map((item) => (
@@ -114,7 +115,7 @@ export default function BackgroundRemoverPage({
                 <div className="flex justify-center">
                   <Image
                     src="/images/formix.png"
-                    alt="Formix transparent"
+                    alt={copy.transparentReady}
                     width={220}
                     height={220}
                     className="object-contain drop-shadow-2xl"

@@ -8,6 +8,8 @@ import CropImageModal, { type CropAplicado } from "./components/CropImageModal";
 import type { LocalePhanyx } from "@/i18n/config";
 import { backgroundRemoverT } from "@/lib/background-remover-i18n";
 
+const LIMITE_IMAGEM_BYTES = 10 * 1024 * 1024;
+
 type DownloadTipo = "png" | "jpg" | "webp";
 type ModoRemocao = "assinatura" | "objeto" | "pessoa";
 type MotorPessoa = "mediapipe" | "bodypix";
@@ -17,6 +19,13 @@ type TexturaPincel = "duro" | "medio" | "suave";
 export default function RemovedorDeFundoClient({ locale = "pt-BR" }: { locale?: LocalePhanyx }) {
   const tr = (source: string, vars?: Record<string, string | number>) =>
     backgroundRemoverT(locale, source, vars);
+  function mensagemFalhaApi(status: number, codigo: unknown, fallback: string) {
+    if (status === 401 || codigo === "NAO_AUTENTICADO") {
+      return tr("Entre na sua conta PHANYX para usar esta opção de IA.");
+    }
+    if (codigo === "SEM_CREDITOS") return tr("Você não possui créditos de IA suficientes.");
+    return tr(fallback);
+  }
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const imagemOriginalRef = useRef<HTMLImageElement | null>(null);
   const imagemResultadoRef = useRef<HTMLImageElement | null>(null);
@@ -178,6 +187,16 @@ const pinchOriginalRef = useRef<{
 });
 
   function carregarImagem(file: File) {
+    if (!file.type.startsWith("image/")) {
+      setErro(tr("Envie apenas arquivos de imagem."));
+      return;
+    }
+
+    if (file.size > LIMITE_IMAGEM_BYTES) {
+      setErro(tr("A imagem deve ter até 10 MB."));
+      return;
+    }
+
     setErro("");
     setImagemFinal(null);
     setTemResultadoReal(false);
@@ -191,11 +210,6 @@ const pinchOriginalRef = useRef<{
     setPanResultado({ x: 0, y: 0 });
     setZoomOriginal(1);
     setPanOriginal({ x: 0, y: 0 });
-
-    if (!file.type.startsWith("image/")) {
-      setErro(tr("Envie apenas arquivos de imagem."));
-      return;
-    }
 
     const reader = new FileReader();
 
@@ -1777,7 +1791,7 @@ function corParecida(
       };
 
       img.onerror = () => {
-        setErro("Erro ao carregar imagem.");
+        setErro(tr("Erro ao carregar imagem."));
         setProcessando(false);
       };
     } catch (error) {
@@ -1892,7 +1906,7 @@ function corParecida(
       };
 
       img.onerror = () => {
-        setErro("Erro ao carregar imagem.");
+        setErro(tr("Erro ao carregar imagem."));
         setProcessando(false);
       };
     } catch (error) {
@@ -2242,7 +2256,7 @@ setProcessando(false);
     };
 
     img.onerror = () => {
-      setErro("Erro ao carregar imagem.");
+      setErro(tr("Erro ao carregar imagem."));
       setProcessando(false);
     };
   }
@@ -2441,11 +2455,11 @@ async function melhorarComIA() {
     if (!resposta.ok) {
       if (data.error === "SEM_CREDITOS" || data.erro === "SEM_CREDITOS") {
         removerFundo();
-        setAviso("Modo teste ativo — usando motor local PHANYX.");
+        setAviso(tr("Modo teste ativo — usando motor local PHANYX."));
         return;
       }
 
-      setAviso(data.mensagem || tr("Não foi possível melhorar a imagem com IA."));
+      setAviso(mensagemFalhaApi(resposta.status, data.erro ?? data.error, "Não foi possível melhorar a imagem com IA."));
       return;
     }
 
@@ -2454,7 +2468,7 @@ async function melhorarComIA() {
     setAviso(tr("Imagem melhorada com IA. Saldo restante: {saldo}", { saldo: data.saldo }));
   } catch (error) {
     console.error(error);
-    setAviso("Erro ao conectar com a IA.");
+    setAviso(tr("Erro ao conectar com a IA."));
   } finally {
     setProcessando(false);
   }
@@ -2531,7 +2545,7 @@ if (img.width < 256 || img.height < 256) {
   setErro("");
   setPopupProcessandoIA(true);
   setProgressoFakeIA(5);
-  setAviso("💡 Analisando luz e sombras...");
+  setAviso(tr("💡 Analisando luz e sombras..."));
 
   const etapas = [
     { texto: tr("🔎 Detectando áreas escuras e estouradas..."), progresso: 20 },
@@ -2560,11 +2574,7 @@ if (img.width < 256 || img.height < 256) {
     const data = await resposta.json();
 
     if (!resposta.ok) {
-      setAviso(
-        typeof data.mensagem === "string"
-          ? data.mensagem
-          : JSON.stringify(data.mensagem || data.erro || data, null, 2)
-      );
+      setAviso(mensagemFalhaApi(resposta.status, data.erro ?? data.error, "Não foi possível corrigir a iluminação com IA."));
       return;
     }
 
@@ -2596,7 +2606,7 @@ async function restaurarFotoAntigaComIA() {
   setErro("");
   setPopupProcessandoIA(true);
   setProgressoFakeIA(5);
-  setAviso("🧬 Analisando danos da foto antiga...");
+  setAviso(tr("🧬 Analisando danos da foto antiga..."));
 
   const etapas = [
     {
@@ -2604,7 +2614,7 @@ async function restaurarFotoAntigaComIA() {
       progresso: 20,
     },
     {
-      texto: "🧠 Reconstruindo detalhes com IA...",
+      texto: tr("🧠 Reconstruindo detalhes com IA..."),
       progresso: 45,
     },
     {
@@ -2641,18 +2651,14 @@ async function restaurarFotoAntigaComIA() {
     const data = await resposta.json();
 
     if (!resposta.ok) {
-      setAviso(
-        typeof data.mensagem === "string"
-          ? data.mensagem
-          : tr("Não foi possível restaurar a foto antiga.")
-      );
+      setAviso(mensagemFalhaApi(resposta.status, data.erro ?? data.error, "Não foi possível restaurar a foto antiga."));
       return;
     }
 
     setImagemFinal(data.imagemUrl);
     setTemResultadoReal(true);
     setProgressoFakeIA(100);
-    setAviso("✅ Foto antiga restaurada com sucesso!");
+    setAviso(tr("✅ Foto antiga restaurada com sucesso!"));
   } catch (error) {
     console.error(error);
     setAviso(tr("Erro ao conectar com a IA de restauração."));
@@ -2684,7 +2690,7 @@ async function restaurarFotoComIA() {
     const data = await resposta.json();
 
     if (!resposta.ok) {
-      setAviso(data.mensagem || tr("Não foi possível restaurar a foto com IA."));
+      setAviso(mensagemFalhaApi(resposta.status, data.erro ?? data.error, "Não foi possível restaurar a foto com IA."));
       return;
     }
 
@@ -2725,7 +2731,7 @@ async function removerFundoComIA() {
   return;
 }
 
-      setAviso(data.mensagem || data.error || tr("Não foi possível remover o fundo com IA."));
+      setAviso(mensagemFalhaApi(resposta.status, data.erro ?? data.error, "Não foi possível remover o fundo com IA."));
       return;
     }
 
@@ -2768,7 +2774,7 @@ async function recorteAvancadoComIA() {
         return;
       }
 
-      setAviso(data.mensagem || tr("Não foi possível fazer o recorte avançado."));
+      setAviso(mensagemFalhaApi(resposta.status, data.erro ?? data.error, "Não foi possível fazer o recorte avançado."));
       return;
     }
 
@@ -2812,7 +2818,7 @@ async function recorteProfissionalComIA() {
         return;
       }
 
-      setAviso(data.mensagem || tr("Não foi possível fazer o recorte profissional."));
+      setAviso(mensagemFalhaApi(resposta.status, data.erro ?? data.error, "Não foi possível fazer o recorte profissional."));
       return;
     }
 
@@ -3047,10 +3053,9 @@ body: JSON.stringify({
   return;
 }
 
-      setAviso(
-    dataResposta.mensagem ||
-    tr("Não foi possível remover agora. Ajuste a área pintada ou tente pintar um pouco maior.")
-);
+      setAviso(mensagemFalhaApi(resposta.status, dataResposta.erro ?? dataResposta.error,
+        "Não foi possível remover agora. Ajuste a área pintada ou tente pintar um pouco maior."
+      ));
       return;
     }
 
@@ -3206,13 +3211,7 @@ async function comprarPacoteCreditos(quantidade: number) {
     if (!resposta.ok) {
   console.log("ERRO ASAAS:", data);
 
-  setAviso(
-    data?.detalhes?.errors?.[0]?.description ||
-      data?.detalhes?.message ||
-      data?.erro ||
-      data?.error ||
-      tr("Erro ao iniciar pagamento.")
-  );
+  setAviso(tr("Erro ao iniciar pagamento."));
 
   return;
 }
@@ -3301,7 +3300,7 @@ setPopupComprarCreditosAberto(false);
 
 <div className="mt-3 space-y-1 text-xs text-slate-300">
   <p className="font-semibold text-cyan-300">
-    Até {pacote.quantidade} imagens com IA
+    {tr("Até {n} imagens com IA", { n: pacote.quantidade })}
   </p>
   <p>{tr("✨ Remover fundo com IA")}</p>
   <p>{tr("✨ Remover objetos com IA")}</p>
@@ -3321,8 +3320,8 @@ setPopupComprarCreditosAberto(false);
               className="mt-5 w-full rounded-2xl bg-cyan-400 px-4 py-3 font-black text-slate-950 shadow-lg shadow-cyan-400/20 hover:bg-cyan-300 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {comprandoPacote === pacote.quantidade
-                ? "Abrindo pagamento..."
-                : "Comprar agora"}
+                ? tr("Abrindo pagamento...")
+                : tr("Comprar agora")}
             </button>
 
           </div>
@@ -3333,7 +3332,7 @@ setPopupComprarCreditosAberto(false);
 {pacoteCheckout && (
   <div className="mt-6 rounded-3xl border border-cyan-400/20 bg-slate-900 p-5">
     <h3 className="text-lg font-black text-cyan-200">
-      Finalizar compra — {pacoteCheckout} créditos IA
+      {tr("Finalizar compra — {n} créditos IA", { n: pacoteCheckout })}
     </h3>
 
     <div className="mt-4 grid gap-3 md:grid-cols-3">
@@ -3346,7 +3345,7 @@ setPopupComprarCreditosAberto(false);
             nome: e.target.value,
           }))
         }
-        placeholder="Seu nome"
+        placeholder={tr("Seu nome")}
         className="rounded-2xl border border-cyan-400/20 bg-slate-950 px-4 py-3 text-sm text-white outline-none placeholder:text-slate-500"
       />
 
@@ -3359,7 +3358,7 @@ setPopupComprarCreditosAberto(false);
             email: e.target.value,
           }))
         }
-        placeholder="Seu e-mail"
+        placeholder={tr("Seu e-mail")}
         className="rounded-2xl border border-cyan-400/20 bg-slate-950 px-4 py-3 text-sm text-white outline-none placeholder:text-slate-500"
       />
 
@@ -3384,8 +3383,8 @@ setPopupComprarCreditosAberto(false);
       className="mt-4 w-full rounded-2xl bg-cyan-400 px-4 py-3 font-black text-slate-950 hover:bg-cyan-300 disabled:opacity-60"
     >
       {comprandoPacote === pacoteCheckout
-        ? "Abrindo pagamento..."
-        : "Ir para pagamento Asaas"}
+        ? tr("Abrindo pagamento...")
+        : tr("Ir para pagamento Asaas")}
     </button>
   </div>
 )}
@@ -3491,7 +3490,7 @@ setPopupComprarCreditosAberto(false);
     <img
       
       src={imagemFinal}
-      alt="Lupa"
+      alt={tr("Lupa")}
       draggable={false}
       className="absolute inset-0 max-w-none"
       style={{
@@ -3701,7 +3700,7 @@ setPopupComprarCreditosAberto(false);
 
             <div className="order-3 mt-1 max-h-[90px] overflow-y-auto rounded-lg border border-cyan-400/20 bg-slate-900 px-2 py-1 sm:order-2 sm:max-h-none">
               <Controle
-  label={varinhaAtiva ? "Tamanho da seleção" : "Tamanho do pincel"}
+  label={tr(varinhaAtiva ? "Tamanho da seleção" : "Tamanho do pincel")}
   valor={tamanhoPincel}
   min={4}
   max={120}
@@ -4003,7 +4002,7 @@ arrastandoImagemRef.current
               {imagemOriginal && (
                 <img
                   src={imagemOriginal}
-                  alt={tr("Original")}
+                  alt={tr("Imagem original")}
                   className="h-auto max-w-full rounded-2xl object-contain"
                 />
               )}
@@ -4086,7 +4085,7 @@ arrastandoImagemRef.current
     disabled={processando}
     className="rounded-2xl bg-pink-500 px-6 py-3 font-black text-white disabled:opacity-50"
   >
-    {processando ? tr("Removendo...") : "✨ Remover objeto com IA"}
+    {processando ? tr("Removendo...") : tr("✨ Remover objeto com IA")}
   </button>
 </div>
       </div>
@@ -4111,21 +4110,21 @@ arrastandoImagemRef.current
           </div>
 </div>
           {erro && (
-            <div className="mb-6 rounded-xl border border-red-500 bg-red-950 p-4 text-red-200">
+            <div role="alert" className="mb-6 rounded-xl border border-red-500 bg-red-950 p-4 text-red-200">
               {erro}
             </div>
           )}
 
           <div className="grid items-start gap-4 lg:grid-cols-[240px_1fr]">
             <aside className="space-y-5">
-              <label className="block cursor-pointer rounded-2xl border border-cyan-500/40 bg-slate-900 p-4 text-center">
+              <label className="block cursor-pointer rounded-2xl border border-cyan-500/40 bg-slate-900 p-4 text-center focus-within:ring-2 focus-within:ring-cyan-300">
                 <div className="text-base font-bold text-cyan-300">{tr("Clique para enviar sua imagem")}</div>
                 <div className="mt-3 text-sm text-slate-300">{tr("PNG, JPG, JPEG ou WebP até 10MB")}</div>
 
                 <input
                   type="file"
                   accept="image/*"
-                  className="hidden"
+                  className="sr-only"
                   onChange={(e) => {
   const file = e.currentTarget.files?.[0];
 
@@ -4236,7 +4235,7 @@ arrastandoImagemRef.current
     />
 
     <p className="mt-2 text-[10px] text-slate-300">
-      Valor atual: {toleranciaVarinha}
+      {tr("Valor atual:")} {toleranciaVarinha}
     </p>
   </div>
 )}
