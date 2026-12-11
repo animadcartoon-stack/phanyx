@@ -1054,6 +1054,16 @@
     }
   },
   "StudentGradebook": {
+    "importedHistory": {
+      "title": "Notas históricas importadas",
+      "description": "Notas da instituição anterior, na escala original. Elas não entram no indicador das avaliações atuais.",
+      "score": "{score} de {max}",
+      "cutoff": "Dados de {date}",
+      "error": "Não foi possível carregar as notas históricas.",
+      "loading": "Carregando…",
+      "retry": "Tentar novamente",
+      "more": "Ver mais notas"
+    },
     "indicator": {
       "title": "Desempenho nas notas liberadas",
       "description": "Cada avaliação liberada vale o mesmo no indicador, sem pesos. Não é a média oficial.",

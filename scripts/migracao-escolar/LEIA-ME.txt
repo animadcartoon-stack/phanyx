@@ -1,0 +1,16 @@
+PHANYX — Pré-validação escolar com vencimento original
+
+1. Preserve o export original. Trabalhe sobre uma cópia em local restrito.
+2. Gere um modelo fictício com: node prevalidar.cjs --exemplo exemplo-local
+3. Rode: node prevalidar.cjs --validar exemplo-local
+4. No arquivo saldos_abertos.csv informe vencimento em AAAA-MM-DD para cada saldo.
+   Preserve inclusive os vencimentos anteriores à data de corte. Não use
+   data atual ou uma data inventada. Lotes antigos sem a coluna não são aceitos.
+5. Em notas.csv os campos valor e escala_maxima devem manter a escala da origem.
+6. Registre as quantidades e saldos por moeda no manifesto a partir dos
+   controles do sistema antigo. Números divergentes bloqueiam a aprovação.
+
+O kit é offline. Não importa registros, não abre contas, não gera boletos
+e não autoriza o envio de dados reais. O exemplo incluído é fictício:
+duas matrículas, nota 17,5/20, dois saldos EUR 49,90 e EUR 0,10 com
+vencimentos originais de 30/11/2026 e 20/12/2026.

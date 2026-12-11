@@ -1,5 +1,6 @@
 "use client";
 
+import HistoricoImportado from "./HistoricoImportado";
 import { useEffect, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { percentualDaNota } from "@/lib/academico/boletim-indicador";
@@ -168,6 +169,8 @@ export default function AlunoBoletimPage() {
             </div>
           </div>
         </section>
+
+        <HistoricoImportado />
 
         {loading && (
           <div className="rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-500 shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300">

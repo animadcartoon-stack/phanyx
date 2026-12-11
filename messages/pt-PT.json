@@ -1054,6 +1054,16 @@
     }
   },
   "StudentGradebook": {
+    "importedHistory": {
+      "title": "Classificações históricas importadas",
+      "description": "Classificações da instituição anterior, na escala original. Não são incluídas no indicador das avaliações atuais.",
+      "score": "{score} em {max}",
+      "cutoff": "Dados de {date}",
+      "error": "Não foi possível carregar as classificações históricas.",
+      "loading": "A carregar…",
+      "retry": "Tentar novamente",
+      "more": "Ver mais classificações"
+    },
     "indicator": {
       "title": "Desempenho nas classificações publicadas",
       "description": "Cada avaliação publicada tem o mesmo peso neste indicador. Não corresponde à média oficial.",

@@ -1,0 +1,19 @@
+{
+  "sistema_origem": "SISTEMA_FICTICIO",
+  "instituicao_origem": "ESCOLA_FICTICIA_LISBOA",
+  "data_corte": "2026-12-11",
+  "quantidades": {
+    "unidades": 1,
+    "alunos": 2,
+    "responsaveis": 1,
+    "cursos": 1,
+    "disciplinas": 1,
+    "turmas": 1,
+    "matriculas": 2,
+    "notas": 1,
+    "saldos_abertos": 2
+  },
+  "saldos_por_moeda": {
+    "EUR": "50.00"
+  }
+}

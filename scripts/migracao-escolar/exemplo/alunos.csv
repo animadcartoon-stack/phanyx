@@ -1,0 +1,3 @@
+﻿id_origem;nome;email;nascimento;pais;tipo_documento;numero_documento
+A01;"Ana; Exemplo";ana@example.invalid;1999-08-21;PT;PASSAPORTE;P-FICTICIO-1
+A02;Miguel Exemplo;miguel@example.invalid;2012-04-20;PT;;

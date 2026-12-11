@@ -98,3 +98,9 @@ Na emissão administrativa, a matrícula define a moeda quando registrada, sem c
 Para novas emissões administrativas de férias, rescisão e ASO, selecionar o registro explicitamente. A lista e a emissão devem concordar: mesma instituição e funcionário, sem registros arquivados ou cancelados, e com tipo de exame compatível com o modelo. O atalho legado aceita o ID correto ou um único registro compatível; nunca escolhe automaticamente entre vários. Nenhum documento emitido é reprocessado.
 
 Nos modelos de férias/rescisão usados por instituições estrangeiras, requerer confirmação da moeda original. A moeda não está registrada nesses lançamentos de RH e não se faz conversão nem se presume a moeda da instituição. Não usar verbas e blocos específicos do Brasil em modelos estrangeiros, nem misturar valores de folha, férias e rescisão com uma confirmação única.
+
+## Migração escolar — notas históricas e vencimentos
+
+As notas importadas conservam valor e escala original, vinculadas à disciplina e matrícula da instituição. Não criam provas nem tentativas, não compõem o indicador das avaliações atuais e ficam ocultas até liberação. Quando habilitada, a seção histórica do aluno mostra somente registros liberados do próprio titular. Ela não substitui o histórico escolar oficial.
+
+Cada saldo de abertura tem data de vencimento original obrigatória, inclusive vencimentos anteriores à data de corte. Preservar a moeda e conciliar os totais com a origem sem registrar pagamentos nem disparar cobranças. A pré-validação permanece offline. Não há importação real nem ação de liberação em lote nesta revisão.

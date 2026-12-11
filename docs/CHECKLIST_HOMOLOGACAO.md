@@ -185,3 +185,13 @@ Teste local com PostgreSQL descartável, Asaas simulado e caixa de e-mail de tes
 - [x] Conferir moeda registrada confirmada, bloqueio de campos brasileiros em instituição estrangeira e preservação de BRL no modelo brasileiro.
 - [x] Conferir os controles em 30 combinações (cinco idiomas, três temas, desktop e celular).
 - [ ] Validar Vercel e o fluxo autenticado somente em ambiente com banco isolado; obter autorização antes de publicar. Esta alteração não homologa legislação trabalhista ou folha de pagamento estrangeiras.
+
+## Fundação da migração escolar (11/12/2026)
+
+- [x] Executar a migração SQL sobre base descartável com o esquema anterior. Não executar em produção sem autorização.
+- [x] Conferir 17,5/20 no histórico separado, sem novas provas, tentativas ou mudança no indicador.
+- [x] Confirmar que a nota fica escondida até liberação e só aparece ao titular; testar cinco idiomas, três temas, desktop e celular.
+- [x] Conferir EUR 49,90 + EUR 0,10 e os vencimentos originais (30/11 e 20/12), sem cobrança ou pagamento. Pré-validação rejeita data ausente ou inválida.
+- [x] Repetir o lote fictício, inclusive simultaneamente, sem duplicar. Rejeitar alteração posterior sem sobrescrever a nota.
+- [ ] Implementar e homologar a importação e a liberação pelo Administrativo, com conferência por lote, permissão, trilha de auditoria e contingência.
+- [ ] Preparar Preview com banco isolado e aplicar a migração exclusivamente nesse banco para homologação remota. A variável PHANYX_HISTORICO_IMPORTADO deve ficar desligada até que esquema e política de publicação estejam aprovados.

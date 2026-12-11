@@ -1054,6 +1054,16 @@
     }
   },
   "StudentGradebook": {
+    "importedHistory": {
+      "title": "Notes historiques importées",
+      "description": "Notes de l’établissement d’origine, dans leur barème initial. Elles ne sont pas prises en compte dans l’indicateur des évaluations actuelles.",
+      "score": "{score} sur {max}",
+      "cutoff": "Données au {date}",
+      "error": "Impossible de charger les notes historiques.",
+      "loading": "Chargement…",
+      "retry": "Réessayer",
+      "more": "Voir plus de notes"
+    },
     "indicator": {
       "title": "Résultats sur les notes publiées",
       "description": "Toutes les évaluations publiées ont le même poids dans cet indicateur. Il ne s’agit pas de la moyenne officielle.",

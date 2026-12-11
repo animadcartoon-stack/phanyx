@@ -1054,6 +1054,16 @@
     }
   },
   "StudentGradebook": {
+    "importedHistory": {
+      "title": "Imported historical grades",
+      "description": "Grades from the previous institution, on their original scale. They do not count toward the current assessment indicator.",
+      "score": "{score} out of {max}",
+      "cutoff": "Records as of {date}",
+      "error": "Could not load historical grades.",
+      "loading": "Loading…",
+      "retry": "Try again",
+      "more": "Show more grades"
+    },
     "indicator": {
       "title": "Performance on released grades",
       "description": "Each released assessment counts equally here. This is not your official average.",
