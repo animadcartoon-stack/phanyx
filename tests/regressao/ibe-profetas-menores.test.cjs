@@ -128,7 +128,7 @@ function prepararConciliacao({ pagamentos, formaSolicitada = 'PIX', modo = 'prod
     externalReference: 'referencia-teste_P1', valor: 49.9, updatedAt: new Date('2026-12-05T13:00:00Z'),
   };
   const inscricao = {
-    id: parte.matriculaOnlineIbeId, origem: regras().OFERTA_PROFETAS_MENORES.origem, instituicaoId: 1,
+    id: parte.matriculaOnlineIbeId, origem: regras().OFERTA_PROFETAS_MENORES.origem, instituicaoId: 1, moeda: null,
     status: 'AGUARDANDO_PAGAMENTO', externalReference: 'referencia-teste', valorTotal: 49.9, quantidadePartes: 1,
     email: 'exemplo@example.invalid', cpf: '00000000000', disciplinasIds: '[101,102,103]',
   };
@@ -176,6 +176,7 @@ function prepararConciliacao({ pagamentos, formaSolicitada = 'PIX', modo = 'prod
     movimentoCaixa: { create: async ({ data }) => valores.entradas.push(data) },
   };
   const modulo = carregar('lib/ibe/profetas-menores-compensacao.ts', {
+    '@/lib/financeiro/moeda-checkout-ibe': carregar('lib/financeiro/moeda-checkout-ibe.ts'),
     '@/lib/prisma': { prisma: db },
     '@/lib/financeiro/consulta-recebimento-online': carregar('lib/financeiro/consulta-recebimento-online.ts', {
       'server-only': {}, '@/lib/prisma': { prisma: db },
@@ -218,6 +219,8 @@ test('Pix recebido sem webhook efetiva matrícula, caixa, contrato e e-mail uma 
   assert.equal(valores.entradas[0].valor, 49.9);
   assert.equal(valores.entradas[0].formaPagamento, 'PIX');
   assert.equal(valores.lancamentos[0].status, 'PAGO');
+  assert.equal(valores.lancamentos[0].moeda, null);
+  assert.equal(valores.matriculas[0].moeda, null);
   assert.equal(valores.itens.length, 3);
   const seguinte = await modulo.reconciliarPagamentosProfetasMenores();
   assert.equal(seguinte.regularizados, 0);

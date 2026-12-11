@@ -1,3 +1,5 @@
+import { moedaCronograma, conferirMoedaCronograma, mensalidadeLiquidaCronograma, ErroMoedaCronograma } from "@/lib/financeiro/moeda-cronograma";
+import { resolverMoedaMatriculaConvencional, ErroMoedaContratacao } from "@/lib/financeiro/moeda-contratacao";
 import { mensalidadeComDesconto } from "@/lib/matriculas/desconto-curso";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
@@ -88,148 +90,84 @@ export async function POST(req: NextRequest) {
     let totalJaExistente = 0;
     let totalCriado = 0;
 
+    const pendenciasMonetarias: Array<{matriculaId: number; motivo: string}> = [];
     const criados: Array<{
       alunoId: number;
       alunoNome: string;
       matriculaId: number;
       cursoNome: string;
       valor: number;
+      moeda: string | null;
       vencimento: string;
     }> = [];
 
     for (const matricula of matriculas) {
       if (matricula.organizacaoCurricular === "LIVRE") continue;
       totalMatriculasAnalisadas += 1;
-      // Planos especiais ja geram seu cronograma fechado na matricula: nunca criar mensalidade extra por competencia.
-      if (matricula.planoPagamentoContratado) continue;
-      if (matricula.curso?.regrasPrecoDisciplinas && matricula.valorMensalidade == null) { totalSemValorMensalidade += 1; continue; }
-
-      if (!matricula.curso) {
-        totalSemCurso += 1;
-        continue;
-      }
-
-      /*
-       * Prioridade:
-       * 1. valor contratado na matricula;
-       * 2. valor padrao atual do curso.
-       */
-      const valorMensalidade =
-        Number(
-          matricula.valorMensalidade ??
-          mensalidadeComDesconto(matricula.curso.valorMensalidade, matricula.curso.descontoMensalidadePercentual) ??
-          0
-        );
-
-      if (
-        !isNumeroValido(
-          valorMensalidade
-        )
-      ) {
-        totalSemValorMensalidade += 1;
-        continue;
-      }
-
-      const bolsaPercentual =
-        Math.min(
-          100,
-          Math.max(
-            0,
-            Number(
-              matricula
-                .bolsaPercentual ||
-              0
-            )
-          )
-        );
-
-      /*
-       * Bolsa integral nao gera
-       * uma cobranca positiva.
-       */
-      if (
-        bolsaPercentual >= 100
-      ) {
-        continue;
-      }
-
-      const valorMensalidadeFinal =
-        Number(
-          (
-            valorMensalidade *
-            (
-              1 -
-              bolsaPercentual /
-                100
-            )
-          ).toFixed(2)
-        );
-
-      const cursoNome = matricula.curso.nome;
       const resultado = await prisma.$transaction(async (tx) => {
         await tx.$queryRaw`SELECT "id" FROM "Matricula"
           WHERE "id" = ${matricula.id} AND "instituicaoId" = ${user.instituicaoId} FOR UPDATE`;
         const atual = await tx.matricula.findFirst({
           where: { id: matricula.id, instituicaoId: user.instituicaoId,
-            status: "ATIVA", canceladaEm: null, excluidaEm: null, organizacaoCurricular: { not: "LIVRE" } },
-          select: { id: true },
+            status: "ATIVA", canceladaEm: null, excluidaEm: null, realizadaPeloAluno: false,
+            organizacaoCurricular: { not: "LIVRE" }, aluno: { ativo: true } },
+          include: { aluno: true, curso: true },
         });
-        if (!atual) return "IGNORADA";
-
+        if (!atual || atual.planoPagamentoContratado) return "IGNORADA";
+        if (!atual.curso) return "SEM_CURSO";
+        if (atual.curso.regrasPrecoDisciplinas && atual.valorMensalidade == null) return "SEM_VALOR";
         const existente = await tx.lancamentoFinanceiro.findFirst({
-          where: {
-            instituicaoId: user.instituicaoId,
-            tipo: "MENSALIDADE",
-            alunoId: matricula.alunoId,
-            matriculaId: matricula.id,
-            vencimento: {
-              gte: inicioMes,
-              lte: fimMes,
-            },
-          },
+          where: { instituicaoId: user.instituicaoId, tipo: "MENSALIDADE", alunoId: atual.alunoId,
+            matriculaId: atual.id, vencimento: { gte: inicioMes, lte: fimMes } },
         });
-
-        if (existente) {
-          return "EXISTENTE";
+        if (existente) return "EXISTENTE";
+        let moeda: string | null;
+        try {
+          moeda = moedaCronograma(atual.moeda);
+          // Se o valor não foi contratado, o preço atual só pode ser usado na mesma moeda.
+          if (atual.valorMensalidade == null) {
+            const oferta = await resolverMoedaMatriculaConvencional(tx, user.instituicaoId, atual.curso.id, atual.poloId);
+            conferirMoedaCronograma(moeda, [oferta]);
+          }
+        } catch (e) {
+          if (e instanceof ErroMoedaCronograma || e instanceof ErroMoedaContratacao || (e instanceof Error && e.message === 'MOEDA_INVALIDA')) return "MOEDA_INCOMPATIVEL";
+          throw e;
         }
-
-        const descricao = `Mensalidade ${String(mes).padStart(2, "0")}/${ano} - ${
-          cursoNome
-        }`;
-
-        await tx.lancamentoFinanceiro.create({
-          data: {
-            instituicaoId: user.instituicaoId,
-            alunoId: matricula.alunoId,
-            matriculaId: matricula.id,
-            tipo: "MENSALIDADE",
-            descricao,
-            valorOriginal: valorMensalidade,
-            valorFinal: valorMensalidadeFinal,
-            valorPago: 0,
-            status: "PENDENTE",
-            vencimento,
-          },
-        });
-
-        return "CRIADA";
-      });
-      if (resultado === "EXISTENTE") totalJaExistente += 1;
-      if (resultado !== "CRIADA") continue;
+        const valorMensalidade = Number(atual.valorMensalidade ?? mensalidadeComDesconto(atual.curso.valorMensalidade, atual.curso.descontoMensalidadePercentual) ?? 0);
+        if (!isNumeroValido(valorMensalidade)) return "SEM_VALOR";
+        const bolsaPercentual = Math.min(100, Math.max(0, Number(atual.bolsaPercentual || 0)));
+        if (bolsaPercentual >= 100) return "IGNORADA";
+        let valorMensalidadeFinal: number;
+        try { valorMensalidadeFinal = mensalidadeLiquidaCronograma(valorMensalidade, bolsaPercentual, moeda); }
+        catch (e) {
+          if (e instanceof Error && ['VALOR_MONETARIO_INVALIDO','PRECISAO_MONETARIA_INVALIDA','DESCONTO_INVALIDO'].includes(e.message)) return "PRECISAO_INCOMPATIVEL";
+          throw e;
+        }
+        const descricao = `Mensalidade ${String(mes).padStart(2, "0")}/${ano} - ${atual.curso.nome}`;
+        await tx.lancamentoFinanceiro.create({ data: {
+          instituicaoId: user.instituicaoId, alunoId: atual.alunoId, matriculaId: atual.id,
+          poloId: atual.poloId, moeda, tipo: "MENSALIDADE", descricao,
+          valorOriginal: valorMensalidade, valorFinal: valorMensalidadeFinal, valorPago: 0,
+          status: "PENDENTE", vencimento,
+        } });
+        return { alunoId: atual.alunoId, alunoNome: atual.aluno.nome, matriculaId: atual.id,
+          cursoNome: atual.curso.nome, moeda, valor: valorMensalidadeFinal, vencimento: vencimento.toISOString() };
+      }, { isolationLevel: "Serializable" });
+      if (typeof resultado === "string") {
+        if (resultado === "SEM_CURSO") totalSemCurso += 1;
+        if (resultado === "SEM_VALOR") totalSemValorMensalidade += 1;
+        if (resultado === "EXISTENTE") totalJaExistente += 1;
+        if (resultado === "MOEDA_INCOMPATIVEL" || resultado === "PRECISAO_INCOMPATIVEL") {
+          pendenciasMonetarias.push({ matriculaId: matricula.id, motivo: resultado });
+        }
+        continue;
+      }
       totalCriado += 1;
-
-      criados.push({
-        alunoId: matricula.alunoId,
-        alunoNome: matricula.aluno.nome,
-        matriculaId: matricula.id,
-        cursoNome: matricula.curso.nome,
-        valor: valorMensalidadeFinal,
-        vencimento: vencimento.toISOString(),
-      });
+      criados.push(resultado);
     }
 
     return NextResponse.json({
-      message: "Mensalidades geradas com sucesso",
+      message: pendenciasMonetarias.length ? "Mensalidades processadas com pendências monetárias. Confira os registros ignorados." : "Mensalidades geradas com sucesso",
       competencia: {
         mes,
         ano,
@@ -241,7 +179,9 @@ export async function POST(req: NextRequest) {
         totalSemValorMensalidade,
         totalJaExistente,
         totalCriado,
+        totalPendenciasMonetarias: pendenciasMonetarias.length,
       },
+      pendenciasMonetarias,
       criados,
     });
   } catch (e: any) {

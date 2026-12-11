@@ -1,3 +1,5 @@
+import { moedaCronograma, conferirMoedaCronograma, ErroMoedaCronograma } from "@/lib/financeiro/moeda-cronograma";
+import { resolverMoedaOfertas } from "@/lib/financeiro/moeda-contratacoes-adicionais";
 import { createHash } from "node:crypto";
 import { Prisma } from "@prisma/client";
 import { NextResponse } from "next/server";
@@ -52,7 +54,7 @@ export async function revisarContratacao(
       const matricula = await tx.matricula.findFirst({
         where: { id: matriculaId, instituicaoId, excluidaEm: null },
         select: {
-          alunoId: true, poloId: true, cursoId: true, status: true, canceladaEm: true, updatedAt: true,
+          alunoId: true, poloId: true, cursoId: true, status: true, canceladaEm: true, updatedAt: true, moeda: true,
           dataInicioCurso: true, turmaPrincipalId: true, periodoLetivo: true,
           realizadaPeloAluno: true, organizacaoCurricular: true, curso: { select: { nome: true } }, contratacaoDisciplinas: true,
           contratacaoModalidades: true, planoPagamentoContratado: true, descontoPontualidade: true,
@@ -65,6 +67,7 @@ export async function revisarContratacao(
         throw new ErroRevisaoValores("A matrícula precisa estar ativa ou aguardando início.");
       }
 
+      const moeda = moedaCronograma(matricula.moeda ?? null);
       const snapshot = objetoJson(matricula.contratacaoModalidades);
       const plano = objetoJson(matricula.planoPagamentoContratado);
       if (matricula.realizadaPeloAluno || matricula.organizacaoCurricular === "LIVRE" || matricula.contratacaoDisciplinas ||
@@ -109,6 +112,7 @@ export async function revisarContratacao(
       }
       const hoje = diaFinanceiro(new Date());
       const ativos = lancamentos.filter(l => l.status !== "CANCELADO");
+      conferirMoedaCronograma(moeda, ativos.map(l => l.moeda ?? null));
       const taxas = ativos.filter(l => l.tipo === "MATRICULA");
       const mensalidades = ativos.filter(l => l.tipo === "MENSALIDADE");
       if (taxas.length !== (anterior.taxa > 0 ? 1 : 0) ||
@@ -126,6 +130,7 @@ export async function revisarContratacao(
       const revisao = modo === "MODALIDADES"
         ? await prepararRevisaoModalidades(tx, vinculo, matricula, body.turmaIds, confirmar) : null;
       const preservarValores = revisao?.preservarValores ?? false;
+      if (revisao && !preservarValores) conferirMoedaCronograma(moeda, [await resolverMoedaOfertas(tx, instituicaoId, revisao.proposta.escolhidas)]);
       const novoCalculo = revisao?.proposta.calculo;
       const quantidade = preservarValores ? quantidadeAnterior : (novoCalculo?.quantidadeParcelas ?? quantidadeAnterior);
       const proposta = valoresPropostos ?? (novoCalculo && !preservarValores
@@ -142,6 +147,7 @@ export async function revisarContratacao(
       }
       const montante = (v: typeof anterior, parcelas: number) => v.taxa + v.liquida * parcelas - v.antecipacao;
       const resumo = {
+        moeda,
         anterior: { ...anterior, total: montante(anterior, quantidadeAnterior) },
         nova: { ...nova, total: montante(nova, quantidade) },
         quantidade,
@@ -260,7 +266,7 @@ export async function revisarContratacao(
           await tx.lancamentoFinanceiro.update({ where: { id: cobranca.atual.id }, data: dados });
         } else {
           await tx.lancamentoFinanceiro.create({
-            data: { ...dados, ...vinculo, tipo: cobranca.tipo, alunoId: matricula.alunoId, poloId: matricula.poloId },
+            data: { ...dados, ...vinculo, moeda, tipo: cobranca.tipo, alunoId: matricula.alunoId, poloId: matricula.poloId },
           });
         }
       }
@@ -298,6 +304,7 @@ export async function revisarContratacao(
       isolationLevel: confirmar ? "ReadCommitted" : "RepeatableRead", maxWait: 5000, timeout: 30000,
     });
   } catch (erro) {
+    if (erro instanceof ErroMoedaCronograma) return NextResponse.json({ error: erro.message, codigo: erro.codigo }, { status: 409 });
     if (erro instanceof ErroRevisaoValores) {
       return NextResponse.json({ error: erro.message }, { status: erro.status });
     }
