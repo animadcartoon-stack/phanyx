@@ -1,3 +1,5 @@
+import { MOEDA_CHECKOUT_IBE } from "@/lib/financeiro/moeda-checkout-ibe";
+import { resolverMoedaMatriculaConvencional, ErroMoedaContratacao } from "@/lib/financeiro/moeda-contratacao";
 import { chaveCotacaoPrecoIntegral, cotarPrecoIntegralCurso, normalizarPrecoIntegralCurso } from "@/lib/matriculas/preco-integral-curso";
 import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
@@ -1000,8 +1002,12 @@ export async function POST(req: Request) {
      * Nenhuma cobrança, boleto, Pix, cartão
      * ou Checkout é criado no Asaas.
      */
+    // Este checkout brasileiro ainda não determina o polo na pré-matrícula.
+    try { await resolverMoedaMatriculaConvencional(prisma, curso.instituicaoId, curso.id, null); }
+    catch (erro) { if (erro instanceof ErroMoedaContratacao) return NextResponse.json({ error: erro.message, codigo: erro.codigo }, { status: 409 }); throw erro; }
     await prisma.matriculaOnlineIbe.create({
       data: {
+        moeda: MOEDA_CHECKOUT_IBE,
         nome,
         email,
         whatsapp,
