@@ -9,6 +9,7 @@ datasource db {
 }
 
 model Instituicao {
+  acordosRenegociacao AcordoRenegociacao[]
   configuracaoTermosMatricula TermoMatriculaConfiguracao?
   termosMatricula TermoMatricula[]
   contextosDocumentosPersonalizados ContextoDocumentoPersonalizado[]
@@ -338,6 +339,7 @@ model RedeInstitucional {
 }
 
 model User {
+  acordosRenegociacao AcordoRenegociacao[]
   registrosTermosMatricula TermoMatriculaAceite[] @relation("RegistroTermoMatricula")
   eventosTermosMatricula TermoMatriculaEvento[] @relation("EventoTermoMatricula")
 
@@ -692,6 +694,7 @@ model ImpersonacaoSuporte {
 }
 
 model Aluno {
+  acordosRenegociacao AcordoRenegociacao[]
   registrosDesenvolvimento RegistroDesenvolvimento[]
   id                           Int                         @id @default(autoincrement())
   nome                         String
@@ -1006,6 +1009,32 @@ model Pagamento {
   @@index([instituicaoId])
   @@index([alunoId])
   @@index([lancamentoId])
+}
+
+model AcordoRenegociacao {
+  id             String   @id @default(cuid())
+  instituicaoId  Int
+  alunoId        Int
+  responsavelId  Int
+  responsavelNome String
+  estado         String   @default("PROPOSTA")
+  moeda          String   @db.VarChar(3)
+  total          Decimal  @db.Decimal(18, 2)
+  desconto       Decimal  @db.Decimal(18, 2)
+  entrada        Decimal  @db.Decimal(18, 2)
+  liquido        Decimal  @db.Decimal(18, 2)
+  restante       Decimal  @db.Decimal(18, 2)
+  origens        Json
+  parcelas       Json
+  justificativa  String   @db.Text
+  chave          String   @db.VarChar(64)
+  createdAt      DateTime @default(now())
+  instituicao    Instituicao @relation(fields: [instituicaoId], references: [id], onDelete: Restrict)
+  aluno          Aluno @relation(fields: [alunoId, instituicaoId], references: [id, instituicaoId], onDelete: Restrict)
+  responsavel    User @relation(fields: [responsavelId, instituicaoId], references: [id, instituicaoId], onDelete: Restrict)
+
+  @@unique([instituicaoId, chave])
+  @@index([instituicaoId, alunoId, createdAt])
 }
 
 model LancamentoFinanceiro {
