@@ -1,3 +1,4 @@
+import { decimalBRL, encargoBRL, moedaBaixaManual, totaisBaixaBRL, ErroMoedaCronograma } from "@/lib/financeiro/moeda-encargos";
 import { cotarDescontoPontualidade, diaFinanceiro, lerDescontoPontualidade } from "@/lib/financeiro/desconto-pontualidade";
 import { calcularSaldoParcela, centavos } from "@/lib/financeiro/divergencias";
 import { NextRequest, NextResponse } from "next/server";
@@ -465,6 +466,13 @@ if (!podeUsarFinanceiroCompleto(user.plano || "ESSENCIAL")) {
       );
     }
 
+    const moedaOperacao = moedaBaixaManual(lancamento.moeda, lancamento.pagamentos);
+    if (moedaOperacao === "BRL") {
+      decimalBRL(valorPago);
+      for (const ajuste of [descontoInformado, jurosInformado, multaInformada]) {
+        if (ajuste !== null) decimalBRL(ajuste);
+      }
+    }
     const hoje = new Date();
     hoje.setHours(0, 0, 0, 0);
 
@@ -501,34 +509,40 @@ if (!podeUsarFinanceiroCompleto(user.plano || "ESSENCIAL")) {
       jurosInformado !== null
         ? jurosInformado + (temPontualidade ? Number(lancamento.jurosValor || 0) : 0)
         : estaAtrasadoParaCalculo
-        ? Number(
+        ? (moedaOperacao === "BRL" ? encargoBRL(Number(lancamento.valorOriginal || 0), config.jurosPadrao) : Number(
             (
               (Number(lancamento.valorOriginal || 0) * config.jurosPadrao) /
               100
             ).toFixed(2)
-          )
+          ))
         : Number(lancamento.jurosValor || 0);
 
     const multaValor =
       multaInformada !== null
         ? multaInformada + (temPontualidade ? Number(lancamento.multaValor || 0) : 0)
         : estaAtrasadoParaCalculo
-        ? Number(
+        ? (moedaOperacao === "BRL" ? encargoBRL(Number(lancamento.valorOriginal || 0), config.multaPadrao) : Number(
             (
               (Number(lancamento.valorOriginal || 0) * config.multaPadrao) /
               100
             ).toFixed(2)
-          )
+          ))
         : Number(lancamento.multaValor || 0);
 
-    const valorFinal = calcularValorFinal(
+    // Os ajustes derivados de somas de centavos podem ter residuos binarios.
+    const exato = moedaOperacao === "BRL" ? totaisBaixaBRL(
+      Number(lancamento.valorOriginal || 0), Number(descontoValor.toFixed(2)),
+      Number(jurosValor.toFixed(2)), Number(multaValor.toFixed(2)),
+      lancamento.pagamentos.map(p => Number(p.valorPago || 0)), valorPago,
+    ) : null;
+    const valorFinal = exato?.valorFinal ?? calcularValorFinal(
       Number(lancamento.valorOriginal || 0),
       descontoValor,
       jurosValor,
       multaValor
     );
 
-    const totalJaPago = Number(
+    const totalJaPago = exato?.totalJaPago ?? Number(
   lancamento.pagamentos
     .reduce((acc, pag) => acc + Number(pag.valorPago || 0), 0)
     .toFixed(2)
@@ -541,7 +555,7 @@ if (lancamento.status === "PAGO" || totalJaPago >= valorFinal) {
   );
 }
 
-const saldoAntesDoPagamento = Number((valorFinal - totalJaPago).toFixed(2));
+const saldoAntesDoPagamento = exato?.saldoAntes ?? Number((valorFinal - totalJaPago).toFixed(2));
 
 if (saldoAntesDoPagamento <= 0) {
   return NextResponse.json(
@@ -561,8 +575,8 @@ if (valorPago > saldoAntesDoPagamento) {
   );
 }
 
-const novoTotalPago = Number((totalJaPago + valorPago).toFixed(2));
-const saldoRestante = Number((valorFinal - novoTotalPago).toFixed(2));
+const novoTotalPago = exato?.novoTotalPago ?? Number((totalJaPago + valorPago).toFixed(2));
+const saldoRestante = exato?.saldoRestante ?? Number((valorFinal - novoTotalPago).toFixed(2));
 
 if (!config.permitirPagamentoParcial && valorPago < saldoAntesDoPagamento) {
   return NextResponse.json(
@@ -618,9 +632,9 @@ if (!caixaAberto) {
 });
 
       const dadosBaixa = {
-        descontoValor,
-        jurosValor,
-        multaValor,
+        descontoValor: exato ? Number(descontoValor.toFixed(2)) : descontoValor,
+        jurosValor: exato ? Number(jurosValor.toFixed(2)) : jurosValor,
+        multaValor: exato ? Number(multaValor.toFixed(2)) : multaValor,
         valorFinal,
         valorPago: novoTotalPago,
         pagoEm: novoStatus === "PAGO" ? new Date() : lancamento.pagoEm,
@@ -776,6 +790,7 @@ await tx.caixa.update({
 
     return NextResponse.json(atualizado);
   } catch (e: any) {
+    if (e instanceof ErroMoedaCronograma) return NextResponse.json({ error: e.message, codigo: e.codigo }, { status: 409 });
     if (e?.message === "LANCAMENTO_ALTERADO") {
       return NextResponse.json({ error: "Este lançamento mudou. Atualize os recebimentos antes de registrar a baixa." }, { status: 409 });
     }

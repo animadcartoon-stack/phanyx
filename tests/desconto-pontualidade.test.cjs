@@ -136,9 +136,9 @@ test("variáveis do contrato usam a regra da matrícula e a mensalidade após a 
   assert.equal(montarDadosBolsaDocumento({ valorMensalidade: 360 }).textoDescontoPontualidadeContrato, "");
 });
 
-test("baixa manual grava valor recebido, desconto e status de quitação no caixa", async () => {
+for (const moeda of [null, "BRL"]) test(`baixa manual grava valor recebido, desconto e status de quitação no caixa (${moeda ?? "legado"})`, async () => {
   const dados = {
-    ...parcela, aluno: { id: 8, nome: "Aluno fictício" },
+    ...parcela, moeda, aluno: { id: 8, nome: "Aluno fictício" },
     vencimento: new Date("2099-03-10"), updatedAt: new Date(),
   };
   const movimentos = [];
@@ -208,6 +208,23 @@ test("baixa manual grava valor recebido, desconto e status de quitação no caix
   assert.equal(dados.valorFinal, 743.9);
   assert.equal(movimentos[2].valor, 743.9);
   assert.deepEqual(valoresGravados, [285, 360, 743.9]);
+  if (moeda === "BRL") {
+    db.configuracaoFinanceiraInstituicao.findUnique = async () => ({ permitirPagamentoParcial: true });
+    Object.assign(dados, { status:"PARCIAL", valorOriginal:100.05, valorFinal:100.05, valorPago:10.01,
+      descontoValor:0, jurosValor:0, multaValor:0, valorAntecipacaoAbatida:0,
+      pagamentos:[{valorPago:10.01,moeda:"BRL"}], matricula:{descontoPontualidade:null} });
+    const parcial = { json:async()=>({lancamentoId:42,valorPago:10.02,formaPagamento:"PIX"}) };
+    assert.equal((await PATCH(parcial)).status,200);
+    assert.equal(dados.valorPago,20.03);
+    assert.equal(dados.status,"PARCIAL");
+    assert.equal(movimentos[3].valor,10.02);
+    const invalido = { json:async()=>({lancamentoId:42,valorPago:1.001,formaPagamento:"PIX"}) };
+    assert.equal((await PATCH(invalido)).status,409);
+    assert.equal(movimentos.length,4);
+  }
+  dados.moeda="USD";
+  assert.equal((await PATCH(tradicional)).status,409);
+  assert.equal(movimentos.length,moeda === "BRL" ? 4 : 3);
 });
 
 
