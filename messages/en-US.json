@@ -348,6 +348,7 @@
     "communicationShort": "Comm.",
     "notifications": "Notifications",
     "notificationsDescription": "Important PHANYX updates",
+    "notificationSound": "Notification sound",
     "viewAllNotifications": "View all notifications",
     "masterDashboard": "Master Dashboard",
     "signInAsUser": "Sign in as user",

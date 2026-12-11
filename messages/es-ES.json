@@ -348,6 +348,7 @@
     "communicationShort": "Comun.",
     "notifications": "Notificaciones",
     "notificationsDescription": "Actualizaciones importantes de PHANYX",
+    "notificationSound": "Sonido de las notificaciones",
     "viewAllNotifications": "Ver todas las notificaciones",
     "masterDashboard": "Panel Master",
     "signInAsUser": "Iniciar sesión como usuario",

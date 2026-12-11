@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { getUserFromToken } from "@/lib/server-auth";
 import { gerarNotificacoesSistema } from "@/lib/notificacoes/gerarNotificacoesSistema";
 import { filtroNotificacoesDoUsuario } from "@/lib/notificacoes/filtro-notificacoes-reunioes";
+import { filtroAvisoPixMatricula } from "@/lib/notificacoes/aviso-pix-matricula";
 
 export async function GET(request: Request) {
   try {
@@ -42,9 +43,10 @@ export async function GET(request: Request) {
       await gerarNotificacoesSistema(usuarioBanco.instituicaoId);
     }
 
-    const whereVisivel = await filtroNotificacoesDoUsuario(
-      usuarioBanco.id, usuarioBanco.instituicaoId
-    );
+    const whereVisivel = { AND: [
+      await filtroNotificacoesDoUsuario(usuarioBanco.id, usuarioBanco.instituicaoId),
+      filtroAvisoPixMatricula(usuarioBanco.id, usuarioBanco.instituicaoId),
+    ] };
     const notificacoes = await prisma.notificacao.findMany({
       where: whereVisivel,
       orderBy: [{ lida: "asc" }, { criadoEm: "desc" }],
@@ -57,6 +59,7 @@ export async function GET(request: Request) {
     return NextResponse.json({
       notificacoes,
       totalNaoLidas,
+      escopoSom: `${usuarioBanco.instituicaoId}:${usuarioBanco.id}`,
     });
   } catch (error: any) {
     console.error("Erro ao listar notificações:", error);
@@ -163,6 +166,7 @@ export async function PATCH(req: Request) {
           { usuarioId: user.id },
           { usuarioId: null, instituicaoId: user.instituicaoId },
         ],
+        AND: filtroAvisoPixMatricula(user.id, user.instituicaoId),
       },
     });
 
