@@ -103,9 +103,12 @@ export async function revisarContratacao(
 
       const lancamentos = await tx.lancamentoFinanceiro.findMany({
         where: { ...vinculo, tipo: { in: ["MATRICULA", "MENSALIDADE"] } },
-        include: { _count: { select: { pagamentos: true, movimentosCaixa: true, cobrancasFinanceiras: true } } },
+        include: { _count: { select: { pagamentos: true, movimentosCaixa: true, cobrancasFinanceiras: true } }, renegociacaoVinculo: { select: { papel: true } } },
         orderBy: [{ vencimento: "asc" }, { id: "asc" }],
       });
+      if (lancamentos.some(l => l.renegociacaoVinculo?.papel === "ORIGEM")) {
+        throw new ErroRevisaoValores("Há uma renegociação efetivada nesta matrícula. A revisão exige conferência financeira.");
+      }
       if (lancamentos.some(l => l.pagoEm || Number(l.valorPago) > 0 || l.status === "PAGO" ||
           l.status === "PARCIAL" || l._count.pagamentos || l._count.movimentosCaixa || l._count.cobrancasFinanceiras)) {
         throw new ErroRevisaoValores("Há recebimentos ou cobranças emitidas nesta matrícula. A diferença exige revisão financeira.");

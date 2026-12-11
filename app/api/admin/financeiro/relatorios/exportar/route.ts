@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import { origemSubstituida, valorConsideradoRelatorio, textosRelatorioRenegociacao } from "@/lib/financeiro/renegociacao-relatorio";
 import { prisma } from "@/lib/prisma";
 import { getUserFromToken } from "@/lib/server-auth";
 
@@ -14,6 +15,7 @@ export async function GET(req: NextRequest) {
 
     const inicio = searchParams.get("inicio");
     const fim = searchParams.get("fim");
+    const rotulos = textosRelatorioRenegociacao(searchParams.get("locale") || "pt-BR");
 
     const where: any = {
       instituicaoId: user.instituicaoId,
@@ -35,6 +37,7 @@ export async function GET(req: NextRequest) {
       where,
       include: {
         aluno: true,
+        renegociacaoVinculo: { select: { papel: true, acordo: { select: { estado: true } } } },
       },
       orderBy: {
         createdAt: "desc",
@@ -51,6 +54,8 @@ export async function GET(req: NextRequest) {
         "Pago",
         "Status",
         "Vencimento",
+        rotulos.historico,
+        "Renegociação",
       ],
     ];
 
@@ -60,12 +65,14 @@ export async function GET(req: NextRequest) {
         l.aluno?.matricula || "",
         l.tipo,
         l.descricao || "",
-        String(l.valorFinal ?? l.valorOriginal ?? 0),
+        String(valorConsideradoRelatorio(l)),
         String(l.valorPago ?? 0),
         l.status,
         l.vencimento
           ? new Date(l.vencimento).toLocaleDateString("pt-BR")
           : "",
+        String(l.valorFinal ?? l.valorOriginal ?? 0),
+        origemSubstituida(l) ? rotulos.origem : "",
       ]);
     });
 

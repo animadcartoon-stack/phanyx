@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { valorConsideradoRelatorio } from "@/lib/financeiro/renegociacao-relatorio";
 import { prisma } from "@/lib/prisma";
 import { getUserFromToken } from "@/lib/server-auth";
 import { podeUsarFinanceiroCompleto } from "@/lib/permissoesPlano";
@@ -49,6 +50,7 @@ if (!podeUsarFinanceiroCompleto(user.plano || "ESSENCIAL")) {
       include: {
   aluno: true,
   pagamentos: true,
+  renegociacaoVinculo: { select: { papel: true, acordo: { select: { estado: true } } } },
   polo: true, 
 },
       orderBy: {
@@ -99,7 +101,7 @@ const alunosInadimplentes = Object.values(contador).filter(
 ).length;
 
     const totalLancado = lancamentos.reduce(
-      (acc, item) => acc + Number(item.valorFinal ?? item.valorOriginal ?? 0),
+      (acc, item) => acc + valorConsideradoRelatorio(item),
       0
     );
 
@@ -174,7 +176,7 @@ const alunosInadimplentes = Object.values(contador).filter(
     };
 
     for (const item of lancamentos) {
-      const valor = Number(item.valorFinal ?? item.valorOriginal ?? 0);
+      const valor = valorConsideradoRelatorio(item);
       if (item.tipo in resumoPorTipo) {
         resumoPorTipo[item.tipo as keyof typeof resumoPorTipo] += valor;
       }
