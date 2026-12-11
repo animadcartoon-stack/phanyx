@@ -154,3 +154,8 @@ Teste local com PostgreSQL descartável, Asaas simulado e caixa de e-mail de tes
 - [ ] Navegar até o envio com Tab, testar arquivo de imagem até 10 MB e recusar arquivo maior sem apagar a edição anterior.
 - [ ] Testar varinha mágica e modal de corte, com imagens pequenas e em tela estreita. Conferir que a moldura e o arquivo gerado não excedem os limites da imagem.
 - [ ] Com imagem fictícia, verificar PNG/WebP transparentes e JPG com fundo branco. Não consumir créditos nem testar checkout no ambiente público.
+
+## Fluxo acadêmico internacional entre os três portais
+- [ ] Em ambiente isolado, secretaria e professor veem a turma fictícia da própria instituição; verifique data civil no Portal do Professor com o navegador num fuso a oeste de UTC.
+- [ ] Como aluno de teste, /aluno/dashboard abre Disciplinas da matrícula e /aluno/notas abre o Boletim autenticado. Valor de demonstração do navegador não pode aparecer. Confira também a chamada e o horário registrados.
+- [ ] Repita a leitura nos cinco idiomas, nos três temas e em tela estreita. Não tratar esta conferência como validação de todas as telas ou de escalas e regras de aprovação por país.

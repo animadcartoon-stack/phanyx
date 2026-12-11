@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
+import { formatarDataCivilAcademica } from "@/lib/internacionalizacao/data-civil-academica";
 import { copyTurmasAvulsas } from "@/lib/professor/turmas-avulsas-copy";
 import { combinarTurmasProfessor, type TurmaUnificada as Turma } from "@/lib/professor/turmas-unificadas";
 
@@ -24,12 +25,6 @@ type TurmaAgrupada = {
 };
 
 const TURNOS = ["Matutino", "Vespertino", "Noturno", "EAD / Livre"];
-
-function formatarData(data: string | null | undefined, locale: string) {
-  if (!data) return "—";
-
-  return new Date(data).toLocaleDateString(locale);
-}
 
 function diaSemanaHoje() {
   const dia = new Date().getDay();
@@ -329,8 +324,8 @@ function TurmaAgrupadaCard({
           </p>
 
           <p className="mt-1 text-xs text-slate-500">
-            {t("start")}: {formatarData(turma.dataInicio, locale)} •{" "}
-            {t("end")}: {formatarData(turma.dataFim, locale)}
+            {t("start")}: {formatarDataCivilAcademica(turma.dataInicio, locale)} •{" "}
+            {t("end")}: {formatarDataCivilAcademica(turma.dataFim, locale)}
           </p>
         </div>
 
@@ -434,9 +429,9 @@ function TurmaAgrupadaCard({
 
                                 <p className="mt-1 text-sm text-slate-600">
                                   <strong>{t("start")}:</strong>{" "}
-                                  {formatarData(disciplina.dataInicio, locale)}{" "}
+                                  {formatarDataCivilAcademica(disciplina.dataInicio, locale)}{" "}
                                   <strong className="ml-2">{t("end")}:</strong>{" "}
-                                  {formatarData(disciplina.dataFim, locale)}
+                                  {formatarDataCivilAcademica(disciplina.dataFim, locale)}
                                 </p>
 
                                 <p
