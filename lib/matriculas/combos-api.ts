@@ -1,3 +1,4 @@
+import { ErroMoedaContratacao } from "@/lib/financeiro/moeda-contratacao";
 import { NextResponse } from "next/server";
 import { ErroContratoMatricula } from "@/lib/contratos/validacao-contrato";
 import { getUserFromToken } from "@/lib/server-auth";
@@ -12,6 +13,7 @@ export async function administradorCombos() {
 }
 
 export function erroCombos(error: unknown) {
+  if (error instanceof ErroMoedaContratacao) return NextResponse.json({ codigo: error.codigo, error: error.message }, { status: 409 });
   if (error instanceof ErroContratoMatricula) {
     return NextResponse.json({ codigo: error.codigo, error: error.message }, { status: error.status });
   }
