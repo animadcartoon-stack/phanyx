@@ -24,6 +24,19 @@ export function conferirParcelaAcordo(r: Registro) {
   if (pago > nominal || centavosExatos(r.valorPago ?? 0) !== pago || (r.status === 'PAGO' && pago !== nominal)) throw Error('PAGAMENTO_ACORDO_INVALIDO');
   return { total: nominal, pago, saldo: nominal - pago };
 }
+// Mesma data civil usada pelo historico e pelo processamento de atrasos, sem hora local do servidor.
+export function atrasoCivilAcordo(vencimento: string, hoje: string, tolerancia: number): boolean {
+  const civil = (s: string) => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) throw Error('DATA_ACORDO_INVALIDA');
+    const d = new Date(s + 'T00:00:00Z');
+    if (!Number.isFinite(d.getTime()) || d.toISOString().slice(0,10) !== s) throw Error('DATA_ACORDO_INVALIDA');
+    return d;
+  };
+  if (!Number.isSafeInteger(tolerancia) || tolerancia < 0 || tolerancia > 3650) throw Error('TOLERANCIA_ACORDO_INVALIDA');
+  const limite = civil(vencimento);
+  limite.setUTCDate(limite.getUTCDate() + tolerancia);
+  return civil(hoje).getTime() > limite.getTime();
+}
 export function statusParcelaAcordo(r: Registro, atrasada: boolean): 'PAGO' | 'ATRASADO' | 'PARCIAL' | 'PENDENTE' {
   const v = conferirParcelaAcordo(r);
   return v.saldo === BigInt(0) ? 'PAGO' : atrasada ? 'ATRASADO' : v.pago > BigInt(0) ? 'PARCIAL' : 'PENDENTE';

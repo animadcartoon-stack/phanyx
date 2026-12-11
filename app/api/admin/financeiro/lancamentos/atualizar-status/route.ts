@@ -1,6 +1,7 @@
-import { lerDescontoPontualidade } from "@/lib/financeiro/desconto-pontualidade";
+import { lerDescontoPontualidade, diaFinanceiro } from "@/lib/financeiro/desconto-pontualidade";
+import { filtroMensalidadesAtrasadas, idsComMensalidadesAtrasadas, filtroAlunoParaInadimplencia } from "@/lib/financeiro/inadimplencia-academica";
 import { NextResponse } from "next/server";
-import { papelFinanceiroAcordo, statusParcelaAcordo } from "@/lib/financeiro/renegociacao-recebimentos";
+import { papelFinanceiroAcordo, statusParcelaAcordo, atrasoCivilAcordo } from "@/lib/financeiro/renegociacao-recebimentos";
 import { matriculaCancelada, filtroMatriculaNaoCancelada } from "@/lib/financeiro/matricula-cancelada";
 import { prisma } from "@/lib/prisma";
 import { getUserFromToken } from "@/lib/server-auth";
@@ -94,7 +95,7 @@ export async function POST() {
     let totalPagos = 0;
     let acordosParaConferencia = 0;
 
-    const contadorMensalidadesAtrasadas: Record<number, number> = {};
+    const diaAcordos = diaFinanceiro(new Date());
 
     for (const lancamento of lancamentos) {
       if (lancamento.status === "CANCELADO" || matriculaCancelada(lancamento.matricula)) continue;
@@ -112,7 +113,7 @@ export async function POST() {
       if (papelAcordo !== 'NORMAL') {
         if (papelAcordo !== 'COBRANCA' || !lancamento.vencimento) { acordosParaConferencia++; continue; }
         let status: ReturnType<typeof statusParcelaAcordo>;
-        try { status = statusParcelaAcordo(lancamento, hoje > addDias(lancamento.vencimento, diasTolerancia)); }
+        try { status = statusParcelaAcordo(lancamento, atrasoCivilAcordo(lancamento.vencimento.toISOString().slice(0, 10), diaAcordos, diasTolerancia)); }
         catch { acordosParaConferencia++; continue; }
         const atualizado = await prisma.lancamentoFinanceiro.updateMany({
           where: { id: lancamento.id, instituicaoId: user.instituicaoId, updatedAt: lancamento.updatedAt, status: { not: 'CANCELADO' }, ...filtroMatriculaNaoCancelada() },
@@ -157,8 +158,6 @@ export async function POST() {
           if (status === "PARCIAL") totalParciais += 1;
           if (status === "ATRASADO") {
             totalAtrasados += 1;
-            contadorMensalidadesAtrasadas[lancamento.alunoId] =
-              (contadorMensalidadesAtrasadas[lancamento.alunoId] || 0) + 1;
           }
         }
         continue;
@@ -219,14 +218,6 @@ export async function POST() {
 
       if (atualizacao.count !== 1) continue;
 
-      if (novoStatus === "ATRASADO" && lancamento.tipo === "MENSALIDADE") {
-        if (!contadorMensalidadesAtrasadas[lancamento.alunoId]) {
-          contadorMensalidadesAtrasadas[lancamento.alunoId] = 0;
-        }
-
-        contadorMensalidadesAtrasadas[lancamento.alunoId] += 1;
-      }
-
       totalAtualizados += 1;
 
       if (novoStatus === "PENDENTE") totalPendentes += 1;
@@ -235,38 +226,22 @@ export async function POST() {
       if (novoStatus === "PAGO") totalPagos += 1;
     }
 
-    const idsInadimplentes = Object.entries(contadorMensalidadesAtrasadas)
-      .filter(
-        ([_, quantidade]) =>
-          quantidade >= quantidadeMensalidadesParaBloqueio
-      )
-      .map(([alunoId]) => Number(alunoId));
-
-    if (idsInadimplentes.length > 0) {
+    // Reconsulta apos atualizar os lancamentos: nao decide por contadores de escritas parciais.
+    const vencidas = await prisma.lancamentoFinanceiro.findMany({
+      where: filtroMensalidadesAtrasadas(user.instituicaoId), select: { alunoId: true },
+    });
+    const idsInadimplentes = idsComMensalidadesAtrasadas(vencidas, quantidadeMensalidadesParaBloqueio);
+    if (bloquearAlunoInadimplente && idsInadimplentes.length > 0) {
       await prisma.aluno.updateMany({
-        where: {
-          instituicaoId: user.instituicaoId,
-          id: {
-            in: idsInadimplentes,
-          },
-        },
-        data: {
-          statusAluno: bloquearAlunoInadimplente ? "INADIMPLENTE" : "ATIVO",
-        },
+        where: { ...filtroAlunoParaInadimplencia(user.instituicaoId, 'ATIVO'), id: { in: idsInadimplentes } },
+        data: { statusAluno: "INADIMPLENTE" },
       });
     }
-
+    // Preserva a regra de liberacao tradicional, mas nunca libera automaticamente um aluno com acordo.
     await prisma.aluno.updateMany({
-      where: {
-        instituicaoId: user.instituicaoId,
-        id: {
-          notIn: idsInadimplentes.length > 0 ? idsInadimplentes : [-1],
-        },
-        statusAluno: "INADIMPLENTE",
-      },
-      data: {
-        statusAluno: "ATIVO",
-      },
+      where: { ...filtroAlunoParaInadimplencia(user.instituicaoId, 'INADIMPLENTE'),
+        ...(bloquearAlunoInadimplente && idsInadimplentes.length ? { id: { notIn: idsInadimplentes } } : {}) },
+      data: { statusAluno: "ATIVO" },
     });
 
     return NextResponse.json({

@@ -1,4 +1,4 @@
-import { conferirParcelaAcordo, statusParcelaAcordo } from './renegociacao-recebimentos';
+import { conferirParcelaAcordo, statusParcelaAcordo, atrasoCivilAcordo } from './renegociacao-recebimentos';
 import { decimalMonetario, unidadesMinimas } from './nucleo-multimoeda';
 import { simularRenegociacao } from './renegociacao-previa';
 type Registro = Parameters<typeof conferirParcelaAcordo>[0] & {id:number;vencimento:Date|null};
@@ -29,8 +29,7 @@ export function acompanharAcordo(a:Acordo,hoje:string,tolerancia:number){
   const parcelas=esperadas.map(e=>{
     const v=vinculos.find(v=>v.papel===e.papel&&v.numero===e.numero);if(!v||!v.lancamento.vencimento||v.lancamento.vencimento.toISOString().slice(0,10)!==e.vencimento)throw Error('VINCULO');
     const r=v.lancamento;const n=conferirParcelaAcordo(r);if(fmt(n.total)!==e.valor)throw Error('VALOR');
-    const limite=new Date(e.vencimento+'T00:00:00Z');limite.setUTCDate(limite.getUTCDate()+tolerancia);
-    const status=statusParcelaAcordo(r,hoje>limite.toISOString().slice(0,10));
+    const status=statusParcelaAcordo(r,atrasoCivilAcordo(e.vencimento,hoje,tolerancia));
     if(status==='ATRASADO')atrasadas++;pago+=n.pago;saldo+=n.saldo;
     return {...e,pago:fmt(n.pago),saldo:fmt(n.saldo),status};
   });
