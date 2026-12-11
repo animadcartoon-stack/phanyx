@@ -92,3 +92,9 @@ O boletim preserva os valores e máximos originais e o calendário de liberaçã
 O catálogo exibe, copia e insere códigos em inglês. Os equivalentes em português continuam aceitos, inclusive em modelos antigos. Preservar a competência obrigatória do holerite e o vínculo com o processo de cancelamento ou trancamento. O CPF continua distinto do documento de identidade; para passaporte e outros documentos usar os campos de tipo e número de identificação.
 
 Na emissão administrativa, a matrícula define a moeda quando registrada, sem conversão cambial. Não somar lançamentos explicitamente registrados em moedas diferentes. A data de nascimento e as datas civis de trancamento não dependem do fuso do servidor. O PDF novo preserva idioma e fuso usados na emissão; os documentos antigos mantêm seu padrão e seus dados salvos. No histórico administrativo as horas aprovadas vêm do Resultado Final oficial, sem calcular índice acadêmico a partir das notas de provas.
+
+## Emissão de modelos de RH — escolha do registro
+
+Para novas emissões administrativas de férias, rescisão e ASO, selecionar o registro explicitamente. A lista e a emissão devem concordar: mesma instituição e funcionário, sem registros arquivados ou cancelados, e com tipo de exame compatível com o modelo. O atalho legado aceita o ID correto ou um único registro compatível; nunca escolhe automaticamente entre vários. Nenhum documento emitido é reprocessado.
+
+Nos modelos de férias/rescisão usados por instituições estrangeiras, requerer confirmação da moeda original. A moeda não está registrada nesses lançamentos de RH e não se faz conversão nem se presume a moeda da instituição. Não usar verbas e blocos específicos do Brasil em modelos estrangeiros, nem misturar valores de folha, férias e rescisão com uma confirmação única.

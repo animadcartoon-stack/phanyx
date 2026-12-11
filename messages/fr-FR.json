@@ -12102,6 +12102,23 @@
     }
   },
   "AdminDocuments": {
+    "rhSelection": {
+      "title": "Dossiers RH",
+      "ferias": "Période de congés",
+      "rescisao": "Fin du contrat de travail",
+      "exame": "Examen de santé au travail",
+      "loading": "Chargement des dossiers…",
+      "none": "Aucun dossier disponible",
+      "choose": "Sélectionnez le dossier correspondant",
+      "loadError": "Impossible de charger les dossiers. Sélectionnez à nouveau le salarié.",
+      "context": "Utilisez un modèle de salarié, d’enseignant ou de RH.",
+      "invalid": "Le dossier sélectionné est indisponible ou ne correspond pas au modèle.",
+      "localFields": "Ce modèle contient des champs propres au Brésil. Choisissez un modèle adapté au pays.",
+      "confirmCurrency": "Indiquez la devise dans laquelle les montants ont été enregistrés.",
+      "currency": "Devise du dossier",
+      "splitAmounts": "Utilisez des modèles distincts pour les montants de congés, de fin de contrat et de paie.",
+      "currencyHelp": "Confirmez la devise d’origine auprès des RH (trois lettres, par exemple EUR). PHANYX ne convertit pas les montants."
+    },
     "common": {
       "reload": "Recharger",
       "open": "Ouvrir",

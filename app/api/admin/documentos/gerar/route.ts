@@ -1,3 +1,5 @@
+import { exameCompativel, moedaRhConfirmada, paisRhInternacional, requisitosRegistroRh } from "@/lib/documentos/registros-rh-template";
+import { statusRhInvalidos } from "@/lib/documentos/opcoes-registros-rh-servidor";
 import { valoresHistoricoTemplate } from "@/lib/documentos/historico-template";
 import { montarDadosAnuidadeContrato, VARIAVEIS_ANUIDADE_CONTRATO } from "@/lib/contratos/anuidade-contrato";
 import { idiomaTemplateDocumento, moedaTemplateDocumento, fusoTemplateDocumento } from "@/lib/documentos/idioma-template";
@@ -633,6 +635,8 @@ export async function POST(req: Request) {
         ? Number(body.ocorrenciaId)
         : null;
 
+    const feriasId = Number(body?.feriasId || 0);
+    const exameId = Number(body?.exameId || 0);
     const rescisaoId =
       body?.rescisaoId
         ? Number(body.rescisaoId)
@@ -905,6 +909,28 @@ export async function POST(req: Request) {
       },
     });
 
+    const requisitosRh = requisitosRegistroRh(template.tipo, tagsCanonicas);
+    const rhInternacional = paisRhInternacional(config?.paisCodigo, config?.moedaPadrao);
+    const moedaRh = moedaRhConfirmada(body?.moedaRhConfirmada);
+    const idsRh = { ferias: feriasId, rescisao: rescisaoId ?? 0, exame: exameId };
+    const erroRh = (codigo: string, error: string, status = 400) => NextResponse.json({ codigo, error }, { status });
+    if (requisitosRh.familias.length && !ehDocumentoFuncionario) {
+      return erroRh("RH_CONTEXTO", "Use um modelo com contexto de funcionário, professor ou RH.");
+    }
+    if (requisitosRh.familias.some(f => !Number.isSafeInteger(idsRh[f]) || idsRh[f] <= 0)) {
+      return erroRh("RH_SELECIONE_REGISTRO", "Selecione o registro correspondente de RH.");
+    }
+    if (rhInternacional && requisitosRh.monetario &&
+      (usaTagsHolerite || requisitosRh.familias.filter(f => f !== "exame").length > 1)) {
+      return erroRh("RH_MOEDAS_SEPARADAS", "Emita as verbas de férias, rescisão e holerite em modelos separados.");
+    }
+    if (rhInternacional && requisitosRh.camposLocais) {
+      return erroRh("RH_MODELO_BRASILEIRO", "Este modelo contém verbas específicas do Brasil. Use um modelo apropriado para o país.");
+    }
+    if (rhInternacional && requisitosRh.monetario && !moedaRh) {
+      return erroRh("RH_CONFIRME_MOEDA", "Informe a moeda em que os valores do registro selecionado foram cadastrados.");
+    }
+
     let aluno = null as any;
     let matricula = null as any;
     let funcionario = null as any;
@@ -935,7 +961,7 @@ export async function POST(req: Request) {
               id: funcionarioId,
               instituicaoId:
                 user.instituicaoId,
-              ativo: true,
+              ...(!requisitosRh.familias.includes("rescisao") ? { ativo: true } : {}),
             },
 
             include: {
@@ -1065,54 +1091,27 @@ export async function POST(req: Request) {
       ehDocumentoFuncionario &&
       funcionario
     ) {
-      ferias =
-        await prisma.feriasRH.findFirst({
-          where: {
-            funcionarioId:
-              funcionario.id,
-            instituicaoId:
-              user.instituicaoId,
-          },
-          orderBy: {
-            criadoEm: "desc",
-          },
+      const escopoRh = { funcionarioId: funcionario.id, instituicaoId: user.instituicaoId };
+      if (requisitosRh.familias.includes("ferias")) {
+        ferias = await prisma.feriasRH.findFirst({
+          where: { ...escopoRh, id: feriasId, arquivada: false, cancelada: false, status: { notIn: statusRhInvalidos, mode: "insensitive" } },
         });
-
-      exame =
-        await prisma.exameMedicoRH.findFirst({
-          where: {
-            funcionarioId:
-              funcionario.id,
-            instituicaoId:
-              user.instituicaoId,
-          },
-          orderBy: {
-            criadoEm: "desc",
-          },
+        if (!ferias) return erroRh("RH_REGISTRO_INVALIDO", "O período de férias selecionado não está disponível.", 404);
+      }
+      if (requisitosRh.familias.includes("exame")) {
+        exame = await prisma.exameMedicoRH.findFirst({
+          where: { ...escopoRh, id: exameId, arquivado: false, cancelado: false, OR: [{ resultado: null }, { resultado: { notIn: statusRhInvalidos, mode: "insensitive" } }] },
         });
-
-      rescisao =
-        rescisaoId
-          ? await prisma.rescisaoRH.findFirst({
-              where: {
-                id: rescisaoId,
-                funcionarioId:
-                  funcionario.id,
-                instituicaoId:
-                  user.instituicaoId,
-              },
-            })
-          : await prisma.rescisaoRH.findFirst({
-              where: {
-                funcionarioId:
-                  funcionario.id,
-                instituicaoId:
-                  user.instituicaoId,
-              },
-              orderBy: {
-                criadoEm: "desc",
-              },
-            });
+        if (!exame || !exameCompativel(template.tipo, exame.tipo)) {
+          return erroRh("RH_REGISTRO_INVALIDO", "O exame selecionado não está disponível ou não corresponde ao tipo de ASO.", 404);
+        }
+      }
+      if (requisitosRh.familias.includes("rescisao")) {
+        rescisao = await prisma.rescisaoRH.findFirst({
+          where: { ...escopoRh, id: rescisaoId as number, arquivada: false, cancelada: false, status: { notIn: statusRhInvalidos, mode: "insensitive" } },
+        });
+        if (!rescisao) return erroRh("RH_REGISTRO_INVALIDO", "A rescisão selecionada não está disponível.", 404);
+      }
 
       ocorrencia =
         ocorrenciaId
@@ -1371,7 +1370,7 @@ export async function POST(req: Request) {
       }
     }
 
-    moedaDocumento = moedaTemplateDocumento(matricula?.moeda, ehDocumentoFuncionario ? "BRL" : config?.moedaPadrao);
+    moedaDocumento = moedaTemplateDocumento(matricula?.moeda, ehDocumentoFuncionario ? (rhInternacional && requisitosRh.monetario ? moedaRh : "BRL") : config?.moedaPadrao);
     const fusoDocumento = fusoTemplateDocumento(config?.fusoHorario);
     if (
       valorInformado !== null
@@ -1951,19 +1950,13 @@ export async function POST(req: Request) {
               ),
 
             valorFerias:
-              formatarMoeda(
-                ferias?.valorFerias
-              ),
+              ferias?.valorFerias == null ? "—" : formatarMoeda(ferias?.valorFerias),
 
             valorTercoConstitucional:
-              formatarMoeda(
-                ferias?.valorTercoConstitucional
-              ),
+              ferias?.valorTercoConstitucional == null ? "—" : formatarMoeda(ferias?.valorTercoConstitucional),
 
             valorLiquidoFerias:
-              formatarMoeda(
-                ferias?.valorLiquidoFerias
-              ),
+              ferias?.valorLiquidoFerias == null ? "—" : formatarMoeda(ferias?.valorLiquidoFerias),
 
             tipoAso:
               exame?.tipo || "",
@@ -2008,59 +2001,37 @@ export async function POST(req: Request) {
               ),
 
             saldoSalario:
-              formatarMoeda(
-                rescisao?.saldoSalario
-              ),
+              rescisao?.saldoSalario == null ? "—" : formatarMoeda(rescisao?.saldoSalario),
 
             feriasVencidas:
-              formatarMoeda(
-                rescisao?.feriasVencidas
-              ),
+              rescisao?.feriasVencidas == null ? "—" : formatarMoeda(rescisao?.feriasVencidas),
 
             feriasProporcionais:
-              formatarMoeda(
-                rescisao?.feriasProporcionais
-              ),
+              rescisao?.feriasProporcionais == null ? "—" : formatarMoeda(rescisao?.feriasProporcionais),
 
             decimoTerceiroProporcional:
-              formatarMoeda(
-                rescisao?.decimoTerceiroProporcional
-              ),
+              rescisao?.decimoTerceiroProporcional == null ? "—" : formatarMoeda(rescisao?.decimoTerceiroProporcional),
 
             avisoPrevio:
-              formatarMoeda(
-                rescisao?.avisoPrevio
-              ),
+              rescisao?.avisoPrevio == null ? "—" : formatarMoeda(rescisao?.avisoPrevio),
 
             multaFgts:
-              formatarMoeda(
-                rescisao?.multaFgts
-              ),
+              rescisao?.multaFgts == null ? "—" : formatarMoeda(rescisao?.multaFgts),
 
             descontoInss:
-              formatarMoeda(
-                rescisao?.descontoInss
-              ),
+              rescisao?.descontoInss == null ? "—" : formatarMoeda(rescisao?.descontoInss),
 
             descontoIrrf:
-              formatarMoeda(
-                rescisao?.descontoIrrf
-              ),
+              rescisao?.descontoIrrf == null ? "—" : formatarMoeda(rescisao?.descontoIrrf),
 
             outrosDescontos:
-              formatarMoeda(
-                rescisao?.outrosDescontos
-              ),
+              rescisao?.outrosDescontos == null ? "—" : formatarMoeda(rescisao?.outrosDescontos),
 
             valorBrutoRescisao:
-              formatarMoeda(
-                rescisao?.valorBrutoRescisao
-              ),
+              rescisao?.valorBrutoRescisao == null ? "—" : formatarMoeda(rescisao?.valorBrutoRescisao),
 
             valorLiquidoRescisao:
-              formatarMoeda(
-                rescisao?.valorLiquidoRescisao
-              ),
+              rescisao?.valorLiquidoRescisao == null ? "—" : formatarMoeda(rescisao?.valorLiquidoRescisao),
 
             valorRescisao:
               formatarMoeda(
@@ -2763,6 +2734,10 @@ export async function POST(req: Request) {
                     ? template.camposVisuais
                     : [],
 
+                ...(requisitosRh.familias.length ? {
+                  __phanyxRegistrosRh: Object.fromEntries(requisitosRh.familias.map(f => [f, idsRh[f]])),
+                  ...(requisitosRh.monetario ? { __phanyxMoedaRh: moedaDocumento } : {}),
+                } : {}),
                 __phanyxIdiomaEmissao: localeDocumento,
                 ...(fusoDocumento ? { __phanyxFusoEmissao: fusoDocumento } : {}),
                 __phanyxValoresResolvidos:

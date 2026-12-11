@@ -91,7 +91,6 @@ export async function GET() {
       prisma.funcionario.findMany({
         where: {
           instituicaoId,
-          ativo: true,
         },
 
         orderBy: {
@@ -102,6 +101,7 @@ export async function GET() {
           id: true,
           nome: true,
           cargo: true,
+          ativo: true,
         },
       }),
 

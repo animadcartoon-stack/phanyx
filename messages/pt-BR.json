@@ -12102,6 +12102,23 @@
     }
   },
   "AdminDocuments": {
+    "rhSelection": {
+      "title": "Registros de RH",
+      "ferias": "Período de férias",
+      "rescisao": "Rescisão",
+      "exame": "Exame ocupacional",
+      "loading": "Carregando registros…",
+      "none": "Não há registros disponíveis",
+      "choose": "Selecione o registro correspondente",
+      "loadError": "Não foi possível carregar os registros. Selecione o funcionário novamente.",
+      "context": "Use um modelo com contexto de funcionário, professor ou RH.",
+      "invalid": "O registro selecionado não está disponível ou não corresponde ao modelo.",
+      "localFields": "Este modelo contém campos específicos do Brasil. Escolha um modelo adequado ao país.",
+      "confirmCurrency": "Informe a moeda em que os valores foram registrados.",
+      "currency": "Moeda do registro",
+      "splitAmounts": "Emita as verbas de férias, rescisão e holerite em modelos separados.",
+      "currencyHelp": "Confirme a moeda original com o RH (três letras, por exemplo EUR). O PHANYX não converte valores."
+    },
     "common": {
       "reload": "Recarregar",
       "open": "Abrir",

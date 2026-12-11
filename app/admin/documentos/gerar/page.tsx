@@ -1,5 +1,7 @@
 "use client";
 
+import { formatarDataCivilAcademica } from "@/lib/internacionalizacao/data-civil-academica";
+import { requisitosRegistroRh, moedaRhConfirmada, type FamiliaRegistroRh } from "@/lib/documentos/registros-rh-template";
 import { getLegacyDocumentTagKey } from "@/lib/documentos/tags-documentos";
 
 import { abrirVisualizacaoNavegador } from "@/lib/documentos/abrir-visualizacao-navegador";
@@ -54,6 +56,7 @@ type FuncionarioDocumento = {
   codigoFuncionario?: string | null;
   dataAdmissao?: string | null;
   statusFuncionario?: string | null;
+  ativo?: boolean;
 };
 
 type ProfessorDocumento = {
@@ -71,6 +74,20 @@ type ProfessorDocumento = {
   } | null;
 };
 
+type OpcaoRegistroRh = { id: number; data: string; fim?: string };
+type SelecaoRegistroRh = {
+  opcoes: Record<FamiliaRegistroRh, OpcaoRegistroRh[]>;
+  internacional: boolean;
+};
+type CodigoErroRh = "RH_CONTEXTO" | "RH_SELECIONE_REGISTRO" | "RH_REGISTRO_INVALIDO" | "RH_MODELO_BRASILEIRO" | "RH_CONFIRME_MOEDA" | "RH_MOEDAS_SEPARADAS";
+const errosRegistroRh: Record<CodigoErroRh, "rhSelection.context" | "rhSelection.choose" | "rhSelection.invalid" | "rhSelection.localFields" | "rhSelection.confirmCurrency" | "rhSelection.splitAmounts"> = {
+  RH_CONTEXTO: "rhSelection.context",
+  RH_SELECIONE_REGISTRO: "rhSelection.choose",
+  RH_REGISTRO_INVALIDO: "rhSelection.invalid",
+  RH_MODELO_BRASILEIRO: "rhSelection.localFields",
+  RH_MOEDAS_SEPARADAS: "rhSelection.splitAmounts",
+  RH_CONFIRME_MOEDA: "rhSelection.confirmCurrency",
+};
 type HoleriteDocumento = {
   id: number;
   funcionarioId: number;
@@ -428,6 +445,12 @@ export default function GerarDocumentoPage() {
     return t(fallbackKey);
   }
 
+  const [registrosRh, setRegistrosRh] = useState<SelecaoRegistroRh | null>(null);
+  const [idsRh, setIdsRh] = useState<Partial<Record<FamiliaRegistroRh, string>>>({});
+  const [moedaRh, setMoedaRh] = useState("");
+  const [carregandoRh, setCarregandoRh] = useState(false);
+  const [falhaRh, setFalhaRh] = useState(false);
+
   const [templates, setTemplates] =
     useState<Template[]>([]);
 
@@ -530,6 +553,10 @@ export default function GerarDocumentoPage() {
     contextoSelecionado ===
     "rh";
 
+  const requisitosRh = requisitosRegistroRh(templateSelecionado?.tipo ?? "", templateSelecionado?.tags ?? []);
+  const usaSelecaoRh = ehDocumentoFuncionario && requisitosRh.familias.length > 0;
+
+
   const usaTagsHolerite =
     Array.isArray(
       templateSelecionado?.tags
@@ -538,6 +565,10 @@ export default function GerarDocumentoPage() {
       (tag) =>
         TAGS_HOLERITE_DOCUMENTO.has(getLegacyDocumentTagKey(tag))
     );
+
+  const exigeModelosSeparados = Boolean(registrosRh?.internacional && requisitosRh.monetario &&
+    (usaTagsHolerite || requisitosRh.familias.filter(f => f !== "exame").length > 1));
+  const bloqueioModeloRh = Boolean(registrosRh?.internacional && requisitosRh.camposLocais) || exigeModelosSeparados;
 
   const funcionarioIdSelecionado =
     (() => {
@@ -771,6 +802,29 @@ export default function GerarDocumentoPage() {
     usaTagsHolerite,
     funcionarioIdSelecionado,
   ]);
+
+  useEffect(() => {
+    setRegistrosRh(null);
+    setIdsRh({});
+    setMoedaRh("");
+    setFalhaRh(false);
+    if (!usaSelecaoRh || !funcionarioIdSelecionado || !templateId) {
+      setCarregandoRh(false);
+      return;
+    }
+    const controller = new AbortController();
+    setCarregandoRh(true);
+    const params = new URLSearchParams({ funcionarioId: String(funcionarioIdSelecionado), templateId });
+    void fetch(`/api/admin/documentos/registros-rh?${params}`, { signal: controller.signal, cache: "no-store" })
+      .then(async res => {
+        if (!res.ok) throw new Error("RH");
+        const data = await res.json() as SelecaoRegistroRh;
+        if (!controller.signal.aborted) setRegistrosRh(data);
+      })
+      .catch(() => { if (!controller.signal.aborted) setFalhaRh(true); })
+      .finally(() => { if (!controller.signal.aborted) setCarregandoRh(false); });
+    return () => controller.abort();
+  }, [usaSelecaoRh, funcionarioIdSelecionado, templateId]);
 
   async function carregarDados() {
     // PERFORMANCE PHANYX - DOCUMENTOS EMISSAO FASE 2B
@@ -1080,6 +1134,14 @@ export default function GerarDocumentoPage() {
           ? 2
           : 1;
 
+      if (usaSelecaoRh && (!registrosRh || requisitosRh.familias.some(f => !registrosRh.opcoes[f].some(r => String(r.id) === idsRh[f])))) {
+        setErro(t("rhSelection.choose")); return;
+      }
+      if (bloqueioModeloRh) { setErro(t(exigeModelosSeparados ? "rhSelection.splitAmounts" : "rhSelection.localFields")); return; }
+      if (usaSelecaoRh && registrosRh?.internacional && requisitosRh.monetario && !moedaRhConfirmada(moedaRh)) {
+        setErro(t("rhSelection.confirmCurrency")); return;
+      }
+
       const res = await fetch(
         "/api/admin/documentos/gerar",
         {
@@ -1096,6 +1158,12 @@ export default function GerarDocumentoPage() {
             templateId:
               Number(templateId),
 
+            ...(usaSelecaoRh ? {
+              feriasId: Number(idsRh.ferias) || null,
+              rescisaoId: Number(idsRh.rescisao) || null,
+              exameId: Number(idsRh.exame) || null,
+              moedaRhConfirmada: moedaRh,
+            } : {}),
             funcionarioId:
               funcionarioIdEnvio,
 
@@ -1141,7 +1209,7 @@ export default function GerarDocumentoPage() {
 
       if (!res.ok) {
         setErro(
-          mensagemErroApi(
+          (Object.hasOwn(errosRegistroRh, data?.codigo ?? "") ? t(errosRegistroRh[data.codigo as CodigoErroRh]) : null) ?? mensagemErroApi(
             data?.error,
             "generate.errors.generate"
           )
@@ -1393,7 +1461,7 @@ export default function GerarDocumentoPage() {
 
               {funcionarios.length > 0 && (
                 <optgroup label={t("generate.person.employeesGroup")}>
-                  {funcionarios.map(
+                  {funcionarios.filter(f => f.ativo !== false || requisitosRh.familias.includes("rescisao")).map(
                     (funcionario) => (
                       <option
                         key={`funcionario-${funcionario.id}`}
@@ -1435,6 +1503,36 @@ export default function GerarDocumentoPage() {
                   </optgroup>
                 )}
             </select>
+
+            {usaSelecaoRh && (
+              <fieldset className="mt-4 space-y-3">
+                <legend className="phanyx-doc-label text-sm font-semibold">{t("rhSelection.title")}</legend>
+                {falhaRh && <p role="alert">{t("rhSelection.loadError")}</p>}
+                {requisitosRh.familias.map(f => (
+                  <label key={f} className="block text-sm">
+                    <span className="phanyx-doc-label mb-2 block">{t(`rhSelection.${f}`)}</span>
+                    <select className="phanyx-doc-input w-full" data-rh-family={f} value={idsRh[f] ?? ""}
+                      disabled={!registrosRh || carregandoRh || !registrosRh.opcoes[f].length}
+                      onChange={event => setIdsRh(prev => ({ ...prev, [f]: event.target.value }))}>
+                      <option value="">{carregandoRh ? t("rhSelection.loading") : !funcionarioIdSelecionado
+                        ? t("generate.person.select") : registrosRh?.opcoes[f].length ? t("rhSelection.choose") : t("rhSelection.none")}</option>
+                      {registrosRh?.opcoes[f].map(r => (
+                        <option key={r.id} value={r.id}>#{r.id} · {formatarDataCivilAcademica(r.data, locale)}{r.fim ? ` – ${formatarDataCivilAcademica(r.fim, locale)}` : ""}</option>
+                      ))}
+                    </select>
+                  </label>
+                ))}
+                {bloqueioModeloRh ? <p role="alert" className="text-red-700 dark:text-red-300">{t(exigeModelosSeparados ? "rhSelection.splitAmounts" : "rhSelection.localFields")}</p>
+                  : registrosRh?.internacional && requisitosRh.monetario && (
+                    <label className="block text-sm">
+                      <span className="phanyx-doc-label mb-2 block">{t("rhSelection.currency")}</span>
+                      <input className="phanyx-doc-input w-full" name="moedaRh" maxLength={3} autoComplete="off" autoCapitalize="characters" placeholder="EUR" value={moedaRh}
+                        onChange={event => setMoedaRh(event.target.value.toUpperCase())} />
+                      <span className="phanyx-doc-muted mt-1 block">{t("rhSelection.currencyHelp")}</span>
+                    </label>
+                  )}
+              </fieldset>
+            )}
 
             {usaTagsHolerite && (
               <div className="mt-4">
@@ -1717,7 +1815,9 @@ export default function GerarDocumentoPage() {
               gerarDocumento
             }
             disabled={
-              loading
+              loading || (usaSelecaoRh && (!registrosRh || bloqueioModeloRh ||
+                requisitosRh.familias.some(f => !registrosRh.opcoes[f].some(r => String(r.id) === idsRh[f])) ||
+                (registrosRh.internacional && requisitosRh.monetario && !moedaRhConfirmada(moedaRh))))
             }
             className="phanyx-doc-primary-action disabled:cursor-not-allowed disabled:opacity-60"
           >

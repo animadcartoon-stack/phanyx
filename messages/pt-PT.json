@@ -12103,6 +12103,23 @@
     }
   },
   "AdminDocuments": {
+    "rhSelection": {
+      "title": "Registos de RH",
+      "ferias": "Período de férias",
+      "rescisao": "Cessação do contrato",
+      "exame": "Exame de saúde ocupacional",
+      "loading": "A carregar registos…",
+      "none": "Não há registos disponíveis",
+      "choose": "Selecione o registo correspondente",
+      "loadError": "Não foi possível carregar os registos. Selecione novamente o trabalhador.",
+      "context": "Utilize um modelo no contexto de trabalhador, docente ou RH.",
+      "invalid": "O registo selecionado não está disponível ou não corresponde ao modelo.",
+      "localFields": "Este modelo contém campos específicos do Brasil. Escolha um modelo adequado ao país.",
+      "confirmCurrency": "Indique a moeda em que os valores foram registados.",
+      "currency": "Moeda do registo",
+      "splitAmounts": "Emita os valores de férias, cessação e recibo salarial em modelos separados.",
+      "currencyHelp": "Confirme com os RH a moeda original (três letras, por exemplo EUR). O PHANYX não converte valores."
+    },
     "common": {
       "reload": "Recarregar",
       "open": "Abrir",
