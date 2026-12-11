@@ -1,3 +1,4 @@
+import { moedaTemplateDocumento } from "@/lib/documentos/idioma-template";
 import {
   expandDocumentTagValues,
 } from "@/lib/documentos/tags-documentos";
@@ -37,12 +38,10 @@ export function montarValoresPreviewDocumento(
       "pt-BR"
     );
 
-  const moedaDocumento =
-    localeDocumento === "pt-BR"
-      ? "BRL"
-      : localeDocumento === "en-US"
-      ? "USD"
-      : "EUR";
+  const moedaDocumento = moedaTemplateDocumento(
+    config?.moedaPadrao,
+    localeDocumento === "pt-BR" ? "BRL" : localeDocumento === "en-US" ? "USD" : "EUR"
+  );
 
   const moedaPreview = (valor: number) =>
     new Intl.NumberFormat(
@@ -56,6 +55,7 @@ export function montarValoresPreviewDocumento(
   const dadosBolsaPreview =
     montarDadosBolsaDocumento(
       {
+        moeda: moedaDocumento,
         valorMensalidade: 1000,
         bolsaPercentual: 20,
         descontoPontualidade: { antecipado: { percentual: 10, diasAntecedencia: 3 }, vencimento: { percentual: 5, diasAntecedencia: 0 } },
@@ -282,6 +282,9 @@ export function montarValoresPreviewDocumento(
     observacoesCancelamentoMatricula:
       "Valores sujeitos à conferência e baixa financeira antes da finalização.",
 
+    dataNascimentoAluno: new Intl.DateTimeFormat(localeDocumento, { timeZone: "UTC" }).format(new Date("2001-04-19T00:00:00Z")),
+    numeroDocumentoIdentidadeAluno: "ABC123456",
+    tipoDocumentoIdentidadeAluno: "PASS",
     nomeAluno:
       "Aluno Exemplo",
 
@@ -391,10 +394,10 @@ export function montarValoresPreviewDocumento(
       "- Novo Testamento A \u2014 96h<br>" +
       "- Teologia B\u00edblica \u2014 64h",
     valorContrato:
-      "R$ 2.000,00",
+      moedaPreview(2000),
 
     valorMatricula:
-      "R$ 350,00",
+      moedaPreview(350),
 
     ...dadosBolsaPreview,
 

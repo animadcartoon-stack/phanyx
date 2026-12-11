@@ -165,3 +165,13 @@ Teste local com PostgreSQL descartável, Asaas simulado e caixa de e-mail de tes
 - [ ] Em banco fictício, o professor salva 16/20 e o aluno vê 16/20. Uma tentativa acima de 20 deve falhar sem persistência; não exibir sucesso sem a resposta de gravação.
 - [ ] Com 8/10, 16/20 e uma prova retida, o boletim exibe indicador de 80%, sem revelar a nota retida. Zero registrado e ausência são distintos. Não tomar o indicador como média oficial.
 - [ ] Conferir traduções, temas e celular. Não recalcular histórico, aprovação ou emissão de certificados nesta revisão.
+
+## Modelos de documentos — primeira rodada internacional (11/12/2026)
+
+- [x] Associar as variáveis do catálogo a códigos públicos em inglês e verificar equivalência com códigos em português.
+- [x] Em ambiente local com dados fictícios, conferir PDF de contrato em EUR nos cinco idiomas, nascimento, matrícula e identificação; verificar rótulos automáticos do PDF.
+- [x] Comparar holerites emitidos com os dois conjuntos de códigos e bloquear emissão sem competência; comparar cancelamento e trancamento com códigos nos dois idiomas.
+- [x] Conferir histórico com disciplina e horas de aprovação oficiais. Índice acumulado e escola de origem foram informados manualmente para o teste, não calculados.
+- [x] Conferir catálogo e ação Copiar no computador e no celular, com os cinco idiomas e os três temas (30 combinações).
+- [ ] Ampliar a cobertura por tipo de documento: campos manuais e opcionais, amostras de prévia, rescisão, ASO, férias, formatos e assinaturas; conteúdo livre e cláusulas de textos locais exigem revisão própria. Emissão de folha de pagamento estrangeira não está homologada.
+- [ ] Validar o Preview com banco de testes isolado e obter autorização antes de integrar ou publicar.

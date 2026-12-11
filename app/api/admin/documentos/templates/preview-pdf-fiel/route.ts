@@ -512,6 +512,7 @@ export async function POST(
     const rotulosCampos = camposInterativos[localeDocumento as LocalePhanyx];
     const renderizacao =
       montarRenderizacaoDocumento({
+        locale: localeDocumento,
         conteudo: conteudoHtml,
 
         formatoImpressao,

@@ -84,3 +84,9 @@ Preservar os endereços antigos do Portal do Aluno como atalhos para Disciplinas
 ## Conferência administrativa e boletim
 A consulta de Notas no Administrativo é somente leitura por turma, com registros reais de provas/atividades na própria instituição. A correção da entrega é feita pelo professor autorizado, respeita a nota máxima e só confirma após resposta de persistência. O atalho legado não é via de lançamento.
 O boletim preserva os valores e máximos originais e o calendário de liberação. Seu indicador é descritivo e não representa média oficial, pesos, aprovação ou certificado. Notas retidas ou vazias não entram no cálculo; zero registrado entra. Não alterar resultados nem históricos para exibir o indicador.
+
+## Modelos de documentos — variáveis internacionais
+
+O catálogo exibe, copia e insere códigos em inglês. Os equivalentes em português continuam aceitos, inclusive em modelos antigos. Preservar a competência obrigatória do holerite e o vínculo com o processo de cancelamento ou trancamento. O CPF continua distinto do documento de identidade; para passaporte e outros documentos usar os campos de tipo e número de identificação.
+
+Na emissão administrativa, a matrícula define a moeda quando registrada, sem conversão cambial. Não somar lançamentos explicitamente registrados em moedas diferentes. A data de nascimento e as datas civis de trancamento não dependem do fuso do servidor. O PDF novo preserva idioma e fuso usados na emissão; os documentos antigos mantêm seu padrão e seus dados salvos. No histórico administrativo as horas aprovadas vêm do Resultado Final oficial, sem calcular índice acadêmico a partir das notas de provas.

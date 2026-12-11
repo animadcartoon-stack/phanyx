@@ -1,3 +1,7 @@
+import { valoresHistoricoTemplate } from "@/lib/documentos/historico-template";
+import { montarDadosAnuidadeContrato, VARIAVEIS_ANUIDADE_CONTRATO } from "@/lib/contratos/anuidade-contrato";
+import { idiomaTemplateDocumento, moedaTemplateDocumento, fusoTemplateDocumento } from "@/lib/documentos/idioma-template";
+import { formatarDataCivilAcademica } from "@/lib/internacionalizacao/data-civil-academica";
 import { resumoCursosDocumento } from "@/lib/documentos/cursos-contratados";
 import { valoresEtapaDocumento } from "@/lib/academico/organizacao";
 import { anexarResumoModalidades } from "@/lib/contratos/resumo-modalidades";
@@ -13,40 +17,6 @@ import { montarDadosBolsaDocumento } from "@/lib/documentos/bolsa-documento";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
-
-function formatarDataAtual() {
-  return new Date().toLocaleDateString("pt-BR");
-}
-
-function formatarDataDocumento(
-  data?: Date | string | null
-) {
-  if (!data) {
-    return "";
-  }
-
-  const valor =
-    new Date(data);
-
-  if (
-    Number.isNaN(
-      valor.getTime()
-    )
-  ) {
-    return "";
-  }
-
-  return valor.toLocaleDateString(
-    "pt-BR"
-  );
-}
-
-function formatarMoeda(valor: number) {
-  return Number(valor || 0).toLocaleString("pt-BR", {
-    style: "currency",
-    currency: "BRL",
-  });
-}
 
 function escaparRegex(valor: string) {
   return valor.replace(
@@ -82,7 +52,8 @@ function listarTagsNaoResolvidas(
 }
 
 function calcularIdadeAluno(
-  dataNascimento?: Date | string | null
+  dataNascimento: Date | string | null | undefined,
+  fuso?: string,
 ) {
   if (!dataNascimento) {
     return null;
@@ -99,23 +70,13 @@ function calcularIdadeAluno(
     return null;
   }
 
-  const hoje = new Date();
-
-  let idade =
-    hoje.getFullYear() -
-    nascimento.getFullYear();
-
-  const aniversarioAindaNaoOcorreu =
-    hoje.getMonth() <
-    nascimento.getMonth() ||
-    (hoje.getMonth() ===
-      nascimento.getMonth() &&
-      hoje.getDate() <
-      nascimento.getDate());
-
-  if (aniversarioAindaNaoOcorreu) {
-    idade -= 1;
-  }
+  const partesHoje = new Intl.DateTimeFormat("en-US", { timeZone: fuso, year: "numeric", month: "numeric", day: "numeric" }).formatToParts(new Date());
+  const parte = (tipo: "year" | "month" | "day") => Number(partesHoje.find(p => p.type === tipo)?.value);
+  const idadeNoAno = parte("year") - nascimento.getUTCFullYear();
+  const mesNascimento = nascimento.getUTCMonth() + 1;
+  const aniversarioAindaNaoOcorreu = parte("month") < mesNascimento ||
+    (parte("month") === mesNascimento && parte("day") < nascimento.getUTCDate());
+  const idade = idadeNoAno - Number(aniversarioAindaNaoOcorreu);
 
   return idade;
 }
@@ -246,31 +207,6 @@ function converterMoedaParaNumero(
   return Number.isFinite(numero)
     ? numero
     : null;
-}
-
-function formatarDataInformada(
-  valor: unknown
-) {
-  const texto =
-    String(valor ?? "").trim();
-
-  if (!texto) {
-    return "";
-  }
-
-  const data = new Date(
-    `${texto.slice(0, 10)}T12:00:00`
-  );
-
-  if (
-    Number.isNaN(data.getTime())
-  ) {
-    return texto;
-  }
-
-  return data.toLocaleDateString(
-    "pt-BR"
-  );
 }
 
 const UNIDADES_EXTENSO = [
@@ -551,21 +487,9 @@ const TAGS_TRANCAMENTO_DOCUMENTO = new Set([
   "situacaoAnteriorMatricula",
 ]);
 
-function formatarDataTrancamentoDocumento(
-  data: Date | string | null | undefined,
-  locale: string
-) {
-  if (!data) {
-    return "";
-  }
-
-  const valor = new Date(data);
-
-  if (Number.isNaN(valor.getTime())) {
-    return "";
-  }
-
-  return valor.toLocaleDateString(locale);
+function formatarDataTrancamentoDocumento(data: Date | string | null | undefined, locale: string) {
+  const formatada = formatarDataCivilAcademica(data instanceof Date && Number.isFinite(data.getTime()) ? data.toISOString() : typeof data === "string" ? data : null, locale);
+  return formatada === "—" ? "" : formatada;
 }
 
 function formatarDuracaoTrancamentoDocumento(
@@ -673,22 +597,12 @@ export async function POST(req: Request) {
 
     const body = await req.json();
 
-    const localesDocumento =
-      new Set([
-        "pt-BR",
-        "pt-PT",
-        "en-US",
-        "es-ES",
-        "fr-FR",
-      ]);
-
-    const localeDocumento =
-      localesDocumento.has(
-        String(body?.locale || "")
-      )
-        ? String(body.locale)
-        : "pt-BR";
-
+    const localeDocumento = idiomaTemplateDocumento(body?.locale);
+    let moedaDocumento = "BRL";
+    const formatarMoeda = (valor: number) => new Intl.NumberFormat(localeDocumento, {
+      style: "currency", currency: moedaDocumento,
+    }).format(Number(valor || 0));
+    const formatarDataDocumento = (data?: Date | string | null) => formatarDataTrancamentoDocumento(data, localeDocumento);
 
     const templateId = Number(body?.templateId);
     const alunoId = body?.alunoId ? Number(body.alunoId) : null;
@@ -835,10 +749,12 @@ export async function POST(req: Request) {
         )
       );
 
+    const tagsCanonicas = new Set(Array.from(tagsDoTemplate, getLegacyDocumentTagKey));
+
     const usaTagsHolerite =
       Array.from(tagsDoTemplate).some(
         (tag) =>
-          TAGS_HOLERITE_DOCUMENTO.has(tag)
+          TAGS_HOLERITE_DOCUMENTO.has(getLegacyDocumentTagKey(tag))
       );
 
     const dadosPreenchimento:
@@ -855,77 +771,15 @@ export async function POST(req: Request) {
        * existem como tags no template.
        */
       if (
-        !tagsDoTemplate.has(chave)
+        !tagsCanonicas.has(getLegacyDocumentTagKey(chave))
       ) {
         continue;
       }
 
-      dadosPreenchimento[chave] =
+      dadosPreenchimento[getLegacyDocumentTagKey(chave)] =
         String(valor ?? "")
           .trim()
           .slice(0, 20000);
-    }
-
-    if (
-      valorInformado !== null
-    ) {
-      const valorFormatado =
-        formatarMoeda(
-          valorInformado
-        );
-
-      if (
-        tagsDoTemplate.has(
-          "valorDocumento"
-        )
-      ) {
-        dadosPreenchimento
-          .valorDocumento =
-          valorFormatado;
-      }
-
-      if (
-        tagsDoTemplate.has(
-          "valorRecebido"
-        )
-      ) {
-        dadosPreenchimento
-          .valorRecebido =
-          valorFormatado;
-      }
-
-      if (
-        tagsDoTemplate.has(
-          "valor"
-        )
-      ) {
-        dadosPreenchimento.valor =
-          valorFormatado;
-      }
-
-      if (
-        tagsDoTemplate.has(
-          "valorPorExtenso"
-        )
-      ) {
-        dadosPreenchimento
-          .valorPorExtenso =
-          valorMonetarioPorExtenso(
-            valorInformado
-          );
-      }
-    }
-
-    if (
-      dadosPreenchimento
-        .dataPagamento
-    ) {
-      dadosPreenchimento
-        .dataPagamento =
-        formatarDataInformada(
-          dadosPreenchimento
-            .dataPagamento
-        );
     }
 
     const tipoTemplateNormalizado =
@@ -1420,42 +1274,7 @@ export async function POST(req: Request) {
 
       matriculaId = cancelamentoDocumento.matriculaId;
 
-      const definirCancelamento =
-        (tag: string, valor: string) => {
-          if (tagsDoTemplate.has(tag)) {
-            dadosPreenchimento[tag] = valor;
-          }
-        };
 
-      const moedaCancelamento =
-        (valor: unknown) =>
-          formatarMoeda(Number(valor || 0));
-
-      const dataCancelamento =
-        (valor: unknown) => {
-          if (!valor) return "";
-          const data = new Date(String(valor));
-          return Number.isNaN(data.getTime())
-            ? ""
-            : data.toLocaleDateString(localeDocumento);
-        };
-
-      definirCancelamento("numeroProtocoloCancelamentoMatricula", String(cancelamentoDocumento.numeroProtocolo || ""));
-      definirCancelamento("dataSolicitacaoCancelamentoMatricula", dataCancelamento(cancelamentoDocumento.dataSolicitacao));
-      definirCancelamento("dataEfetivaCancelamentoMatricula", dataCancelamento(cancelamentoDocumento.dataEfetiva));
-      definirCancelamento("motivoCancelamentoMatricula", String(cancelamentoDocumento.motivo || ""));
-      definirCancelamento("responsavelCancelamentoMatricula", String(cancelamentoDocumento.finalizadoPorNomeSnapshot || cancelamentoDocumento.registradoPorNomeSnapshot || ""));
-      definirCancelamento("regraContratualCancelamento", String(cancelamentoDocumento.regraContratual || ""));
-      definirCancelamento("baseCalculoMultaCancelamento", moedaCancelamento(cancelamentoDocumento.baseCalculoMulta));
-      definirCancelamento("percentualMultaCancelamento", `${Number(cancelamentoDocumento.percentualMulta || 0)}%`);
-      definirCancelamento("valorParcelasVencidasCancelamento", moedaCancelamento(cancelamentoDocumento.valorParcelasVencidas));
-      definirCancelamento("valorMultaCancelamento", moedaCancelamento(cancelamentoDocumento.valorMulta));
-      definirCancelamento("valorJurosCancelamento", moedaCancelamento(cancelamentoDocumento.valorJuros));
-      definirCancelamento("valorCreditoCancelamento", moedaCancelamento(cancelamentoDocumento.valorCredito));
-      definirCancelamento("valorDevolucaoCancelamento", moedaCancelamento(cancelamentoDocumento.valorDevolucao));
-      definirCancelamento("valorTotalCancelamento", moedaCancelamento(cancelamentoDocumento.valorTotal));
-      definirCancelamento("situacaoFinanceiraCancelamento", String(cancelamentoDocumento.situacaoFinanceira || ""));
-      definirCancelamento("observacoesCancelamentoMatricula", String(cancelamentoDocumento.observacoes || ""));
     }
 
     if (matriculaId && Number.isFinite(matriculaId) && matriculaId > 0) {
@@ -1465,6 +1284,7 @@ export async function POST(req: Request) {
           instituicaoId: user.instituicaoId,
         },
         include: {
+          turmaPrincipal: { select: { dataFim: true } },
           aluno: {
             include: {
               polo: true,
@@ -1508,6 +1328,14 @@ export async function POST(req: Request) {
       );
 
       if (valorInformado === null) {
+        const moedaMatricula = moedaTemplateDocumento(matricula.moeda, config?.moedaPadrao);
+        const usaValorCalculado = ["valorContrato", "valor", "valorRecebido", "valorDocumento", "valorPorExtenso"]
+          .some((tag) => tagsCanonicas.has(tag));
+        if (usaValorCalculado && matricula.lancamentosFinanceiros.some(
+          (item: { moeda?: string | null }) => item.moeda && moedaTemplateDocumento(item.moeda) !== moedaMatricula
+        )) {
+          return NextResponse.json({ error: "A matrícula tem lançamentos em moedas diferentes. Informe o valor do documento na moeda da matrícula." }, { status: 400 });
+        }
         valorContrato = matricula.lancamentosFinanceiros.reduce(
           (acc, item) => acc + Number(item.valorFinal ?? item.valorOriginal ?? 0),
           0
@@ -1543,6 +1371,124 @@ export async function POST(req: Request) {
       }
     }
 
+    moedaDocumento = moedaTemplateDocumento(matricula?.moeda, ehDocumentoFuncionario ? "BRL" : config?.moedaPadrao);
+    const fusoDocumento = fusoTemplateDocumento(config?.fusoHorario);
+    if (
+      valorInformado !== null
+    ) {
+      const valorFormatado =
+        formatarMoeda(
+          valorInformado
+        );
+
+      if (
+        tagsCanonicas.has(
+          "valorDocumento"
+        )
+      ) {
+        dadosPreenchimento
+          .valorDocumento =
+          valorFormatado;
+      }
+
+      if (
+        tagsCanonicas.has(
+          "valorRecebido"
+        )
+      ) {
+        dadosPreenchimento
+          .valorRecebido =
+          valorFormatado;
+      }
+
+      if (
+        tagsCanonicas.has(
+          "valor"
+        )
+      ) {
+        dadosPreenchimento.valor =
+          valorFormatado;
+      }
+
+      if (
+        tagsCanonicas.has(
+          "valorPorExtenso"
+        ) && moedaDocumento === "BRL"
+      ) {
+        dadosPreenchimento
+          .valorPorExtenso =
+          valorMonetarioPorExtenso(valorInformado);
+      }
+    }
+
+    if (
+      dadosPreenchimento
+        .dataPagamento
+    ) {
+      dadosPreenchimento
+        .dataPagamento =
+        formatarDataDocumento(dadosPreenchimento.dataPagamento) || dadosPreenchimento.dataPagamento;
+    }
+
+    if (tagsCanonicas.has("valorPorExtenso") && moedaDocumento !== "BRL" && !dadosPreenchimento.valorPorExtenso) {
+      return NextResponse.json({ error: "Informe o valor por extenso na moeda do documento ou remova esse campo do modelo." }, { status: 400 });
+    }
+
+    if (cancelamentoDocumento) {
+      const definirCancelamento =
+        (tag: string, valor: string) => {
+          if (tagsCanonicas.has(tag)) {
+            dadosPreenchimento[tag] = valor;
+          }
+        };
+
+      const moedaCancelamento =
+        (valor: unknown) =>
+          formatarMoeda(Number(valor || 0));
+
+      const dataCancelamento = formatarDataDocumento;
+
+      definirCancelamento("numeroProtocoloCancelamentoMatricula", String(cancelamentoDocumento.numeroProtocolo || ""));
+      definirCancelamento("dataSolicitacaoCancelamentoMatricula", dataCancelamento(cancelamentoDocumento.dataSolicitacao));
+      definirCancelamento("dataEfetivaCancelamentoMatricula", dataCancelamento(cancelamentoDocumento.dataEfetiva));
+      definirCancelamento("motivoCancelamentoMatricula", String(cancelamentoDocumento.motivo || ""));
+      definirCancelamento("responsavelCancelamentoMatricula", String(cancelamentoDocumento.finalizadoPorNomeSnapshot || cancelamentoDocumento.registradoPorNomeSnapshot || ""));
+      definirCancelamento("regraContratualCancelamento", String(cancelamentoDocumento.regraContratual || ""));
+      definirCancelamento("baseCalculoMultaCancelamento", moedaCancelamento(cancelamentoDocumento.baseCalculoMulta));
+      definirCancelamento("percentualMultaCancelamento", `${Number(cancelamentoDocumento.percentualMulta || 0)}%`);
+      definirCancelamento("valorParcelasVencidasCancelamento", moedaCancelamento(cancelamentoDocumento.valorParcelasVencidas));
+      definirCancelamento("valorMultaCancelamento", moedaCancelamento(cancelamentoDocumento.valorMulta));
+      definirCancelamento("valorJurosCancelamento", moedaCancelamento(cancelamentoDocumento.valorJuros));
+      definirCancelamento("valorCreditoCancelamento", moedaCancelamento(cancelamentoDocumento.valorCredito));
+      definirCancelamento("valorDevolucaoCancelamento", moedaCancelamento(cancelamentoDocumento.valorDevolucao));
+      definirCancelamento("valorTotalCancelamento", moedaCancelamento(cancelamentoDocumento.valorTotal));
+      definirCancelamento("situacaoFinanceiraCancelamento", String(cancelamentoDocumento.situacaoFinanceira || ""));
+      definirCancelamento("observacoesCancelamentoMatricula", String(cancelamentoDocumento.observacoes || ""));
+    }
+
+    const pedeHistorico = tagsCanonicas.has("disciplinasPorSemestre") || tagsCanonicas.has("haTotalAprovada");
+    if (pedeHistorico && !matricula) {
+      return NextResponse.json({ error: "Selecione a matrícula para preencher as disciplinas e horas do histórico." }, { status: 400 });
+    }
+    const resultadosHistorico = pedeHistorico && tagsCanonicas.has("haTotalAprovada") && matricula
+      ? await prisma.resultadoFinal.findMany({
+          where: { instituicaoId: user.instituicaoId, alunoId: matricula.alunoId },
+          select: { turmaId: true, disciplinaId: true, situacao: true },
+        })
+      : [];
+    const dadosHistorico = pedeHistorico ? valoresHistoricoTemplate(matricula?.itens ?? [], resultadosHistorico, localeDocumento) : {};
+
+    const usaAnuidade = VARIAVEIS_ANUIDADE_CONTRATO.some(tag => tagsCanonicas.has(tag));
+    if (usaAnuidade && !matricula) {
+      return NextResponse.json({ error: "Selecione a matrícula para preencher as condições da anuidade." }, { status: 400 });
+    }
+    const dadosAnuidade = usaAnuidade && matricula
+      ? montarDadosAnuidadeContrato(template.conteudo, { ...matricula, moeda: moedaDocumento }, localeDocumento)
+      : null;
+    if (dadosAnuidade?.pendencia) {
+      return NextResponse.json({ error: dadosAnuidade.pendencia }, { status: 400 });
+    }
+
     const polo =
       aluno?.polo || null;
 
@@ -1561,7 +1507,7 @@ export async function POST(req: Request) {
 
     const idadeAluno =
       calcularIdadeAluno(
-        aluno?.dataNascimento
+        aluno?.dataNascimento, fusoDocumento
       );
 
     const alunoMenor =
@@ -1710,7 +1656,7 @@ export async function POST(req: Request) {
 
           const dadosBolsaDocumento =
             montarDadosBolsaDocumento(
-              matricula,
+              matricula ? { ...matricula, moeda: moedaDocumento } : null,
               localeDocumento
             );
 
@@ -1720,6 +1666,8 @@ export async function POST(req: Request) {
           > = {
             ...dadosPreenchimento,
             ...dadosBolsaDocumento,
+            ...dadosHistorico,
+            ...dadosAnuidade?.valores,
             logoInstituicao:
               marcadorLogoInstituicao,
             nomeInstituicao,
@@ -1801,20 +1749,12 @@ export async function POST(req: Request) {
 
             dataAdmissaoFuncionario:
               funcionario?.dataAdmissao
-                ? new Date(
-                  funcionario.dataAdmissao
-                ).toLocaleDateString(
-                  "pt-BR"
-                )
+                ? formatarDataDocumento(funcionario.dataAdmissao)
                 : "-",
 
             funcionarioDataAdmissao:
               funcionario?.dataAdmissao
-                ? new Date(
-                  funcionario.dataAdmissao
-                ).toLocaleDateString(
-                  "pt-BR"
-                )
+                ? formatarDataDocumento(funcionario.dataAdmissao)
                 : "-",
 
             tipoContratoFuncionario:
@@ -2490,6 +2430,11 @@ export async function POST(req: Request) {
             nomeAluno:
               aluno?.nome || "-",
 
+            dataNascimentoAluno: formatarDataDocumento(aluno?.dataNascimento) || dadosPreenchimento.dataNascimentoAluno || "-",
+            nacionalidadeAluno: aluno?.nacionalidade || dadosPreenchimento.nacionalidadeAluno || "-",
+            numeroDocumentoIdentidadeAluno: aluno?.numeroDocumento || aluno?.cpf || "-",
+            tipoDocumentoIdentidadeAluno: aluno?.tipoDocumento || (aluno?.cpf ? "CPF" : "-"),
+
             cpfAluno:
               aluno?.cpf || "-",
 
@@ -2574,20 +2519,12 @@ export async function POST(req: Request) {
 
             dataInicioAluno:
               matricula?.createdAt
-                ? new Date(
-                  matricula.createdAt
-                ).toLocaleDateString(
-                  "pt-BR"
-                )
+                ? new Date(matricula.createdAt).toLocaleDateString(localeDocumento, { timeZone: fusoDocumento })
                 : "-",
 
             dataMatricula:
               matricula?.createdAt
-                ? new Date(
-                  matricula.createdAt
-                ).toLocaleDateString(
-                  "pt-BR"
-                )
+                ? new Date(matricula.createdAt).toLocaleDateString(localeDocumento, { timeZone: fusoDocumento })
                 : "-",
 
             dataConclusao:
@@ -2701,9 +2638,7 @@ export async function POST(req: Request) {
             valorPorExtenso:
               dadosPreenchimento
                 .valorPorExtenso ||
-              valorMonetarioPorExtenso(
-                valorContrato
-              ),
+              valorMonetarioPorExtenso(valorContrato),
 
             nomeTitularContrato,
 
@@ -2729,27 +2664,19 @@ export async function POST(req: Request) {
               "-",
 
             dataAtual:
-              agora.toLocaleDateString(
-                "pt-BR"
-              ),
+              agora.toLocaleDateString(localeDocumento, { timeZone: fusoDocumento }),
 
             referenciaFinanceira:
               "Pagamento institucional",
 
             dataEmissao:
-              agora.toLocaleDateString(
-                "pt-BR"
-              ),
+              agora.toLocaleDateString(localeDocumento, { timeZone: fusoDocumento }),
 
             horaEmissao:
-              agora.toLocaleTimeString(
-                "pt-BR"
-              ),
+              agora.toLocaleTimeString(localeDocumento, { timeZone: fusoDocumento }),
 
             dataHoraEmissao:
-              agora.toLocaleString(
-                "pt-BR"
-              ),
+              agora.toLocaleString(localeDocumento, { timeZone: fusoDocumento }),
 
             numeroDocumento,
 
@@ -2836,6 +2763,8 @@ export async function POST(req: Request) {
                     ? template.camposVisuais
                     : [],
 
+                __phanyxIdiomaEmissao: localeDocumento,
+                ...(fusoDocumento ? { __phanyxFusoEmissao: fusoDocumento } : {}),
                 __phanyxValoresResolvidos:
                   valoresTemplate,
               } as any,

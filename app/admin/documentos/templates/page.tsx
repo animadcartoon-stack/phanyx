@@ -2375,6 +2375,8 @@ function AdminDocumentosTemplatesPage() {
     "{{responsavelLegal}}",
     "{{nomeAluno}}",
     "{{cpfAluno}}",
+    "{{tipoDocumentoIdentidadeAluno}}",
+    "{{numeroDocumentoIdentidadeAluno}}",
     "{{matriculaAluno}}",
     "{{statusAluno}}",
     "{{statusMatricula}}",
@@ -2672,6 +2674,20 @@ function AdminDocumentosTemplatesPage() {
       ondeUsar: "Todos os documentos acadêmicos.",
       categoria: "Documentos Gerais",
       palavras: ["aluno", "estudante", "nome do aluno", "nome estudante"],
+    },
+    "{{tipoDocumentoIdentidadeAluno}}": {
+      titulo: "Tipo do documento de identidade do aluno",
+      descricao: "Insere o tipo de identificação cadastrado, por exemplo, passaporte.",
+      ondeUsar: "Contratos e declarações de alunos internacionais.",
+      categoria: "Aluno",
+      palavras: ["identidade", "passaporte", "documento"],
+    },
+    "{{numeroDocumentoIdentidadeAluno}}": {
+      titulo: "Número do documento de identidade do aluno",
+      descricao: "Insere o número de identificação cadastrado, sem mudar o campo CPF.",
+      ondeUsar: "Contratos e declarações de alunos internacionais.",
+      categoria: "Aluno",
+      palavras: ["identidade", "passaporte", "documento"],
     },
     "{{cpfAluno}}": {
       titulo: "CPF do aluno",
@@ -4749,7 +4765,8 @@ function AdminDocumentosTemplatesPage() {
     let texto = limparHtmlParaPrevia(conteudo);
 
     for (const variavel of variaveisInteligentes) {
-      texto = texto.replaceAll(variavel.tag, `[${variavel.titulo}]`);
+      texto = texto.replaceAll(variavel.tag, `[${variavel.titulo}]`)
+        .replaceAll(tagPublicaDocumento(variavel.tag), `[${variavel.titulo}]`);
     }
 
     return texto.slice(0, 1200);
@@ -5338,61 +5355,36 @@ function AdminDocumentosTemplatesPage() {
                       .sort((a, b) => b.score - a.score)
                       .map(({ variavel }) => (
 
-                        <button
-                          key={variavel.tag}
-                          type="button"
-                          onClick={() => {
-                            if (tipo === "HISTORICO") {
-                              copiarVariavel(
-                                variavel.tag
-                              );
-                              return;
-                            }
-
-                            inserirVariavelNoEditor(
-                              variavel.tag
-                            );
-                          }}
-                          className="pdoc-card phanyx-doc-variable-card rounded-2xl border p-3 text-left text-xs transition"
-                        >
-                          <div className="phanyx-doc-variable-category mb-2 inline-flex rounded-full px-2 py-1 text-[10px] font-bold uppercase tracking-wide">
-                            {variavel.categoria}
-                          </div>
-                          <div className="flex items-center justify-between gap-2">
-                            <div className="font-mono font-bold text-blue-700 dark:text-blue-300">
-                              {tagPublicaDocumento(
-                                variavel.tag
-                              )}
-                            </div>
-
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.preventDefault();
-                                e.stopPropagation();
-                                copiarVariavel(variavel.tag);
-                              }}
-                              className="rounded-full bg-blue-600 px-2 py-1 text-[10px] font-bold text-white hover:bg-blue-700"
-                            >
-                              {t("variables.copy")}
-                            </button>
-                          </div>
-
-                          <div className="mt-1 font-semibold text-slate-800 dark:text-slate-100">
-                            {variavel.titulo}
-                          </div>
-
-                          <p className="mt-1 text-slate-600 dark:text-slate-300">
-                            {variavel.descricao}
-                          </p>
-
-                          <p className="mt-2 text-[11px] text-slate-500 dark:text-slate-400">
-                            {t("variables.useIn", {
-                              location:
-                                variavel.ondeUsar
-                            })}
-                          </p>
-                        </button>
+                        <div key={variavel.tag} className="pdoc-card phanyx-doc-variable-card relative min-w-0 rounded-2xl border text-xs transition">
+                          <button
+                            type="button"
+                            onClick={() => tipo === "HISTORICO" ? copiarVariavel(variavel.tag) : inserirVariavelNoEditor(variavel.tag)}
+                            className="block h-full w-full min-w-0 rounded-2xl p-3 text-left"
+                          >
+                            <span className="phanyx-doc-variable-category mb-2 mr-24 inline-block rounded-full px-2 py-1 text-[10px] font-bold uppercase tracking-wide">
+                              {variavel.categoria}
+                            </span>
+                            <span className="block break-all font-mono font-bold text-blue-700 dark:text-blue-300">
+                              {tagPublicaDocumento(variavel.tag)}
+                            </span>
+                            <span className="mt-1 block font-semibold text-slate-800 dark:text-slate-100">
+                              {variavel.titulo}
+                            </span>
+                            <span className="mt-1 block text-slate-600 dark:text-slate-300">
+                              {variavel.descricao}
+                            </span>
+                            <span className="mt-2 block text-[11px] text-slate-500 dark:text-slate-400">
+                              {t("variables.useIn", { location: variavel.ondeUsar })}
+                            </span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => copiarVariavel(variavel.tag)}
+                            className="absolute right-3 top-3 rounded-full bg-blue-700 px-2 py-1 text-[10px] font-bold text-white hover:bg-blue-800"
+                          >
+                            {t("variables.copy")}
+                          </button>
+                        </div>
                       ))}
                   </div>
                 </div>

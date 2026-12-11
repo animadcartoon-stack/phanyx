@@ -1,5 +1,7 @@
 "use client";
 
+import { getLegacyDocumentTagKey } from "@/lib/documentos/tags-documentos";
+
 import { abrirVisualizacaoNavegador } from "@/lib/documentos/abrir-visualizacao-navegador";
 import { rotulosNavegador } from "@/lib/documentos/visualizacao-navegador";
 import { useEffect, useState } from "react";
@@ -534,7 +536,7 @@ export default function GerarDocumentoPage() {
     ) &&
     templateSelecionado!.tags!.some(
       (tag) =>
-        TAGS_HOLERITE_DOCUMENTO.has(tag)
+        TAGS_HOLERITE_DOCUMENTO.has(getLegacyDocumentTagKey(tag))
     );
 
   const funcionarioIdSelecionado =
