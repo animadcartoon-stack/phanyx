@@ -1,40 +1,19 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { cookies } from "next/headers";
-import jwt from "jsonwebtoken";
+import { getUserFromToken } from "@/lib/server-auth";
+import { indicadorNotasLiberadas, notaDeProvaLiberada } from "@/lib/academico/boletim-indicador";
 
-type TokenPayload = {
-  id?: number;
-  role?: string;
-  instituicaoId?: number;
-  email?: string;
-};
+export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
-    const cookieStore = await cookies();
-    const token = cookieStore.get("token")?.value;
-
-    if (!token) {
-      return NextResponse.json({ error: "NAO_AUTORIZADO" }, { status: 401 });
+    const user = await getUserFromToken();
+    if (!user || user.role !== "ALUNO" || !user.instituicaoId) {
+      return NextResponse.json({ codigo: "NAO_AUTORIZADO" }, { status: 401 });
     }
-
-    const decoded = jwt.verify(
-      token,
-      process.env.JWT_SECRET!
-    ) as TokenPayload;
-
-    const role = String(decoded.role || "").toUpperCase();
-    const userId = Number(decoded.id);
-
-    if (role !== "ALUNO" || !userId) {
-      return NextResponse.json({ error: "NAO_AUTORIZADO" }, { status: 401 });
-    }
-
-    const aluno: any = await prisma.aluno.findFirst({
-      where: {
-        userId,
-      },
+    const aluno = await prisma.aluno.findFirst({
+      where: { userId: user.id, instituicaoId: user.instituicaoId },
+      select: { id: true, userId: true, instituicaoId: true },
     });
 
     if (!aluno) {
@@ -47,6 +26,8 @@ export async function GET() {
     const tentativas: any[] = await prisma.tentativaProva.findMany({
       where: {
         alunoId: aluno.id,
+        instituicaoId: aluno.instituicaoId,
+        prova: { instituicaoId: aluno.instituicaoId, turma: { instituicaoId: aluno.instituicaoId } },
         finalizada: true,
       },
       include: {
@@ -74,6 +55,7 @@ export async function GET() {
   where: {
     alunoId: aluno.id,
     instituicaoId: aluno.instituicaoId,
+    atividade: { instituicaoId: aluno.instituicaoId, turma: { instituicaoId: aluno.instituicaoId } },
     nota: {
       not: null,
     },
@@ -113,6 +95,7 @@ export async function GET() {
 
     const disciplinasMap = new Map<number, any>();
 
+    const agora = new Date();
     for (const tentativa of tentativasUnicas) {
       const disciplina = tentativa.prova?.disciplina;
       if (!disciplina) continue;
@@ -127,26 +110,23 @@ export async function GET() {
             disciplina.titulo ||
             `Disciplina ${disciplina.id}`,
           provas: [],
-          media: 0,
-        });
+          });
       }
 
       const item = disciplinasMap.get(disciplinaId);
 
-      const agora = new Date();
-
-const mostrarNota =
-  tentativa.prova?.mostrarNotaAoFinal === true ||
-  (tentativa.prova?.notaDisponivelEm &&
-    new Date(tentativa.prova.notaDisponivelEm) <= agora);
-
-const notaLiberada = Boolean(mostrarNota);
+      const notaLiberada = notaDeProvaLiberada({
+        finalizada: tentativa.finalizada,
+        notaFinal: tentativa.notaFinal,
+        mostrarNotaAoFinal: tentativa.prova?.mostrarNotaAoFinal,
+        notaDisponivelEm: tentativa.prova?.notaDisponivelEm,
+      }, agora);
 
       item.provas.push({
         tentativaId: tentativa.id,
         provaId: tentativa.provaId,
         titulo: tentativa.prova?.titulo || `Prova ${tentativa.provaId}`,
-        nota: notaLiberada ? tentativa.notaFinal ?? 0 : null,
+        nota: notaLiberada ? tentativa.notaFinal : null,
         notaLiberada,
         notaDisponivelEm: tentativa.prova?.notaDisponivelEm ?? null,
         notaMaxima: tentativa.prova?.notaMaxima ?? 10,
@@ -175,7 +155,6 @@ const notaLiberada = Boolean(mostrarNota);
         disciplina.titulo ||
         `Disciplina ${disciplina.id}`,
       provas: [],
-      media: 0,
     });
   }
 
@@ -186,7 +165,7 @@ const notaLiberada = Boolean(mostrarNota);
     provaId: entrega.atividadeId,
     tipo: "ATIVIDADE",
     titulo: entrega.atividade?.titulo || `Atividade ${entrega.atividadeId}`,
-    nota: Number(entrega.nota ?? 0),
+    nota: entrega.nota,
     notaLiberada: true,
     notaDisponivelEm: null,
     notaMaxima: entrega.atividade?.notaMaxima ?? 10,
@@ -198,21 +177,11 @@ const notaLiberada = Boolean(mostrarNota);
   });
 }
 
-    const boletim = Array.from(disciplinasMap.values()).map((item) => {
-      const total = item.provas.length;
-
-      const somaNotas = item.provas.reduce(
-        (acc: number, prova: any) => acc + Number(prova.nota || 0),
-        0
-      );
-
-      const media = total > 0 ? somaNotas / total : 0;
-
-      return {
-        ...item,
-        media: Number(media.toFixed(2)),
-      };
-    });
+    const boletim = Array.from(disciplinasMap.values()).map((item) => ({
+      ...item,
+      ...indicadorNotasLiberadas(item.provas),
+    }));
+    const indicadorGeral = indicadorNotasLiberadas(boletim.flatMap((item) => item.provas));
 
     return NextResponse.json({
       aluno: {
@@ -220,12 +189,10 @@ const notaLiberada = Boolean(mostrarNota);
         userId: aluno.userId,
       },
       totalDisciplinas: boletim.length,
+      indicadorGeral,
       boletim,
-    });
-  } catch (e: any) {
-    return NextResponse.json(
-      { error: e.message || "Erro ao carregar boletim" },
-      { status: 401 }
-    );
+    }, { headers: { "Cache-Control": "private, no-store" } });
+  } catch {
+    return NextResponse.json({ codigo: "ERRO_CONSULTA_BOLETIM" }, { status: 500 });
   }
 }

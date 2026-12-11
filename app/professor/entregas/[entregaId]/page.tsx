@@ -375,30 +375,17 @@ export default function CorrigirEntregaPage() {
           }
         );
 
+      const json = await res.json().catch(() => null);
       if (!res.ok) {
-        let mensagem =
-          t(
-            "feedback.saveError"
-          );
-
-        try {
-          const json =
-            await res.json();
-
-          if (
-            typeof json?.error ===
-            "string"
-          ) {
-            mensagem =
-              json.error;
-          }
-        } catch {
-          // Mantém a mensagem traduzida.
-        }
-
-        throw new Error(
-          mensagem
-        );
+        const mensagem = json?.codigo === "NOTA_INVALIDA"
+          ? t("validation.invalidGrade")
+          : json?.codigo === "NOTA_ACIMA_MAXIMA" && Number.isFinite(json.notaMaxima)
+            ? t("validation.gradeAboveMaximum", { maximum: formatadorNumero.format(json.notaMaxima) })
+            : t("feedback.saveError");
+        throw new Error(mensagem);
+      }
+      if (json?.id !== Number(entregaId) || json?.nota !== notaNumerica || !json?.corrigidaEm) {
+        throw new Error(t("feedback.saveError"));
       }
 
       setSucesso(

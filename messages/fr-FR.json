@@ -1054,13 +1054,18 @@
     }
   },
   "StudentGradebook": {
+    "indicator": {
+      "title": "Résultats sur les notes publiées",
+      "description": "Toutes les évaluations publiées ont le même poids dans cet indicateur. Il ne s’agit pas de la moyenne officielle.",
+      "subject": "Résultat : {value}"
+    },
     "common": {
       "notProvided": "Non renseigné"
     },
     "hero": {
       "eyebrow": "Bulletin scolaire",
-      "title": "Suivez vos notes, moyennes et résultats par matière",
-      "description": "Consultez vos évaluations terminées, votre moyenne par matière et votre bilan scolaire dans un espace clair, organisé et professionnel."
+      "title": "Suivez vos notes par matière",
+      "description": "Consultez les notes des examens et activités, et voyez lesquelles ne sont pas encore publiées."
     },
     "actions": {
       "backToDashboard": "Retour au tableau de bord",
@@ -1074,7 +1079,7 @@
       },
       "exams": {
         "title": "Évaluations enregistrées",
-        "cardDescription": "Nombre total d’évaluations associées à votre parcours actuel."
+        "cardDescription": "Total des examens et activités dans le bulletin."
       },
       "overallAverage": {
         "title": "Moyenne générale",
@@ -17624,6 +17629,22 @@
       "photoUpdated": "Photo de profil mise à jour avec succès.",
       "profileUpdated": "Profil mis à jour avec succès."
     }
+  },
+  "AdminGradeReview": {
+    "title": "Consultation des notes",
+    "description": "Consultez les notes enregistrées par classe. Le professeur autorisé saisit et corrige les notes des examens et des activités dans son portail.",
+    "classLabel": "Classe",
+    "selectClass": "Sélectionnez une classe",
+    "loading": "Chargement des notes…",
+    "forbidden": "Votre profil ne peut pas accéder à cette consultation.",
+    "error": "Impossible de charger les notes. Réessayez.",
+    "empty": "Il n’y a pas encore d’évaluations à consulter dans cette classe.",
+    "exam": "Examen",
+    "activity": "Activité",
+    "released": "Visible par l’élève",
+    "held": "Pas encore publiée",
+    "ungraded": "Aucune note enregistrée",
+    "score": "{score} sur {max}"
   },
   "AdminGrades": {
     "header": {

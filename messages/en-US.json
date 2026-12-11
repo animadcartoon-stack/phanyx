@@ -1054,13 +1054,18 @@
     }
   },
   "StudentGradebook": {
+    "indicator": {
+      "title": "Performance on released grades",
+      "description": "Each released assessment counts equally here. This is not your official average.",
+      "subject": "Performance: {value}"
+    },
     "common": {
       "notProvided": "Not provided"
     },
     "hero": {
       "eyebrow": "Academic gradebook",
-      "title": "Track your grades, averages and performance by subject",
-      "description": "View your completed assessments, subject averages and overall academic progress in a clear, organized and professional environment."
+      "title": "Track your grades by subject",
+      "description": "See your exam and activity grades and which grades have not been released yet."
     },
     "actions": {
       "backToDashboard": "Back to dashboard",
@@ -1074,7 +1079,7 @@
       },
       "exams": {
         "title": "Recorded assessments",
-        "cardDescription": "Total assessments linked to your current academic history."
+        "cardDescription": "Total exams and activities on your grade report."
       },
       "overallAverage": {
         "title": "Overall average",
@@ -1091,7 +1096,7 @@
       "description": "Your completed assessments will appear here once they are available."
     },
     "subject": {
-      "examCount": "{count, plural, =0 {No assessments recorded} one {# assessment recorded} other {# assessments recorded}}",
+      "examCount": "{count, plural, =0 {No recorded assessments} one {# recorded assessment} other {# recorded assessments}}",
       "average": "Average: {value}"
     },
     "exam": {
@@ -17625,6 +17630,22 @@
       "photoUpdated": "Profile photo updated successfully.",
       "profileUpdated": "Profile updated successfully."
     }
+  },
+  "AdminGradeReview": {
+    "title": "Grade review",
+    "description": "Review saved grades by class. Authorized teachers enter and correct exam and activity grades in the Teacher Portal.",
+    "classLabel": "Class",
+    "selectClass": "Select a class",
+    "loading": "Loading grades…",
+    "forbidden": "Your role does not have access to this review.",
+    "error": "Grades could not be loaded. Try again.",
+    "empty": "There are no assessments to review for this class yet.",
+    "exam": "Exam",
+    "activity": "Activity",
+    "released": "Visible to the student",
+    "held": "Not released yet",
+    "ungraded": "No grade recorded",
+    "score": "{score} out of {max}"
   },
   "AdminGrades": {
     "header": {

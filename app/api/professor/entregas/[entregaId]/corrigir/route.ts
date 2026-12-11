@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { getAuth, assertProfessor } from "@/lib/auth/getAuth";
+import { getUserFromToken } from "@/lib/server-auth";
 import { corrigirEntregaSchema } from "@/lib/validators/atividade";
 import { atividadePertenceAoProfessor } from "@/lib/services/atividadeProfessor.service";
 import { solicitarReanalisePorAlteracaoAcademica } from "@/lib/student-success/solicitar-reanalise-por-alteracao-academica";
@@ -10,17 +10,25 @@ export async function PATCH(
   ctx: { params: { entregaId: string } }
 ) {
   try {
-    const auth = getAuth(req);
-    assertProfessor(auth);
+    const user = await getUserFromToken();
+    if (!user) return NextResponse.json({ codigo: "NAO_AUTENTICADO" }, { status: 401 });
+    if (user.role !== "PROFESSOR" || !user.instituicaoId) {
+      return NextResponse.json({ codigo: "SEM_PERMISSAO" }, { status: 403 });
+    }
+    const instituicaoId = user.instituicaoId;
+    const professor = await prisma.professor.findFirst({
+      where: { userId: user.id, instituicaoId, ativo: true },
+      select: { id: true },
+    });
+    if (!professor) return NextResponse.json({ codigo: "SEM_PERMISSAO" }, { status: 403 });
 
     const entregaId = Number(ctx.params.entregaId);
 
     if (
-      !Number.isFinite(entregaId) ||
-      entregaId <= 0
+      !Number.isInteger(entregaId) || entregaId <= 0 || entregaId > 2147483647
     ) {
       return NextResponse.json(
-        { error: "Entrega inv?lida" },
+        { codigo: "ENTREGA_INVALIDA" },
         { status: 400 }
       );
     }
@@ -29,7 +37,9 @@ export async function PATCH(
       await prisma.entregaAtividade.findFirst({
         where: {
           id: entregaId,
-          instituicaoId: auth.instituicaoId,
+          instituicaoId,
+          aluno: { instituicaoId },
+          atividade: { instituicaoId },
         },
         include: {
           atividade: true,
@@ -38,10 +48,7 @@ export async function PATCH(
 
     if (!entrega) {
       return NextResponse.json(
-        {
-          error:
-            "Entrega n?o encontrada ou sem permiss?o",
-        },
+        { codigo: "ENTREGA_INDISPONIVEL" },
         { status: 404 }
       );
     }
@@ -49,30 +56,24 @@ export async function PATCH(
     try {
       await atividadePertenceAoProfessor({
         atividadeId: entrega.atividadeId,
-        professorId: auth.professorId!,
-        instituicaoId: auth.instituicaoId,
+        professorId: professor.id,
+        instituicaoId,
       });
     } catch {
       return NextResponse.json(
-        {
-          error:
-            "Entrega n?o encontrada ou sem permiss?o",
-        },
+        { codigo: "ENTREGA_INDISPONIVEL" },
         { status: 404 }
       );
     }
 
-    const body = await req.json();
+    const body = await req.json().catch(() => null);
+    if (!body || typeof body !== "object") {
+      return NextResponse.json({ codigo: "NOTA_INVALIDA" }, { status: 400 });
+    }
 
     const parsed =
       corrigirEntregaSchema.safeParse({
-        nota:
-          body.nota !== undefined &&
-          body.nota !== null &&
-          body.nota !== ""
-            ? Number(body.nota)
-            : undefined,
-
+        nota: body.nota,
         feedback:
           body.feedback ?? "",
       });
@@ -80,7 +81,7 @@ export async function PATCH(
     if (!parsed.success) {
       return NextResponse.json(
         {
-          error: "Dados inv?lidos",
+          codigo: "NOTA_INVALIDA",
           details:
             parsed.error.flatten(),
         },
@@ -88,16 +89,15 @@ export async function PATCH(
       );
     }
 
-    if (
-      parsed.data.nota >
-      Number(
-        entrega.atividade?.notaMaxima || 10
-      )
-    ) {
+    const notaMaxima = entrega.atividade.notaMaxima;
+    if (!Number.isFinite(notaMaxima) || notaMaxima <= 0) {
+      return NextResponse.json({ codigo: "ESCALA_INVALIDA" }, { status: 409 });
+    }
+    if (parsed.data.nota > notaMaxima) {
       return NextResponse.json(
         {
-          error:
-            "Nota n?o pode ser maior que a nota m?xima da atividade",
+          codigo: "NOTA_ACIMA_MAXIMA",
+          notaMaxima,
         },
         { status: 400 }
       );
@@ -125,15 +125,14 @@ export async function PATCH(
      */
     try {
       await solicitarReanalisePorAlteracaoAcademica({
-        instituicaoId:
-          auth.instituicaoId,
+        instituicaoId,
 
         alunoIds: [
           entrega.alunoId,
         ],
 
         executadoPorId:
-          auth.userId,
+          user.id,
       });
     } catch (error) {
       console.error(
@@ -145,14 +144,7 @@ export async function PATCH(
     return NextResponse.json(
       updated
     );
-  } catch (e: any) {
-    return NextResponse.json(
-      {
-        error:
-          e.message ||
-          "Erro ao corrigir entrega",
-      },
-      { status: 401 }
-    );
+  } catch {
+    return NextResponse.json({ codigo: "ERRO_CORRIGIR_ENTREGA" }, { status: 500 });
   }
 }
