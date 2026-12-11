@@ -1,3 +1,5 @@
+import { resolverMoedaMatriculaConvencional } from "@/lib/financeiro/moeda-contratacao";
+import { moedaRenovacao } from "@/lib/financeiro/moeda-contratacoes-adicionais";
 import { validarRequisitosCursos } from "@/lib/matriculas/requisitos-cursos";
 import { criarContratoPendenteMatricula } from "@/lib/contratos/contrato-matricula";
 import { mensalidadeComDesconto } from "./desconto-curso";
@@ -90,6 +92,8 @@ export async function contratarPeriodoCursoLivre(db: Banco, user: Operador, body
     }, select: { matricula: { select: { alunoId: true } } } });
     if (new Set(ocupantes.map(i => i.matricula.alunoId)).size >= turma.capacidadeMaxima) throw new ErroCursoLivre("SEM_VAGAS", 409);
   }
+  const moedaOferta = await resolverMoedaMatriculaConvencional(db, user.instituicaoId, curso.id, turma.poloId);
+  const moedaContratada = matricula ? moedaRenovacao(matricula.moeda, moedaOferta) : moedaOferta;
   const novaMatricula = !matricula;
   if (!matricula) {
     if (!aluno.dataNascimento) throw new ErroCursoLivre("NASCIMENTO_NAO_INFORMADO");
@@ -100,6 +104,7 @@ export async function contratarPeriodoCursoLivre(db: Banco, user: Operador, body
     const contador = await db.instituicao.update({ where: { id: user.instituicaoId }, data: { proximoNumeroMatricula: { increment: 1 } }, select: { proximoNumeroMatricula: true } });
     const numeroMatricula = `PHX-${user.instituicaoId}-${new Date().getFullYear()}-${String(contador.proximoNumeroMatricula - 1).padStart(6, "0")}`;
     matricula = await db.matricula.create({ data: {
+      moeda: moedaContratada,
       instituicaoId: user.instituicaoId, alunoId: alunoFinal, cursoId: curso.id, turmaPrincipalId: turma.id,
       poloId: turma.poloId, organizacaoCurricular: "LIVRE", etapaNumero: null, semestre: null, cursoSemestreId: null,
       numeroMatricula, modalidade: "CURSO_LIVRE", tipoContratacao: "CURSO_COMPLETO", status: "ATIVA", confirmadaEm: new Date(),
@@ -118,6 +123,7 @@ export async function contratarPeriodoCursoLivre(db: Banco, user: Operador, body
   await db.matriculaDisciplinaContratada.createMany({ data: turma.disciplinas.map((d, ordemSnapshot) => ({ instituicaoId: user.instituicaoId, matriculaId: matricula.id,
     disciplinaId: d.disciplinaId, disciplinaNomeSnapshot: d.disciplina.nome, cargaHorariaSnapshot: d.disciplina.cargaHoraria, ordemSnapshot })), skipDuplicates: true });
   const lancamento = await db.lancamentoFinanceiro.create({ data: {
+    moeda: moedaContratada,
     instituicaoId: user.instituicaoId, matriculaId: matricula.id, alunoId: alunoFinal, poloId: matricula.poloId,
     tipo: "OUTRO", descricao: `${curso.nome} · ${periodo.periodicidade} · ${body.dataInicio} – ${body.dataFim}`,
     valorOriginal: valorBase!, descontoValor: Math.round((valorBase! - valor) * 100) / 100, valorFinal: valor, valorPago: 0, status: valor === 0 ? "PAGO" : "PENDENTE", vencimento: periodo.dataInicio,

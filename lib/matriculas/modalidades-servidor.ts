@@ -1,3 +1,4 @@
+import { resolverMoedaOfertas } from "@/lib/financeiro/moeda-contratacoes-adicionais";
 import { descontoPontualidadeEmReais, faixasDescontoPontualidade } from "@/lib/financeiro/desconto-pontualidade";
 import { carregarOptativas } from "./optativas-avulsas-servidor";
 import { idsOptativas, selecionarOptativas } from "./optativas-avulsas";
@@ -499,6 +500,7 @@ export async function confirmarContratacaoModalidades(
   const { aluno, escolhidas, optativas, calculo, snapshot, versao, inicioCurso } =
     await prepararContratacaoModalidades(db, user.instituicaoId, body);
   if (body.versao !== versao) throw new ErroModalidades("DADOS_ALTERADOS", 409);
+  const moedaContratada = await resolverMoedaOfertas(db, user.instituicaoId, escolhidas);
   // ETAPA 2C1: o vinculo direto sera gravado na MESMA transacao de matricula,
   // cobrancas e contrato. A liberacao segue fechada ate validar chamada,
   // ativacao administrativa e as rotas de cancelamento/transferencia.
@@ -616,6 +618,7 @@ export async function confirmarContratacaoModalidades(
     throw new ErroModalidades("DISCIPLINA_DUPLICADA");
   const matricula = await db.matricula.create({
     data: {
+      moeda: moedaContratada,
       ...condicoes,
       ...(planoAntecipacao ? { planoPagamentoContratado: planoAntecipacao } : {}),
       instituicaoId: user.instituicaoId,
@@ -721,6 +724,7 @@ export async function confirmarContratacaoModalidades(
       data: { poloId: escolhidas[0].poloId },
     });
   const base = {
+    moeda: moedaContratada,
     instituicaoId: user.instituicaoId,
     alunoId: aluno.id,
     matriculaId: matricula.id,
