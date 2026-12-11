@@ -32,6 +32,7 @@ function prepararTurmaProfetasMenores(disciplinas) {
   const { obterTurmaProfetasMenores } = carregar('lib/ibe/profetas-menores-inscricao.ts', {
     '@/lib/matriculas/preco-integral-curso': precoIntegral,
     '@/lib/prisma': { prisma },
+    '@/lib/financeiro/pluggy-pix': { pixOpenFinanceHabilitado: () => false },
     '@/lib/financeiro/pix-checkout-institucional': carregar('lib/financeiro/pix-checkout-institucional.ts',{'./pix-institucional':carregar('lib/financeiro/pix-institucional.ts')}),
     './profetas-menores-oferta': regras(),
   }, { process: { env: { IBE_INSTITUICAO_ID: '1' } } });
@@ -136,6 +137,9 @@ function prepararConciliacao({ pagamentos, formaSolicitada = 'PIX', modo = 'prod
   const turma = { id: 7, cursoId: 8, instituicaoId: 1, poloId: 6, capacidadeMaxima: 50, disciplinasIds: [101, 102, 103] };
   const valores = { consultas: [], entradas: [], caixa: [], lancamentos: [], matriculas: [], contratos: [], itens: [], emails: [] };
   const db = {
+    matriculaOnlineIbePixOpenFinance: { findUnique: async () => ({ solicitacaoId: 'solicitacao-ficticia' }) },
+    pagamento: { create: async ({ data }) => (valores.pagamentos ??= []).push(data) },
+    historicoCobranca: { create: async ({ data }) => (valores.historico ??= []).push(data) },
     $queryRaw: async () => [],
     $transaction: async (fn) => fn(db),
     matriculaOnlineIbePagamento: {
@@ -284,6 +288,7 @@ test('a tarefa agendada exige autenticação antes de executar conciliação', a
   let executadas = 0;
   const { GET } = carregar(path, {
     'next/server': { NextResponse: { json: (content, options) => ({ content, ...options }) } },
+    '@/lib/ibe/profetas-menores-pix-open-finance': { reconciliarPixOpenFinanceProfetasMenores: async () => ({ falhas: 0 }) },
     '@/lib/ibe/profetas-menores-compensacao': { reconciliarPagamentosProfetasMenores: async () => { executadas++; return { falhas: 0 }; } },
   }, { process: { env: { CRON_SECRET: 'segredo-de-teste' } } });
   assert.equal((await GET(new Request('https://example.invalid', { headers: {} }))).status, 401);
@@ -340,10 +345,11 @@ test('Pix perdido recupera o pedido vigente por e-mail com CPF e e-mail da mesma
   assert.equal(filtro.matriculaOnlineIbe.email, 'aluno@example.invalid');
   assert.equal(filtro.matriculaOnlineIbe.instituicaoId, 1);
   assert.equal(filtro.instituicaoRecebimentoId, 1);
-  assert.equal(filtro.tipoIntegracao, 'PIX_INSTITUCIONAL');
+  assert.equal(filtro.OR[0].tipoIntegracao, 'PIX_INSTITUCIONAL');
+  assert.equal(filtro.OR[1].tipoIntegracao, 'PLUGGY_PIX');
   assert.equal(filtro.status, 'AGUARDANDO_PAGAMENTO');
   assert.equal(filtro.matriculaOnlineIbe.status, 'AGUARDANDO_PAGAMENTO');
-  assert.ok(filtro.expiraEm.gt instanceof Date);
+  assert.ok(filtro.OR[0].expiraEm.gt instanceof Date);
   assert.equal(filtro.pixEndToEndId, null);
   assert.equal(envios.length, 1);
   assert.equal(envios[0].email, 'aluno@example.invalid');
@@ -375,4 +381,27 @@ test('Pix recusa dados inválidos e não dispara e-mail no Preview', async () =>
   const producao = prepararRecuperacaoPix();
   assert.equal((await producao.chamada({ email: 'aluno@example.invalid', cpf: '000.000.000-00' })).status, 400);
   assert.equal(producao.consultas.length, 0);
+});
+
+
+test("crédito Open Finance cria a matrícula, parcela paga, caixa e movimento uma única vez", async () => {
+  const { modulo, inscricao, parte, valores } = prepararConciliacao({ pagamentos: [] });
+  Object.assign(parte, {
+    tipoIntegracao: 'PLUGGY_PIX', asaasCheckoutId: null, instituicaoRecebimentoId: 1,
+    contaRecebimentoId: 4, moedaRecebimento: 'BRL',
+  });
+  const baixa = { instituicaoId: 1, contaId: 4, valor: 49.9, referencia: 'solicitacao-ficticia' };
+  await assert.rejects(() => modulo.confirmarPixOpenFinanceProfetasMenores(parte, { ...baixa, referencia: 'outro-pedido' }));
+  assert.equal(valores.matriculas.length, 0);
+  const primeira = await modulo.confirmarPixOpenFinanceProfetasMenores(parte, baixa);
+  assert.equal(primeira.matriculaCriada, true);
+  await modulo.confirmarPixOpenFinanceProfetasMenores(parte, baixa);
+  assert.equal(inscricao.status, 'PAGO');
+  assert.equal(valores.matriculas.length, 1);
+  assert.equal(valores.pagamentos.length, 1);
+  assert.equal(valores.entradas.length, 1);
+  assert.equal(valores.entradas[0].origem, 'ONLINE_PIX_OPEN_FINANCE');
+  assert.deepEqual(valores.caixa.map((x) => x.status), ['ABERTO', 'FECHADO']);
+  assert.equal(valores.emails.length, 1);
+  assert.equal(valores.lancamentos[0].valorPago, 49.9);
 });

@@ -7,6 +7,8 @@ import { ErroInscricaoProfetasMenores, reservarVagaProfetasMenores } from "@/lib
 
 import { origemHistoricaAutorizada, resolverCheckoutRecebimento } from "@/lib/financeiro/checkout-recebimento";
 import { destinoPix, TIPO_PIX_INSTITUCIONAL } from "@/lib/financeiro/pix-checkout-institucional";
+import { idRecebedorPixOpenFinance } from "@/lib/financeiro/pluggy-pix";
+import { prepararPixOpenFinanceProfetasMenores } from "@/lib/ibe/profetas-menores-pix-open-finance";
 import { consultarHashCarteiraProducao } from "@/lib/financeiro/carteira-asaas-producao";
 
 export const dynamic = "force-dynamic";
@@ -716,7 +718,9 @@ export async function GET(
 
     const padroes = preMatricula.origem === oferta.origem && preMatricula.instituicaoId && !preMatricula.pagamentos.length
       ? await prisma.contaFinanceiraInstituicao.findMany({where:{instituicaoId:preMatricula.instituicaoId,padraoRecebimentos:true},take:2}) : [];
-    const pixDireto = padroes.length===1 && padroes[0].provedor==="MANUAL";
+    const contaManual = padroes.length === 1 && padroes[0].provedor === "MANUAL";
+    const pixOpenFinance = contaManual && Boolean(padroes[0].contaExternaId?.startsWith("pluggy:"));
+    const pixDireto = contaManual && !pixOpenFinance;
     const valorTotal = Number(
       preMatricula.valorTotal || 0
     );
@@ -746,6 +750,7 @@ export async function GET(
           ofertaAberta: ofertaProfetasMenoresAberta(),
           acessoEnviado: Boolean(preMatricula.emailAcessoEnviadoEm),
           pixDireto,
+          pixOpenFinance,
         } : { email: preMatricula.email }),
 
         valorTotal,
@@ -1063,6 +1068,11 @@ export async function POST(
         contaProfetasId=conta.id;
         if(conta.provedor==="MANUAL"){
           if(parte1.forma!=="PIX")return NextResponse.json({error:"Esta instituição disponibiliza somente PIX direto no momento."},{status:400});
+          const recebedorOpenFinance = idRecebedorPixOpenFinance(conta.contaExternaId);
+          if (recebedorOpenFinance) {
+            await prepararPixOpenFinanceProfetasMenores(preMatricula, conta, recebedorOpenFinance);
+            return NextResponse.json({ ok: true, modoPagamento: "UNICO", quantidadePartes: 1 });
+          }
           if(!destinoPix(conta,preMatricula.instituicaoId))return NextResponse.json({error:"A instituição ainda precisa configurar a chave PIX da conta padrão."},{status:409});
           await reservarVagaProfetasMenores(preMatricula,{id:conta.id,updatedAt:conta.updatedAt});
           return NextResponse.json({ok:true,modoPagamento:"UNICO",quantidadePartes:1});

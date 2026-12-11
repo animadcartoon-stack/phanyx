@@ -58,6 +58,8 @@ A oferta de Natal tem link próprio, uma cobrança de R$ 49,90 e três disciplin
 
 O Pix direto do IBE pode ser recuperado pela página da oferta com o CPF e o e-mail da inscrição original. O link é enviado ao e-mail registrado quando existe um pedido vigente. Solicitações repetidas preservam a mesma referência e o prazo inicial.
 
+O Pix via Open Finance no checkout de Profetas Menores usa a conta padrão em BRL vinculada a um recebedor Pluggy. A confirmação autenticada pelo provedor confere o pedido, o destino registrado e o valor, e efetiva matrícula, baixa, caixa fechado e contrato em uma única transação. O aviso e a conciliação agendada podem ser repetidos sem duplicar a entrada. Pedidos Pix diretos e históricos mantêm as rotas de recuperação e conferência.
+
 ## Preço integral do curso
 
 O cadastro opcional fornece valor integral, desconto comercial em porcentagem ou reais, valor final, taxa de matrícula separada e pagamento à vista ou em mensalidades. A matrícula administrativa só usa a condição quando ela é selecionada para o curso completo. As parcelas fecham em centavos e os valores aceitos acompanham o contrato e os lançamentos.

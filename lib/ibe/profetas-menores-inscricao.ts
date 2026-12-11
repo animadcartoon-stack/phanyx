@@ -2,6 +2,7 @@ import { Prisma } from "@prisma/client";
 import type { MatriculaOnlineIbe } from "@prisma/client";
 import { lerPrecoIntegralOnline } from "@/lib/matriculas/preco-integral-curso";
 import { prisma } from "@/lib/prisma";
+import { pixOpenFinanceHabilitado } from "@/lib/financeiro/pluggy-pix";
 import { destinoPix, TIPO_PIX_INSTITUCIONAL } from "@/lib/financeiro/pix-checkout-institucional";
 import { OFERTA_PROFETAS_MENORES as oferta, ofertaProfetasMenoresAberta } from "./profetas-menores-oferta";
 
@@ -15,7 +16,7 @@ export function verificarOfertaProfetasMenoresAberta(agora = new Date()) {
   if (!ofertaProfetasMenoresAberta(agora)) {
     throw new ErroInscricaoProfetasMenores("As inscrições da promoção especial de Natal foram encerradas.", 410);
   }
-  if (!process.env.ASAAS_API_KEY || !process.env.ASAAS_WEBHOOK_TOKEN) {
+  if ((!process.env.ASAAS_API_KEY || !process.env.ASAAS_WEBHOOK_TOKEN) && !pixOpenFinanceHabilitado()) {
     throw new ErroInscricaoProfetasMenores("O pagamento está temporariamente indisponível.", 503);
   }
   if (process.env.VERCEL_ENV === "preview" && process.env.ASAAS_ENV === "production") {
@@ -109,7 +110,11 @@ export async function verificarCadastroProfetasMenores(
   return user;
 }
 
-export async function reservarVagaProfetasMenores(preMatricula: MatriculaOnlineIbe, contaPix?: { id:number; updatedAt:Date }) {
+export async function reservarVagaProfetasMenores(
+  preMatricula: MatriculaOnlineIbe,
+  contaPix?: { id: number; updatedAt: Date },
+  contaOpenFinance?: { id: number; updatedAt: Date; contaExternaId: string | null },
+) {
   await prisma.$transaction(async (db) => {
     const turma = await obterTurmaProfetasMenores(db);
     const precoRegistrado = lerPrecoIntegralOnline(preMatricula.precoIntegralContratado, preMatricula.valorTotal);
@@ -129,13 +134,14 @@ export async function reservarVagaProfetasMenores(preMatricula: MatriculaOnlineI
       OR: [
         { status: { in: ["AGUARDANDO_COMPENSACAO", "EM_CONCILIACAO"] }, matriculaGeradaId: null },
         { status: { in: ["PREPARANDO_PAGAMENTO", "AGUARDANDO_PAGAMENTO"] }, vencimentoEscolhido: { gt: agora } },
+        { status: "AGUARDANDO_PAGAMENTO", pagamentos: { some: { tipoIntegracao: "PLUGGY_PIX", status: "AGUARDANDO_PAGAMENTO" } } },
       ],
     };
     const reservaExistente = await db.matriculaOnlineIbe.count({
       where: { ...reservas, AND: [{ OR: [{ cpf: preMatricula.cpf }, { email: preMatricula.email }] }] },
     });
     if (reservaExistente) {
-      throw new ErroInscricaoProfetasMenores(contaPix
+      throw new ErroInscricaoProfetasMenores(contaPix || contaOpenFinance
         ? "Já existe um pagamento em andamento para este cadastro. Se você perdeu o link do Pix, escolha Recuperar link do Pix."
         : "Já existe um pagamento em andamento para este cadastro. Retome pela página de pagamento que você abriu.");
     }
@@ -155,6 +161,15 @@ export async function reservarVagaProfetasMenores(preMatricula: MatriculaOnlineI
       const conta = await db.contaFinanceiraInstituicao.findFirst({where:{id:contaPix.id,instituicaoId:turma.instituicaoId,updatedAt:contaPix.updatedAt}});
       dadosPix=destinoPix(conta ?? undefined,turma.instituicaoId);
       if(!dadosPix)throw new ErroInscricaoProfetasMenores("A configuração PIX da instituição mudou ou está incompleta. Atualize a página.");
+    }
+    if (contaOpenFinance) {
+      await db.$queryRaw`SELECT 1 FROM "ContaFinanceiraInstituicao" WHERE id = ${contaOpenFinance.id} AND "instituicaoId" = ${turma.instituicaoId} FOR UPDATE`;
+      const conta = await db.contaFinanceiraInstituicao.findFirst({ where: {
+        id: contaOpenFinance.id, instituicaoId: turma.instituicaoId, updatedAt: contaOpenFinance.updatedAt,
+        ativa: true, padraoRecebimentos: true, provedor: "MANUAL", ambienteIntegracao: "PRODUCAO",
+        contaExternaId: contaOpenFinance.contaExternaId,
+      } });
+      if (!conta) throw new ErroInscricaoProfetasMenores("A conta de recebimento mudou. Atualize a página.");
     }
     const vencimento = new Date(contaPix ? Math.min(agora.getTime()+24*60*60_000,Date.parse(oferta.terminaEm)) : agora.getTime()+(oferta.minutosCheckout+10)*60_000);
     const reserva = await db.matriculaOnlineIbe.updateMany({

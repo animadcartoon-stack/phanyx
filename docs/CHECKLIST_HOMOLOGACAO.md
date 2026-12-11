@@ -116,6 +116,13 @@ A captura automática do navegador retornou imagens incorretas e não foi usada.
 
 Teste local com PostgreSQL descartável, Asaas simulado e caixa de e-mail de teste. Confirmados Pix, cartão sem parcelamento, rejeição de valor divergente, disputa pela última vaga, reentrega do webhook, recuperação de falha de e-mail, troca de senha, assinatura e acesso aos três módulos. A página e a confirmação foram verificadas em Chromium a 1.440 e 390 px. A turma de produção já tem as três disciplinas de 64 h/a, mas as datas acadêmicas de início e fim ainda precisam ser conferidas antes da divulgação.
 
+### Pix via Open Finance no checkout de Profetas Menores
+
+- [ ] Habilitar Pix de produção na aplicação Pluggy e validar o recebedor com banco, agência, conta com dígito e CPF ou CNPJ do titular. No PHANYX, usar a conta padrão do IBE em BRL com provedor Manual, país Brasil e ambiente Produção. Preencher o campo ID da conta externa no formato `pluggy:<ID do recebedor>` somente após preparar a integração.
+- [ ] Publicar `PLUGGY_CLIENT_ID`, `PLUGGY_CLIENT_SECRET` e `PLUGGY_PIX_WEBHOOK_SECRET` como variáveis de servidor. Configurar notificações `payment_request/updated` e `payment_intent/completed` em `/api/financeiro/pluggy/pix/webhook`, com o cabeçalho `x-phanyx-pluggy-secret` igual ao segredo do servidor.
+- [ ] Aplicar a migração aditiva autorizada antes de ativar a conta. Em testes isolados, verificar dados bancários divergentes, retorno sem pagamento, crédito confirmado com valor correto, repetição de avisos, ausência de aviso e recebimento fora da instituição.
+- [ ] Após aprovação, validar um recebimento real autorizado em produção, do checkout à turma e ao extrato, incluindo taxa do provedor quando aplicável. Verificar o caminho operacional para cancelamento, estorno e pendências antes da expansão a outros checkouts. A recuperação de Pix já pagos pela chave direta continua vinculada ao pedido original.
+
 ## Preço integral, matrícula e contrato
 
 - [ ] Aplicar a migração aditiva no banco de Preview antes de iniciar a aplicação e usar alunos e cursos fictícios.

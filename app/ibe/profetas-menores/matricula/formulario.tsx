@@ -98,7 +98,7 @@ export function FormularioRecuperacaoPix() {
   return (
     <section id="recuperar-pix" className={styles.recuperarPix} aria-labelledby="titulo-recuperar-pix">
       <h3 id="titulo-recuperar-pix">Já iniciou a inscrição?</h3>
-      <p>Use o e-mail e o CPF da inscrição original para receber o link do Pix direto do IBE.</p>
+      <p>Use o e-mail e o CPF da inscrição original para receber o link do Pix da sua matrícula.</p>
       <form onSubmit={solicitar} aria-busy={processando}>
         <div className={styles.fields}>
           <label>E-mail da inscrição<input name="email" type="email" autoComplete="section-recuperacao email" required maxLength={254} /></label>

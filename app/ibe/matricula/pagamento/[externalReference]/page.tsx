@@ -42,6 +42,7 @@ type MatriculaIbe = {
   ofertaAberta?: boolean;
   acessoEnviado?: boolean;
   pixDireto?: boolean;
+  pixOpenFinance?: boolean;
   valorTotal: number;
   valorPago: number;
   saldoRestante: number;
@@ -467,7 +468,7 @@ export default function PagamentoMatriculaIbePage() {
             {
               ordem: 1,
               forma:
-                dados.matricula.pixDireto ? "PIX" : formaPagamento1,
+                dados.matricula.pixDireto || dados.matricula.pixOpenFinance ? "PIX" : formaPagamento1,
               valor:
                 dados.matricula
                   .valorTotal,
@@ -602,7 +603,8 @@ export default function PagamentoMatriculaIbePage() {
       acessoEnviado={Boolean(matricula.acessoEnviado)}
       pagamento={pagamentos[0]}
       pixDireto={Boolean(matricula.pixDireto)}
-      forma={matricula.pixDireto ? "PIX" : formaPagamento1}
+      pixOpenFinance={Boolean(matricula.pixOpenFinance)}
+      forma={matricula.pixDireto || matricula.pixOpenFinance ? "PIX" : formaPagamento1}
       selecionarForma={setFormaPagamento1}
       preparar={prepararPagamentos}
       atualizar={() => carregarPagamentos(true)}
