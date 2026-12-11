@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { filtroAlunoParaInadimplencia } from "@/lib/financeiro/inadimplencia-academica";
 import { prisma } from "@/lib/prisma";
 import type { MatriculaOnlineIbePagamento } from "@prisma/client";
 import { resolverConsultaRecebimentoOnline, tipoVinculoOnline } from "@/lib/financeiro/consulta-recebimento-online";
@@ -207,7 +208,7 @@ export async function POST() {
 
       if (!outraPendencia) {
         const liberacao = await prisma.aluno.updateMany({
-          where: { id: alunoId, instituicaoId: IBE_INSTITUICAO_ID, statusAluno: "INADIMPLENTE" },
+          where: { id: alunoId, ...filtroAlunoParaInadimplencia(IBE_INSTITUICAO_ID, 'INADIMPLENTE') },
           data: { statusAluno: "ATIVO" },
         });
         acessosLiberados += liberacao.count;

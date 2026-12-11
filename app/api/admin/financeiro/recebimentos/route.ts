@@ -2,6 +2,7 @@ import { decimalBRL, encargoBRL, moedaBaixaManual, totaisBaixaBRL, ErroMoedaCron
 import { cotarDescontoPontualidade, diaFinanceiro, lerDescontoPontualidade } from "@/lib/financeiro/desconto-pontualidade";
 import { calcularSaldoParcela, centavos } from "@/lib/financeiro/divergencias";
 import { NextRequest, NextResponse } from "next/server";
+import { filtroMensalidadesAtrasadas, idsComMensalidadesAtrasadas, filtroAlunoParaInadimplencia } from "@/lib/financeiro/inadimplencia-academica";
 import { conferirParcelaAcordo, papelFinanceiroAcordo } from "@/lib/financeiro/renegociacao-recebimentos";
 import { matriculaCancelada } from "@/lib/financeiro/matricula-cancelada";
 import { prisma } from "@/lib/prisma";
@@ -45,6 +46,7 @@ async function buscarConfiguracaoFinanceira(instituicaoId: number) {
     descontoPadrao: Number(config?.descontoPadrao || 0),
     diasTolerancia: Number(config?.diasTolerancia || 0),
     bloquearAlunoInadimplente: Boolean(config?.bloquearAlunoInadimplente),
+    quantidadeMensalidadesParaBloqueio: Number(config?.quantidadeMensalidadesParaBloqueio || 3),
     permitirPagamentoParcial:
       config?.permitirPagamentoParcial !== undefined
         ? Boolean(config.permitirPagamentoParcial)
@@ -101,47 +103,16 @@ async function atualizarAtrasosEInadimplencia(instituicaoId: number) {
 
   if (config.bloquearAlunoInadimplente) {
     const lancamentosAtrasados = await prisma.lancamentoFinanceiro.findMany({
-  where: {
-    instituicaoId,
-    status: "ATRASADO",
-    renegociacaoVinculo: { is: null },
-
-    /*
-     * Não bloquear o aluno por um lançamento online que
-     * deve ser controlado e atualizado pelo Asaas.
-     */
-    OR: [
-      {
-        matriculaId: null,
-      },
-      {
-        matricula: {
-          is: {
-            realizadaPeloAluno: false,
-            status: { not: "CANCELADA" },
-            canceladaEm: null,
-          },
-        },
-      },
-    ],
-  },
-      select: {
-        alunoId: true,
-      },
-      distinct: ["alunoId"],
+      where: filtroMensalidadesAtrasadas(instituicaoId),
+      select: { alunoId: true },
     });
-
-    const alunoIds = lancamentosAtrasados
-      .map((item) => item.alunoId)
-      .filter((id) => Number.isFinite(id));
+    const alunoIds = idsComMensalidadesAtrasadas(lancamentosAtrasados, config.quantidadeMensalidadesParaBloqueio);
 
     if (alunoIds.length > 0) {
       await prisma.aluno.updateMany({
         where: {
-          instituicaoId,
-          id: {
-            in: alunoIds,
-          },
+          ...filtroAlunoParaInadimplencia(instituicaoId, 'ATIVO'),
+          id: { in: alunoIds },
         },
         data: {
           statusAluno: "INADIMPLENTE" as any,

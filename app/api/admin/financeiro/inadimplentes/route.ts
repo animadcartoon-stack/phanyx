@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { filtroMensalidadesAtrasadas, idsComMensalidadesAtrasadas, filtroAlunoParaInadimplencia } from "@/lib/financeiro/inadimplencia-academica";
 import { filtroMatriculaNaoCancelada } from "@/lib/financeiro/matricula-cancelada";
 import { prisma } from "@/lib/prisma";
 import { getUserFromToken } from "@/lib/server-auth";
@@ -52,42 +53,16 @@ async function atualizarAtrasosEInadimplencia(instituicaoId: number) {
 
   if (config.bloquearAlunoInadimplente) {
   const lancamentosAtrasados = await prisma.lancamentoFinanceiro.findMany({
-    where: {
-      instituicaoId,
-      ...filtroMatriculaNaoCancelada(),
-      status: "ATRASADO",
-      tipo: "MENSALIDADE",
-    },
-    select: {
-      alunoId: true,
-    },
+    where: filtroMensalidadesAtrasadas(instituicaoId),
+    select: { alunoId: true },
   });
-
-  const contador: Record<number, number> = {};
-
-  for (const item of lancamentosAtrasados) {
-    if (!contador[item.alunoId]) {
-      contador[item.alunoId] = 0;
-    }
-
-    contador[item.alunoId]++;
-  }
-
-  const alunoIds = Object.entries(contador)
-    .filter(
-      ([, quantidade]) =>
-        quantidade >=
-        Number(config.quantidadeMensalidadesParaBloqueio || 3)
-    )
-    .map(([alunoId]) => Number(alunoId));
+  const alunoIds = idsComMensalidadesAtrasadas(lancamentosAtrasados, config.quantidadeMensalidadesParaBloqueio);
 
   if (alunoIds.length > 0) {
     await prisma.aluno.updateMany({
       where: {
-        instituicaoId,
-        id: {
-          in: alunoIds,
-        },
+        ...filtroAlunoParaInadimplencia(instituicaoId, 'ATIVO'),
+        id: { in: alunoIds },
       },
       data: {
         statusAluno: "INADIMPLENTE" as any,
