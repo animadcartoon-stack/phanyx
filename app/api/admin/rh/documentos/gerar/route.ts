@@ -1,3 +1,6 @@
+import { listarRegistrosRhDocumento, statusRhInvalidos } from "@/lib/documentos/opcoes-registros-rh-servidor";
+import { exameCompativel, paisRhInternacional, requisitosRegistroRh } from "@/lib/documentos/registros-rh-template";
+import { replaceDocumentTags } from "@/lib/documentos/tags-documentos";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getUserFromToken } from "@/lib/server-auth";
@@ -18,16 +21,6 @@ function formatarMoeda(valor: any) {
     style: "currency",
     currency: "BRL",
   });
-}
-
-function substituirTags(texto: string, valores: Record<string, string>) {
-  let resultado = texto || "";
-
-  Object.entries(valores).forEach(([tag, valor]) => {
-    resultado = resultado.replaceAll(tag, valor || "");
-  });
-
-  return resultado;
 }
 
 export async function POST(req: NextRequest) {
@@ -78,6 +71,7 @@ export async function POST(req: NextRequest) {
       where: {
         id: templateId,
         instituicaoId: user.instituicaoId,
+        ativo: true,
       },
     });
 
@@ -88,37 +82,32 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const ferias = await prisma.feriasRH.findFirst({
-      where: {
-        funcionarioId,
-        instituicaoId: user.instituicaoId,
-      },
-      orderBy: { criadoEm: "desc" },
-    });
-
-    const exame = await prisma.exameMedicoRH.findFirst({
-      where: {
-        funcionarioId,
-        instituicaoId: user.instituicaoId,
-      },
-      orderBy: { criadoEm: "desc" },
-    });
-
-    const rescisao = rescisaoId
-  ? await prisma.rescisaoRH.findFirst({
-      where: {
-        id: rescisaoId,
-        funcionarioId,
-        instituicaoId: user.instituicaoId,
-      },
-    })
-  : await prisma.rescisaoRH.findFirst({
-      where: {
-        funcionarioId,
-        instituicaoId: user.instituicaoId,
-      },
-      orderBy: { criadoEm: "desc" },
-    });
+    const tags = Array.from(template.conteudo.matchAll(/{{\s*([\w]+)\s*}}/g), m => m[1]);
+    const requisitos = requisitosRegistroRh(template.tipo, tags);
+    const configRh = funcionario.instituicao.configuracaoInstituicao;
+    if (paisRhInternacional(configRh?.paisCodigo, configRh?.moedaPadrao) && (requisitos.monetario || requisitos.camposLocais)) {
+      return NextResponse.json({ error: "Use Documentos → Emitir para confirmar a moeda e escolher um modelo apropriado." }, { status: 400 });
+    }
+    const opcoes = requisitos.familias.length ? await listarRegistrosRhDocumento(user.instituicaoId, funcionarioId, template.tipo, requisitos.familias) : null;
+    const pedidos = { ferias: body.feriasId, rescisao: rescisaoId, exame: body.exameId };
+    const resolvidos = { ferias: 0, rescisao: 0, exame: 0 };
+    for (const familia of requisitos.familias) {
+      const lista = opcoes?.[familia] ?? [];
+      const informado = pedidos[familia];
+      const escolhido = informado != null ? lista.find(item => item.id === Number(informado))
+        : lista.length === 1 ? lista[0] : undefined;
+      if (!escolhido) return NextResponse.json({ error: "Selecione um registro válido e compatível em Documentos → Emitir." }, { status: 400 });
+      resolvidos[familia] = escolhido.id;
+    }
+    const escopo = { funcionarioId, instituicaoId: user.instituicaoId };
+    const [ferias, exame, rescisao] = await Promise.all([
+      resolvidos.ferias ? prisma.feriasRH.findFirst({ where: { ...escopo, id: resolvidos.ferias, arquivada: false, cancelada: false, status: { notIn: statusRhInvalidos, mode: "insensitive" } } }) : null,
+      resolvidos.exame ? prisma.exameMedicoRH.findFirst({ where: { ...escopo, id: resolvidos.exame, arquivado: false, cancelado: false, OR: [{ resultado: null }, { resultado: { notIn: statusRhInvalidos, mode: "insensitive" } }] } }) : null,
+      resolvidos.rescisao ? prisma.rescisaoRH.findFirst({ where: { ...escopo, id: resolvidos.rescisao, arquivada: false, cancelada: false, status: { notIn: statusRhInvalidos, mode: "insensitive" } } }) : null,
+    ]);
+    if ((resolvidos.ferias && !ferias) || (resolvidos.rescisao && !rescisao) || (resolvidos.exame && (!exame || !exameCompativel(template.tipo, exame.tipo)))) {
+      return NextResponse.json({ error: "O registro selecionado não está mais disponível." }, { status: 404 });
+    }
 
     const ocorrencia = ocorrenciaId
   ? await prisma.ocorrenciaRH.findFirst({
@@ -486,7 +475,7 @@ valores["{{blocoDadosFuncionarioRescisao}}"] = `
 </table>
 `;
 
-    const conteudoFinal = substituirTags(template.conteudo, valores);
+    const conteudoFinal = replaceDocumentTags(template.conteudo, valores);
 
     const documento = await prisma.documentoRH.create({
       data: {

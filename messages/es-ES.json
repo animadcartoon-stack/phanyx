@@ -12102,6 +12102,23 @@
     }
   },
   "AdminDocuments": {
+    "rhSelection": {
+      "title": "Registros de RR. HH.",
+      "ferias": "Periodo de vacaciones",
+      "rescisao": "Extinción del contrato",
+      "exame": "Examen de salud laboral",
+      "loading": "Cargando registros…",
+      "none": "No hay registros disponibles",
+      "choose": "Seleccione el registro correspondiente",
+      "loadError": "No se han podido cargar los registros. Vuelva a seleccionar al empleado.",
+      "context": "Use una plantilla en el contexto de empleado, docente o RR. HH.",
+      "invalid": "El registro seleccionado no está disponible o no corresponde a la plantilla.",
+      "localFields": "Esta plantilla contiene campos específicos de Brasil. Elija una adecuada para el país.",
+      "confirmCurrency": "Indique la moneda en la que se registraron los importes.",
+      "currency": "Moneda del registro",
+      "splitAmounts": "Use plantillas separadas para los importes de vacaciones, extinción y nómina.",
+      "currencyHelp": "Confirme la moneda original con RR. HH. (tres letras, por ejemplo EUR). PHANYX no convierte importes."
+    },
     "common": {
       "reload": "Recargar",
       "open": "Abrir",

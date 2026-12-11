@@ -12103,6 +12103,23 @@
     }
   },
   "AdminDocuments": {
+    "rhSelection": {
+      "title": "HR records",
+      "ferias": "Vacation period",
+      "rescisao": "Employment termination",
+      "exame": "Occupational health exam",
+      "loading": "Loading records…",
+      "none": "No records available",
+      "choose": "Select the corresponding record",
+      "loadError": "Could not load records. Select the employee again.",
+      "context": "Use an employee, teacher, or HR template.",
+      "invalid": "The selected record is unavailable or does not match the template.",
+      "localFields": "This template includes Brazil-specific fields. Choose a template suitable for your country.",
+      "confirmCurrency": "Enter the currency in which the amounts were recorded.",
+      "currency": "Record currency",
+      "splitAmounts": "Use separate templates for vacation, termination, and payslip amounts.",
+      "currencyHelp": "Confirm the original currency with HR (three letters, such as EUR). PHANYX does not convert amounts."
+    },
     "common": {
       "reload": "Reload",
       "open": "Open",

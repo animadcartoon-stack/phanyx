@@ -176,3 +176,12 @@ Teste local com PostgreSQL descartável, Asaas simulado e caixa de e-mail de tes
 - [x] Conferir catálogo e ação Copiar no computador e no celular, com os cinco idiomas e os três temas (30 combinações).
 - [ ] Ampliar a cobertura por tipo de documento: campos manuais e opcionais, amostras de prévia, rescisão, ASO, férias, formatos e assinaturas; conteúdo livre e cláusulas de textos locais exigem revisão própria. Emissão de folha de pagamento estrangeira não está homologada.
 - [ ] Validar o Preview com banco de testes isolado e obter autorização antes de integrar ou publicar.
+
+## Modelos de RH — seleção e moeda (11/12/2026)
+
+- [x] Reproduzir seleção de registro recente inválido antes da correção.
+- [x] Reemitir 30 PDFs fictícios de férias, rescisão e ASO, cinco idiomas, com as duas formas das variáveis.
+- [x] Conferir bloqueios sem registro, com arquivados/cancelados e com exame de outro tipo.
+- [x] Conferir moeda registrada confirmada, bloqueio de campos brasileiros em instituição estrangeira e preservação de BRL no modelo brasileiro.
+- [x] Conferir os controles em 30 combinações (cinco idiomas, três temas, desktop e celular).
+- [ ] Validar Vercel e o fluxo autenticado somente em ambiente com banco isolado; obter autorização antes de publicar. Esta alteração não homologa legislação trabalhista ou folha de pagamento estrangeiras.
