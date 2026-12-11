@@ -1,7 +1,7 @@
 import { decimalMonetario, dividirParcelas, unidadesMinimas } from './nucleo-multimoeda';
 
 type Debito = { id: number; moeda: string | null; saldo: string };
-type Registro = { moeda: string | null; tipo: string; status: string; valorOriginal: number; valorFinal: number | null; valorPago: number | null; descontoValor: number | null; jurosValor: number | null; multaValor: number | null; pagamentos: { moeda: string | null; valorPago: number; instituicaoId: number; alunoId: number }[]; instituicaoId: number; alunoId: number; matricula: {status: string; canceladaEm: Date | null; realizadaPeloAluno: boolean; moeda: string | null} | null; periodoCursoLivre: {id: number} | null; cobrancasFinanceiras: {id: number}[] };
+type Registro = { moeda: string | null; tipo: string; status: string; valorOriginal: number; valorFinal: number | null; valorPago: number | null; descontoValor: number | null; jurosValor: number | null; multaValor: number | null; pagamentos: { moeda: string | null; valorPago: number; instituicaoId: number; alunoId: number }[]; instituicaoId: number; alunoId: number; matricula: {status: string; canceladaEm: Date | null; realizadaPeloAluno: boolean; moeda: string | null} | null; periodoCursoLivre: {id: string | number} | null; cobrancasFinanceiras: {id: number}[] };
 function centavos(valor: number): bigint {
   if (!Number.isFinite(valor) || valor < 0 || !Number.isSafeInteger(Math.round(valor * 100)) || Number(valor.toFixed(2)) !== valor) throw Error('INVALID');
   return unidadesMinimas(valor.toFixed(2), 'BRL');

@@ -1012,6 +1012,10 @@ model Pagamento {
 }
 
 model AcordoRenegociacao {
+  efetivadoEm DateTime?
+  efetivadoPorId Int?
+  efetivadoPorNome String?
+  vinculosEfetivacao VinculoRenegociacao[]
   id             String   @id @default(cuid())
   instituicaoId  Int
   alunoId        Int
@@ -1034,10 +1038,27 @@ model AcordoRenegociacao {
   responsavel    User @relation(fields: [responsavelId, instituicaoId], references: [id, instituicaoId], onDelete: Restrict)
 
   @@unique([instituicaoId, chave])
+  @@unique([id, instituicaoId])
   @@index([instituicaoId, alunoId, createdAt])
 }
 
+model VinculoRenegociacao {
+  id Int @id @default(autoincrement())
+  instituicaoId Int
+  acordoId String
+  lancamentoId Int
+  papel String
+  numero Int
+  acordo AcordoRenegociacao @relation(fields: [acordoId, instituicaoId], references: [id, instituicaoId], onDelete: Restrict)
+  lancamento LancamentoFinanceiro @relation(fields: [lancamentoId, instituicaoId], references: [id, instituicaoId], onDelete: Restrict)
+
+  @@unique([lancamentoId, instituicaoId])
+  @@unique([acordoId, papel, numero])
+  @@index([instituicaoId, acordoId])
+}
+
 model LancamentoFinanceiro {
+  renegociacaoVinculo VinculoRenegociacao?
   moeda String? @db.VarChar(3)
   valorAntecipacaoAbatida Float               @default(0)
   periodoCursoLivre PeriodoCursoLivre?
