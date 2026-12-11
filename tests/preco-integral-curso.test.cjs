@@ -80,7 +80,9 @@ test("os checkouts conferem a cotação no servidor e gravam somente o preço qu
   };
   const preMatriculas = [];
   const db = {
-    curso: { findFirst: async () => curso },
+    curso: { findFirst: async ({ where }) => { assert.equal(where.instituicaoId, 1); return curso; } },
+    polo: { findFirst: async ({ where }) => { assert.equal(where.instituicaoId, 1); assert.equal(where.id, 6); return { moedaPadrao: null }; } },
+    configuracaoInstituicao: { findUnique: async ({ where }) => { assert.equal(where.instituicaoId, 1); return { moedaPadrao: null }; } },
     disciplina: { findMany: async () => [] },
     matriculaOnlineIbe: { create: async ({ data }) => { preMatriculas.push(data); } },
   };
@@ -90,7 +92,7 @@ test("os checkouts conferem a cotação no servidor e gravam somente o preço qu
       ErroInscricaoProfetasMenores: class extends Error {
         constructor(msg, status = 409) { super(msg); this.status = status; }
       },
-      obterTurmaProfetasMenores: async () => ({ curso, cursoId: 38, instituicaoId: 1, id: 51, disciplinasIds: [741] }),
+      obterTurmaProfetasMenores: async () => ({ curso, cursoId: 38, instituicaoId: 1, id: 51, poloId: 6, disciplinasIds: [741] }),
       verificarOfertaProfetasMenoresAberta: () => {},
       verificarCadastroProfetasMenores: async () => {},
       validarCpfProfetasMenores: () => true,
@@ -114,6 +116,7 @@ test("os checkouts conferem a cotação no servidor e gravam somente o preço qu
     assert.equal((await bacharel.POST(req({ ...entrada, precoCotacao }))).status, 200);
     assert.equal((await profetas.POST(req({ ...entrada, precoCotacao }))).status, 201);
     for (const inscricao of preMatriculas) {
+      assert.equal(inscricao.moeda, "BRL");
       assert.equal(inscricao.valorTotal, 49.9);
       assert.equal(inscricao.precoIntegralContratado.cursoId, 38);
       assert.deepEqual(p.lerPrecoIntegralOnline(inscricao.precoIntegralContratado, inscricao.valorTotal)?.cotacao, cotacao);
@@ -121,6 +124,11 @@ test("os checkouts conferem a cotação no servidor e gravam somente o preço qu
     assert.equal((await bacharel.POST(req({ ...entrada, modulosCompletos: [] }))).status, 200);
     assert.equal(preMatriculas.at(-1).valorTotal, 110);
     assert.equal(preMatriculas.at(-1).precoIntegralContratado, undefined);
+    curso.moeda = "USD";
+    const antes = preMatriculas.length;
+    assert.equal((await bacharel.POST(req({ ...entrada, precoCotacao }))).status, 409);
+    assert.equal((await profetas.POST(req({ ...entrada, precoCotacao }))).status, 409);
+    assert.equal(preMatriculas.length, antes);
   } finally {
     Module._load = carregar;
   }

@@ -700,9 +700,13 @@ function fecharTourFinanceiro(naoMostrarNovamente?: boolean) {
         );
       }
 
-      setMensagem(
-        t("messages.generateSuccess")
-      );
+      const pendencias = Array.isArray(data?.pendenciasMonetarias) ? data.pendenciasMonetarias : [];
+      if (pendencias.length) {
+        const textos = {pt: "Mensalidades processadas. Revise a moeda ou a precisão das matrículas não cobradas", en: "Monthly fees processed. Review the currency or precision of skipped enrollments", es: "Mensualidades procesadas. Revise la moneda o precisión de las matrículas omitidas", fr: "Mensualités traitées. Vérifiez la devise ou la précision des inscriptions ignorées"};
+        const idioma = locale.split('-')[0] as keyof typeof textos;
+        const ids = pendencias.map((p: { matriculaId: number }) => p.matriculaId).filter((id: number) => Number.isSafeInteger(id));
+        setMensagem(`${textos[idioma] || textos.en}: ${ids.join(', ')}.`);
+      } else setMensagem(t("messages.generateSuccess"));
       await carregarResumo();
     } catch (err: any) {
       console.error(err);

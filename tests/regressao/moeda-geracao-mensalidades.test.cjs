@@ -1,0 +1,16 @@
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),ts=require('typescript'),path=require('node:path');
+const root=path.resolve(__dirname,'../..');
+function load(file,requires={}){const mod={exports:{}};const out=ts.transpileModule(fs.readFileSync(path.join(root,file),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022},reportDiagnostics:true});assert.equal((out.diagnostics||[]).filter(d=>d.category===ts.DiagnosticCategory.Error).length,0);new Function('exports','require','module',out.outputText)(mod.exports,k=>{if(!(k in requires))throw Error('unexpected import '+k);return requires[k]},mod);return mod.exports;}
+const n=load('lib/financeiro/nucleo-multimoeda.ts');const m=load('lib/financeiro/moeda-cronograma.ts',{'./nucleo-multimoeda':n});
+
+const pref=load('lib/financeiro/preferencia-multimoeda.ts');const c=load('lib/financeiro/moeda-contratacao.ts',{'./preferencia-multimoeda':pref});
+function fixture(moeda, valor=100.05, ofertaMoeda=null) {
+ const writes=[];const row={id:1,alunoId:2,poloId:3,moeda,valorMensalidade:valor,bolsaPercentual:10,curso:{id:4,nome:'Curso',valorMensalidade:100.05},aluno:{nome:'Aluno'}};
+ const tx={$queryRaw:async()=>[],matricula:{findFirst:async()=>row},curso:{findFirst:async()=>({moeda:ofertaMoeda})},polo:{findFirst:async()=>({moedaPadrao:null})},configuracaoInstituicao:{findUnique:async()=>null},lancamentoFinanceiro:{findFirst:async()=>null,create:async({data})=>writes.push(data)}};
+ const prisma={matricula:{findMany:async()=>[row]},$transaction:async fn=>fn(tx)};
+ const route=load('app/api/admin/financeiro/lancamentos/gerar-mensalidades/route.ts',{'@/lib/financeiro/moeda-cronograma':m,'@/lib/financeiro/moeda-contratacao':c,'@/lib/matriculas/desconto-curso':{mensalidadeComDesconto:v=>v},'next/server':{NextResponse:{json:(data,opts)=>new Response(JSON.stringify(data),opts)}},'@/lib/prisma':{prisma},'@/lib/server-auth':{getUserFromToken:async()=>({role:'ADMIN',instituicaoId:7})}});
+ return {writes,tx,row,call:async()=>{const r=await route.POST(new Request('https://teste',{method:'POST',body:JSON.stringify({ano:2027,mes:1})}));assert.equal(r.status,200);return r.json();}};
+}
+test('geracao real grava BRL e polo; legado permanece nulo',async()=>{for(const moeda of ['BRL',null]){const f=fixture(moeda);const r=await f.call();assert.equal(r.resumo.totalCriado,1);assert.equal(f.writes[0].moeda,moeda);assert.equal(f.writes[0].poloId,3);assert.equal(r.criados[0].moeda,moeda);}});
+test('geracao real reporta divergencia da oferta e moeda nao homologada sem gravar',async()=>{for(const f of [fixture('USD'),fixture('BRL',null,'EUR'),fixture(null,null,'BRL')]){const r=await f.call();assert.equal(r.resumo.totalCriado,0);assert.equal(r.resumo.totalPendenciasMonetarias,1);assert.equal(f.writes.length,0);}});
+test('geracao real usa dados relidos e conserva protecao contra duplicatas',async()=>{const f=fixture('BRL');f.tx.matricula.findFirst=async()=>({...f.row,moeda:'USD'});assert.equal((await f.call()).resumo.totalPendenciasMonetarias,1);assert.equal(f.writes.length,0);const g=fixture('BRL');g.tx.lancamentoFinanceiro.findFirst=async()=>({id:123});assert.equal((await g.call()).resumo.totalJaExistente,1);assert.equal(g.writes.length,0);});
