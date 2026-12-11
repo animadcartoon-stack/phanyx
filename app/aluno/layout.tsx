@@ -8,6 +8,7 @@ import PortalNavigation from "@/components/layout/PortalNavigation";
 import ChatGlobalWidget from "@/components/chat/ChatGlobalWidget";
 import PhanyxNotificationBell from "@/components/notificacoes/PhanyxNotificationBell";
 import AlunoSidebar from "@/components/layout/AlunoSidebar";
+import AcordosFinanceirosAluno from "@/components/aluno/AcordosFinanceirosAluno";
 import { AlunoProvider } from "@/app/context/AlunoContext";
 import InstallPromptPHANYX from "@/components/pwa/InstallPromptPHANYX";
 import PhanyxThemeToggle from "@/components/theme/PhanyxThemeToggle";
@@ -83,6 +84,12 @@ export default async function AlunoLayout({
         bloquearAlunoInadimplente: true,
       },
     });
+
+  // A consulta financeira não abre o conteúdo acadêmico bloqueado.
+  const temAcordoFinanceiro = Boolean(await prisma.acordoRenegociacao.findFirst({
+    where: { instituicaoId: aluno.instituicaoId, alunoId: aluno.id, estado: 'EFETIVADO' },
+    select: { id: true },
+  }));
 
   const bloqueioFinanceiroAtivo = Boolean(
     configFinanceira?.bloquearAlunoInadimplente
@@ -179,6 +186,7 @@ export default async function AlunoLayout({
                 </p>
               </div>
 
+              {temAcordoFinanceiro && <AcordosFinanceirosAluno />}
               <div className="flex flex-col gap-3 pt-2 sm:flex-row">
                 <a
                   href="/login?portal=aluno"
@@ -430,6 +438,7 @@ export default async function AlunoLayout({
             )}
 
 
+            {temAcordoFinanceiro && <AcordosFinanceirosAluno />}
             {children}
             <InstallPromptPHANYX />
           </main>
