@@ -77,3 +77,6 @@ Preservar ID e datas originais do cadastro, com hora até segundos e fuso instit
 
 ## Removedor de Fundo público
 A página e o fluxo básico continuam públicos, sem login obrigatório, nas cinco rotas localizadas e com tema escuro fixo. Preservar a seleção por teclado, a rejeição de arquivos acima de 10 MB sem apagar uma edição válida, a tradução da varinha e a moldura de corte limitada à foto. PNG e WebP preservam transparência; JPG usa fundo branco. Esta validação não altera serviço de IA, créditos ou pagamentos.
+
+## Navegação e datas acadêmicas nos portais
+Preservar os endereços antigos do Portal do Aluno como atalhos para Disciplinas e Boletim reais, dentro do portal autenticado. Não ler notas de demonstração ou fixar a identidade de um estudante no navegador. Datas de início e fim nas turmas docentes são dias do calendário e não devem recuar um dia ao mudar o fuso do navegador. Os rótulos mantêm o formato do idioma ativo; horários e instantes reais não são convertidos por essa regra.
