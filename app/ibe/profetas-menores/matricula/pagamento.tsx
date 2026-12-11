@@ -28,6 +28,7 @@ type Props = {
   ofertaAberta: boolean;
   acessoEnviado: boolean;
   pixDireto?: boolean;
+  pixOpenFinance?: boolean;
   pagamento?: { urlPagamento?: string | null; expiraEm?: string | null; tipoIntegracao?:string; pixInstitucional?:{tipo:string;chave:string;titular:string;banco:string}|null };
   forma: string;
   selecionarForma: (forma: typeof formasProfetas[number]["id"]) => void;
@@ -38,10 +39,12 @@ type Props = {
 };
 
 export function PagamentoProfetasMenores({
-  valorTotal, nome, status, ofertaAberta, acessoEnviado, pagamento, pixDireto, forma, selecionarForma, preparar, atualizar, aguardando, erro,
+  valorTotal, nome, status, ofertaAberta, acessoEnviado, pagamento, pixDireto, pixOpenFinance, forma, selecionarForma, preparar, atualizar, aguardando, erro,
 }: Props) {
   const [avisoCopia,setAvisoCopia]=useState("");
   const manual=pixDireto||pagamento?.tipoIntegracao==="PIX_INSTITUCIONAL";
+  const integrado = pixOpenFinance || pagamento?.tipoIntegracao === "PLUGGY_PIX";
+  const somentePix = manual || integrado;
   const pix=pagamento?.pixInstitucional;
   const expirada = status === "AGUARDANDO_PAGAMENTO" && pagamento?.expiraEm && Date.parse(pagamento.expiraEm) <= Date.now();
   const estado = expirada ? "EXPIRADO" : status;
@@ -72,15 +75,15 @@ export function PagamentoProfetasMenores({
             {novaCobranca && (
               <>
                 <fieldset className={styles.paymentChoices} disabled={aguardando}>
-                  <legend>{manual?"PIX direto para a instituição":"Escolha como pagar"}</legend>
-                  {formasProfetas.filter(opcao=>!manual||opcao.id==="PIX").map((opcao) => (
+                  <legend>{somentePix ? "Pix direto para a instituição" : "Escolha como pagar"}</legend>
+                  {formasProfetas.filter(opcao=>!somentePix||opcao.id==="PIX").map((opcao) => (
                     <label key={opcao.id}>
-                      <input type="radio" name="forma-pagamento" value={opcao.id} checked={manual ? opcao.id === "PIX" : forma === opcao.id} onChange={() => selecionarForma(opcao.id)} />
+                      <input type="radio" name="forma-pagamento" value={opcao.id} checked={somentePix ? opcao.id === "PIX" : forma === opcao.id} onChange={() => selecionarForma(opcao.id)} />
                       <span><strong>{opcao.nome}</strong><small>{opcao.descricao}</small></span>
                     </label>
                   ))}
                 </fieldset>
-                <p>{manual?"O pagamento será feito diretamente à instituição e o acesso será liberado após a conferência do crédito pelo financeiro.":"O acesso será liberado após a confirmação do pagamento pelo Asaas, sem aguardar a disponibilização do dinheiro no cartão."}</p>
+                <p>{integrado ? "Autorize o Pix no seu banco. O acesso será liberado após a confirmação automática do crédito." : manual?"O pagamento será feito diretamente à instituição e o acesso será liberado após a conferência do crédito pelo financeiro.":"O acesso será liberado após a confirmação do pagamento pelo Asaas, sem aguardar a disponibilização do dinheiro no cartão."}</p>
                 <button className={styles.cta} type="button" onClick={preparar} disabled={aguardando}>Preparar pagamento <span aria-hidden="true">→</span></button>
                 <a className={styles.textButton} href={`${oferta.caminho}#recuperar-pix`}>Recuperar link do Pix</a>
               </>
@@ -91,7 +94,7 @@ export function PagamentoProfetasMenores({
                   ? acessoEnviado
                     ? "Enviamos por e-mail o link do Portal do Aluno e o contrato. Assine o contrato para acessar as aulas."
                     : "O pagamento foi confirmado. Estamos preparando o e-mail com o acesso e o contrato."
-                  : manual && estado==="AGUARDANDO_PAGAMENTO" ? "Realize o PIX no seu aplicativo bancário e confira o titular antes de confirmar. O financeiro verificará o crédito." : manual && estado==="EXPIRADO" ? "O prazo desta instrução de pagamento terminou. Não pague novamente; se já pagou, procure a secretaria." : mensagens[estado] ?? "As inscrições da promoção especial de Natal foram encerradas."}</p>
+                  : manual && estado==="AGUARDANDO_PAGAMENTO" ? "Realize o PIX no seu aplicativo bancário e confira o titular antes de confirmar. O financeiro verificará o crédito." : manual && estado==="EXPIRADO" ? "O prazo desta instrução de pagamento terminou. Não pague novamente; se já pagou, procure a secretaria." : integrado && estado === "AGUARDANDO_PAGAMENTO" ? "Autorize o Pix no seu banco e consulte a confirmação nesta página." : mensagens[estado] ?? "As inscrições da promoção especial de Natal foram encerradas."}</p>
               </div>
             )}
             {manual && estado==="AGUARDANDO_PAGAMENTO" && pix?.chave && <section aria-label="Dados do PIX institucional">
@@ -101,7 +104,7 @@ export function PagamentoProfetasMenores({
               <button type="button" className={styles.cta} onClick={async()=>{try{await navigator.clipboard.writeText(pix.chave);setAvisoCopia("Chave copiada.");}catch{setAvisoCopia("Selecione a chave acima para copiar.");}}}>Copiar chave PIX</button>
               <p role="status">{avisoCopia}</p><p>Não pague se o nome do favorecido no banco estiver diferente. Guarde o comprovante e não pague duas vezes. A inscrição não é liberada pelo simples envio de comprovante.</p>
             </section>}
-            {sessao && <a className={styles.cta} href={sessao} rel="noreferrer">Abrir pagamento no Asaas <span aria-hidden="true">→</span></a>}
+            {sessao && <a className={styles.cta} href={sessao} target={integrado ? "_blank" : undefined} rel="noreferrer">{integrado ? "Abrir Pix via Open Finance" : "Abrir pagamento no Asaas"} <span aria-hidden="true">→</span></a>}
             {estado === "PAGO" && acessoEnviado && <a className={styles.cta} href="/login?portal=aluno">Acessar Portal do Aluno <span aria-hidden="true">→</span></a>}
             {!novaCobranca && <button className={styles.textButton} type="button" onClick={atualizar} disabled={aguardando}>Atualizar situação</button>}
             {(!manual && (estado === "EXPIRADO" || estado === "CANCELADO")) && ofertaAberta && <a className={styles.textButton} href={oferta.caminho}>Voltar à inscrição</a>}

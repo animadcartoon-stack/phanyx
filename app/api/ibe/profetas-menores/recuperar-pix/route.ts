@@ -29,11 +29,12 @@ export async function POST(req: Request) {
     const pagamentos = await prisma.matriculaOnlineIbePagamento.findMany({
       where: {
         instituicaoRecebimentoId: instituicaoId,
-        tipoIntegracao: TIPO_PIX_INSTITUCIONAL,
         formaSolicitada: "PIX",
         status: "AGUARDANDO_PAGAMENTO",
-        expiraEm: { gt: agora },
-        pixChaveSnapshot: { not: null },
+        OR: [
+          { tipoIntegracao: TIPO_PIX_INSTITUCIONAL, expiraEm: { gt: agora }, pixChaveSnapshot: { not: null } },
+          { tipoIntegracao: "PLUGGY_PIX", checkoutUrl: { not: null } },
+        ],
         pixEndToEndId: null,
         pagoEm: null,
         matriculaOnlineIbe: {
